@@ -1,0 +1,31 @@
+# 15.0.3
+
+- Pick a camera in Documents before capture, refresh the device list and recover if the default camera fails. Explicit selections carry over to the classic tools on the same origin.
+- Add a camera refresh button in the classic settings. Keep camera permission, availability and disconnection feedback separate.
+- Stage the PDF.js compatibility build so that PDF pages also render in the tested Chromium 141 environment.
+- Add synthetic browser tests for camera selection and a manually triggered contributor issue importer.
+- Align the optional Windows panel version, document third-party modifications and keep personal decks out of Git.
+
+# 15.0.2
+
+- Add a gesture guide and direct shortcuts for Desktop, Slides, 3D viewer, Studio and Learning.
+- Restore optional slide thumb navigation and add local pointing, pan, V scroll, pause, camera off and supported interactive HTML control.
+- Track fast turns through brief occlusion and duplicate hand detections. Keep training and normal presentation directions consistent.
+
+- Direct entry to the Turkish training dialog from all seven document locales. Return to Documents from any classic tab.
+- Restore offline camera comparison and optional local presentation shortcuts. Keep the user's presentations outside the source tree.
+- Remove voice commands, the speech recognition model and the unused non-module MediaPipe runtime. Block microphone access.
+
+# 15.0.1
+
+- Use the presenter’s left for next and right for previous with either hand. The document reader, slides, desktop navigation and 3D viewer share a directional recognizer.
+- Recognize a broad hand motion with or without a palm turn, and short finger sweeps with the palm held in place. Reject the quick return stroke and avoid joining different hands.
+- Update gesture hints and training feedback. The separate sign mode keeps its deliberate hold controls.
+
+# 15.0.0
+
+- Added a multilingual document workspace with a three-page practice deck and hands-free navigation, zoom, keyboard and fullscreen support.
+- Added offline readers for PDF, PPTX, HTML, DOCX and supported legacy DOC. Added an explicit sandboxed path for trusted single-file interactive HTML.
+- Added one-shot commands for people who sign, visual progress and optional local hand templates.
+- Preserved the classic Turkish learning, voice and desktop controls. Removed personal presentation content from the public source tree.
+- Added a reusable JavaScript recognizer, deterministic tests, browser fixtures, Windows cross-build and contributor documentation.

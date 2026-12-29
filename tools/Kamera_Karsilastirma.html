@@ -1,0 +1,171 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>ElPilot • Kamera karşılaştırması</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#132e29;font:15px/1.52 "Segoe UI",system-ui,sans-serif}main,header{max-width:964px;margin:auto;padding:0 24px}header,.line,.brand,.caption{display:flex;align-items:center;justify-content:space-between;gap:10px}header{height:76px;border-bottom:1px solid #d2dfda}.brand{font-size:22px;font-weight:710;letter-spacing:-1px}svg{flex-shrink:0}small,footer,p{color:#52665e}small{font-size:13px}.kicker{font-size:12px;color:#09624d;text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-top:32px}h1{font-size:clamp(27px,4.6vw,40px);line-height:1.15;letter-spacing:-.045em;margin:8px 0 12px}p{margin:6px 0 18px}h2{font-size:19px;letter-spacing:-.4px;margin:0}button,select{font:inherit;font-size:14px;cursor:pointer;background:white;border:1px solid #bacdc5;border-radius:9px;padding:9px 13px;color:inherit;max-width:100%;font-weight:600}button:hover,select:hover{border-color:#027458}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #4a99f0}button:active{transform:translateY(1px)}.drop{display:flex;flex-direction:column;gap:9px;min-width:0;border:1.5px dashed #89a49b;min-height:164px;border-radius:16px;background:#fff;padding:18px}.drop.over{background:#e2f8df}.drop.done{border:1.5px solid #559976}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:13px}.file{color:#476159;font-size:14px;overflow-wrap:anywhere;flex:1}.pick{background:#0b473c;color:white;border:0}.pick:hover{background:#086655}.right{justify-content:flex-start;margin-top:auto;flex-wrap:wrap}.clear{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px}.number{font-weight:700;font-size:20px}.number:empty{display:none}select{margin-left:auto}#status{background:#103b33;border-radius:14px;padding:18px 20px;color:#f6fff9;margin:16px 0 18px}#status b{display:block;color:#c6fa92;font-size:16px;margin-bottom:4px}#status.warn b{color:#ffe1a2}#status.warn{background:#483514}.line{flex-wrap:wrap}.block,details{border:1px solid #d8e2dc;background:white;border-radius:15px;margin:12px 0;padding:18px 20px}.block{overflow-x:auto}h2+div>table{margin-top:10px}table{border-collapse:collapse;width:100%;table-layout:fixed;font-variant-numeric:tabular-nums;font-size:14px}td,th{padding:10px 6px;border-bottom:1px solid #e5ece9;text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left;width:42%}th{font-weight:600}thead th{font-size:13px;color:#547067}tr:last-child td{border-bottom:0}.pass{color:#096546}.bad{color:#a13f1f;background:#fff6ef}summary{cursor:pointer;font-weight:650}ol{padding-left:22px;margin-bottom:0}li{margin:8px 0}footer{padding:12px 0 32px;font-size:13px}.err{color:#a13f1f}#results[hidden]{display:none}.caps{margin:10px 0 0}.caps small{display:block}#about{font-size:13px;line-height:1.5}#about p{margin-bottom:4px}
+@media(max-width:630px){header,main{padding:0 14px}.grid{grid-template-columns:1fr}.drop{min-height:140px;padding:14px}.block,details{padding:14px 12px}td,th{font-size:12px;padding:9px 3px}select{width:100%}header small{font-size:11px}.kicker{margin-top:22px}header{height:62px}.brand{font-size:19px}}
+</style></head><body><header><div class="brand"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#113b32"/><g fill="none" stroke-linecap="round" stroke-width="2.3"><path d="M13 21V11m5 7V8m5 11V10m5 11v-6" stroke="white"/><path d="M8 19l6 10q4 5 10 1l8-8m-18 1 5 4 7-7" stroke="#c1fa7c"/></g></svg>ElPilot</div><small>Yerel karşılaştırma · v2.1</small></header>
+<main><div class="kicker">Kamera testi &nbsp; / &nbsp; Windows</div><h1>El hareketlerini karşılaştır</h1>
+<p>ElPilot’taki “Sonucu indir” düğmesiyle aldığın JSON dosyalarını seç. Tek bir raporu incelemek için ilk alana ekle. ElPilot 12.x–15.x desteklenir. 15.x sürümünde <b>Classic tools · TR → Eğitim</b> yolunu kullan.</p>
+<div class="line"><h2>Deneme sonuçları</h2><select id="mode" aria-label="Karşılaştırma türü"><option value="pipeline">OpenCV ve Standart</option><option value="camera">Yeni ve eski kamera</option><option value="zoom">1× ve 2× yakınlaştırma</option></select></div>
+<div class="grid" id="grid"></div>
+<div id="status" role="status" aria-live="polite"></div>
+<section id="results" hidden><div class="block"><h2>Ölçümler</h2><div id="stats"></div><div class="caps"><small>FPS, kare hazırlama ve sonuç süreleri son turdaki adım değerlerinin ortancasıdır. Kare hazırlama süresi sonuç süresine dahildir. Sonuç süresi, işlenen kareden el tahminine kadar geçen zamanı kapsar. Sensör ve ekran gecikmesi ölçülmez.</small></div></div>
+<div class="block"><h2>Dokuz adım</h2><div id="steps"></div><div class="caps"><small>✓ Geçti &nbsp; • &nbsp; × Tekrar. Sabit pozlarda filtre sonrası doğru kareler, doğal hareketlerde yanlış komut kareleri gösterilir. İleri ve geri için algılanan hareketler ayrı sayılır.</small></div></div>
+<div class="block"><h2>Kıstırma ve konuşma</h2><div id="pinch"></div><div class="caps"><small>Aralıklar avuç ölçüsüyle verilir. Uçların görüntüde yakın olması teması tek başına doğrulamaz. Yakın uçlarla ilgili sayaçlar aynı kareyi farklı nedenlerle sayabilir.</small></div></div>
+<div class="block"><h2>İleri ve geri</h2><div id="motion"></div><div class="caps"><small>Her çiftte ilk sayı ileri, ikincisi geri. Hareketler avuç boyutuna göre ölçülür. 15.0.1 ve sonrasında sağdan sola ileri, soldan sağa geri gider. İki eli de kullanabilirsin. Bu sürümlerde yön sayılır, önceki sürümlerde el tercihi sayılır. Hareketsiz kareler de ters yön saptanmayan karelere dahildir.</small></div></div>
+</section>
+<details open id="guide"><summary>ElPilot’ta nasıl karşılaştırırım?</summary><ol><li>ElPilot 15’te önce <b>Classic tools · TR</b> seç. <b>Masaüstü → Kamera ve ekran seç</b> bölümünde USB kameranı seç. İlk turda HD seç ve 2× ayarını kapalı tut. Önizlemede doğru kamerayı kontrol et.</li><li><b>Eğitim → 150 cm → Harici USB → Kayıtlı profili sına</b> yolunu izle. Kayıtlı profil yoksa önce eğitim yap. İki turda da aynı profili kullan.</li><li><b>Sonucu indir</b> ile her sınamadan sonra ayrı JSON al. OpenCV karşılaştırmasında yalnızca <b>Görüntü işleme</b> ayarını değiştir. OpenCV kaydını sola, standart kaydı sağa ekle. Kamera veya yakınlaştırma için yukarıdaki listeyi değiştir.</li><li>Konumu, ışığı ve mesafeyi koru. İki ayarı dönüşümlü olarak birkaç kez sına. İmleç kontrolü için <b>Hız testi → Elle dene</b> ile süre ve hata sayısını ayrıca kaydet.</li></ol></details>
+<details id="about"><summary>Ölçümlerin sınırları</summary><p>Çizgi, raporda eksik veya hesaplanamayan değeri gösterir. Eski sürümlerde işleme, yakınlaştırma veya hareket ayrıntıları bulunmayabilir. Karşılaştırma yalnızca son sınama turundaki tamamlanmış adımları kullanır. Kişisel profil, kamera kimliği ve ortam koşulları rapordan doğrulanamaz.</p><p>Kamera akışı ile işlenen görüntünün boyutları piksel cinsindendir. Sürücüde ayarlanan FPS ile el algılama için kullanılabilen kare hızı ayrı gösterilir. Yedek işleme, OpenCV yerine standart yolun devreye girdiği kareleri gösterir. Tek turun sonucu tüm denemeleri temsil etmez.</p></details>
+<footer>Dosyalar tarayıcında işlenir. Bu sayfa kamerayı açmaz ve verileri saklamaz. Sayfayı kapatınca sonuçlar temizlenir.</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),el=(tag,t,cls)=>{let e=document.createElement(tag);if(t!=null)e.textContent=t;if(cls)e.className=cls;return e};
+const names={point:'İşaret etme',pinch:'Kıstırma',v:'V işareti',next:'İleri',prev:'Geri',talk:'Konuşma',hair:'Saç düzeltme',scratch:'Kaşınma',lower:'Eli indirme'};
+const state=[null,null],ticket=[0,0],fields=[],finite=v=>Number.isFinite(v)&&v>=0;
+const fmt=(n,u='')=>finite(n)?n.toLocaleString('tr-TR',{maximumFractionDigits:1})+u:'—';
+function median(list){let a=list.filter(finite).sort((x,y)=>x-y);return a.length?(a[(a.length-1)>>1]+a[a.length>>1])/2:null}
+const res=(x,y)=>x>0&&y>0&&finite(x)&&finite(y)?x+' × '+y:'—';
+const mode=()=> $('mode').value;
+const labels=()=>({pipeline:['OpenCV','Standart'],zoom:['1×','2×'],camera:['Yeni kamera','Eski kamera']})[mode()];
+const precise=n=>finite(n)?n.toLocaleString('tr-TR',{maximumFractionDigits:4}):'—';
+const algorithms={opencv:'OpenCV',standard:'Standart',mixed:'Karma',fallback:'Yedek',unknown:'Bilinmiyor'};
+function analysis(clips,s){
+ const pipes=clips.map(c=>c.pipeline).filter(Boolean);
+ const known=pipes.filter(p=>['opencv','standard','fallback','mixed'].includes(p.active));
+ const complete=known.length===9&&clips.length===9&&known.every(p=>!p.missingFrames&&finite(p.fallbackFrames)&&p.frames>0);
+ const found=new Set(known.map(p=>p.active));
+ const active=found.size===0?'unknown':found.size>1?'mixed':known[0].active;
+ const fallback=pipes.length&&pipes.every(p=>finite(p.fallbackFrames))?pipes.reduce((a,p)=>a+p.fallbackFrames,0):null;
+ const label=algorithms[active]+(!complete&&known.length?' · eksik':'');
+ const expected=active==='opencv'?'hybrid':active==='standard'?'standard':null;
+ const clean=!!expected&&complete&&fallback===0&&s.cameraMode?.pipeline===expected&&known.every(p=>p.requested===expected);
+ const backends=new Set(pipes.map(p=>p.delegate).filter(d=>['GPU','CPU','mixed'].includes(d)))
+ const delegate=backends.size>1||backends.has('mixed')?'Karma':Array.from(backends)[0]||'—'
+ return {active,label,delegate,clean,fallback,ms:median(pipes.map(p=>p.medianMs))};
+}
+function parse(r){
+ if(!r||typeof r.version!=='string'||!/^1[2345]\.\d+\.\d+$/.test(r.version)||!r.session||typeof r.session!=='object'||Array.isArray(r.session)||!Array.isArray(r.details)||r.total!==9||r.details.length!==9||!Number.isInteger(r.correct)||r.correct<0||r.correct>9||typeof r.checkOnly!=='boolean')throw Error();
+ // 15.0.0 and older: these counters measure the expected hand.
+ // Since 15.0.1 they describe direction, independent of the hand.
+ const [major,minor,patch]=r.version.split('.').map(Number);
+ const directional=major===15&&(minor>0||patch>0);
+ const s=r.session,d=Object.fromEntries(r.details.map(a=>[a.step,a]));
+ if(!Object.keys(names).every(k=>d[k]&&typeof d[k].passed==='boolean'&&Number.isInteger(d[k].count)&&finite(d[k].count)&&(!d[k].swipe||Array.isArray(d[k].transitions)))||r.details.filter(a=>a.passed).length!==r.correct)throw Error();
+ const clips=(Array.isArray(s.captures)?s.captures:[]).filter(c=>c?.round===3);
+ const med=k=>median(clips.map(c=>c.timing?.[k])),cam=s.cameraSettings||{};
+ const sizes=[...new Set(clips.map(c=>res(c.processingWidth,c.processingHeight)))].filter(x=>x!=='—');
+ const skipped=clips.length&&clips.every(c=>finite(c.skippedFrames))?clips.reduce((s,c)=>s+c.skippedFrames,0):null;
+ const byStep=Object.fromEntries(clips.map(c=>[c.step,c]));
+ const allClips=clips.length===9&&Object.keys(names).every(k=>byStep[k]&&byStep[k].frames===d[k].count);
+ return {s,d,r,cam,directional,byStep,allClips,cv:analysis(clips,s),sizes:sizes.join(' / ')||'—',fps:med('validFps'),ms:med('resultMedianMs'),skip:skipped};
+}
+function status(title,body,warn=false){$('status').className=warn?'warn':'';$('status').replaceChildren(el('b',title),el('span',body))}
+function describe(a,b){
+ const cv=mode()==='pipeline',zoom=mode()==='zoom';
+ if(!a&&!b)return status(cv?'Aynı kamerayla iki tur yap.':zoom?'Önce 1×, sonra 2× ile sına.':'İlk turda 2× kapalı olsun.',cv?'Yalnızca görüntü işleme ayarını değiştir. İlk turda OpenCV, ikinci turda Standart seç.':'Işığı, konumu ve kayıtlı profili koru.');
+ if(!a||!b){
+  const q=a||b,miss=q.r.details.filter(x=>!x.passed).map(x=>names[x.step]);
+  const note=miss.length?'Tekrar gerektiren adımlar '+miss.join(', ')+'. ':'Dokuz adımın tamamı geçti. ';
+  const wrong=cv&&(!q.cv.clean||q.cv.active!==(a?'opencv':'standard'));
+  const hint=wrong?'Dosyadaki işleme bilgisi bu alanı doğrulamıyor.':!q.r.checkOnly?'Karşılaştırma için aynı kayıtlı profili iki kez sına.':'Diğer sonucu da ekle.';
+  return status('Sonuç · '+q.r.correct+' / 9',note+'İşleme · '+q.cv.label+'. '+hint,wrong);
+ }
+ const x=a.s,y=b.s,issues=[];
+ if(x.startedAt&&x.startedAt===y.startedAt&&x.finishedAt===y.finishedAt)return status('Aynı deneme iki kez seçildi.','İkinci alana farklı bir sınamanın sonucunu ekle.',true);
+ if(a.r.version!==b.r.version)issues.push('sürümler farklı');
+ if(a.directional!==b.directional)issues.push('el ve yön sayaçlarının anlamı değişti');
+ if(!a.allClips||!b.allClips)issues.push('sınama kareleri eksik veya tutarsız');
+ if(!a.r.checkOnly||!b.r.checkOnly||x.mode!=='test-saved'||y.mode!=='test-saved')issues.push('iki kayıt da aynı hazır profille sınanmalı');
+ if(!finite(x.distanceCm)||!x.distanceCm||x.distanceCm!==y.distanceCm)issues.push('mesafe farklı veya eksik');
+ if(!['Right','Left'].includes(x.hand)||x.hand!==y.hand)issues.push('kontrol eli farklı veya eksik');
+ if(!x.profileVersion||x.profileVersion!==y.profileVersion)issues.push('profil biçimi farklı veya eksik');
+ if(zoom?(x.digitalZoom!==1||y.digitalZoom!==2):(![1,2].includes(x.digitalZoom)||x.digitalZoom!==y.digitalZoom))issues.push(zoom?'sırayla 1× ve 2× gerekli':'yakınlaştırma farklı veya eksik');
+ if(mode()!=='camera'&&(!x.cameraType||x.cameraType!==y.cameraType))issues.push('kamera türü farklı veya eksik');
+ if(cv||x.cameraMode||y.cameraMode||a.cv.active!=='unknown'||b.cv.active!=='unknown'||[a,b].some(q=>/^1[45]\./.test(q.r.version)||q.r.version.startsWith('13.')&&+q.r.version.split('.')[1]>=1)){
+  if(!a.cv.clean||!b.cv.clean)issues.push('işleme eksik, tutarsız, karma veya yedek');
+  else if(cv?(a.cv.active!=='opencv'||b.cv.active!=='standard'):a.cv.active!==b.cv.active)issues.push(cv?'sola OpenCV, sağa Standart ekle':'işleme yöntemleri farklı');
+  if(!['full','hd','classic'].includes(x.cameraMode?.resolution)||x.cameraMode.resolution!==y.cameraMode?.resolution)issues.push('seçilen çözünürlük farklı veya eksik');
+ }
+ if(cv){
+  if(a.cv.delegate!==b.cv.delegate||a.cv.delegate==='Karma')issues.push('model işlemcisi değişti');
+  if(['width','height','configuredFps'].some(k=>!finite(a.cam[k])||!a.cam[k]||a.cam[k]!==b.cam[k]))issues.push('kamera akışı farklı veya eksik');
+  if(a.sizes!==b.sizes||a.sizes==='—'||a.sizes.includes('/'))issues.push('işlenen boyutlar değişken veya eksik');
+ }
+ if(issues.length)return status('Koşulları kontrol et',issues.join(' • ')+'. Bu denemeleri doğrudan kıyaslama.',true);
+ const delta=a.r.correct-b.r.correct;
+ status(delta===0?'Geçilen adım sayısı eşit':labels()[delta>0?0:1]+' bu turda '+Math.abs(delta)+' adım fazla geçti.', 'Kıstırma, yanlış komutlar ve süreleri de incele. Tek tur, farkın nedenini göstermez. Aynı profil ve test ortamını kullandığını kontrol et.');
+}
+function table(id,rows){let t=el('table'),tr=t.insertRow();['Ölçüt',...labels().map((label,i)=>state[i]&&mode()==='pipeline'?state[i].cv.label:label)].forEach(n=>tr.append(el('th',n)));
+ for(const [title,read,pass] of rows){let row=t.insertRow();row.append(el('td',title));
+ for(const e of state){row.append(el('td',e?read(e):'—',e&&pass?(pass(e)?'pass':'bad'):''))}}
+ $(id).replaceChildren(t)}
+function show(){
+ const [a,b]=state;$('results').hidden=!(a||b);$('guide').open=!(a||b);
+ fields.forEach((v,i)=>{v.title.textContent=labels()[i];v.btn.setAttribute('aria-label',labels()[i]+' JSON seç');v.reset.setAttribute('aria-label',labels()[i]+' dosyasını kaldır');v.reset.hidden=!state[i];v.box.classList.toggle('done',!!state[i]);v.score.textContent=state[i]?state[i].r.correct+' / 9':'';v.btn.textContent=state[i]?'Değiştir':'JSON seç'});
+ describe(a,b);if(!a&&!b)return;
+ table('stats',[
+ ['Sürüm',e=>e.r.version],['Hareket ölçütü',e=>e.directional?'Hareket yönü':'El tercihi'],
+ ['Kamera türü',e=>typeof e.s.cameraTypeName==='string'?e.s.cameraTypeName:'—'],
+ ['Profil eli',e=>e.s.hand==='Left'?'Sol':e.s.hand==='Right'?'Sağ':'—'],
+ ['Sınama',e=>e.r.checkOnly?'Kayıtlı profil':'Eğitim + sınama'],
+ ['Gerçek işleme',e=>e.cv.label],['Model işlemcisi',e=>e.cv.delegate],['Yedek işleme · kare',e=>fmt(e.cv.fallback)],
+ ['Kare hazırlama',e=>fmt(e.cv.ms,' ms')],
+ ['Mesafe / büyütme',e=>fmt(e.s.distanceCm,' cm')+' / '+fmt(e.s.digitalZoom,'×')],
+ ['Kamera akışı',e=>res(e.cam.width,e.cam.height)],['Ayarlanan FPS',e=>fmt(e.cam.configuredFps)],
+ ['İşlenen boyut',e=>e.sizes],['Geçerli FPS',e=>fmt(e.fps)],['Sonuç süresi',e=>fmt(e.ms,' ms')],
+ ['Atlanan kareler',e=>fmt(e.skip)],['Yanlış poz kareleri · filtre sonrası',e=>fmt(e.r.filteredFalseFrames)],['Beklenmeyen geçişler',e=>fmt(e.r.unexpectedTransitions)]]);
+ table('steps',Object.entries(names).map(([key,title])=>[title,e=>{
+ let x=e.d[key],f=x.filtered,hit=x.passed?'✓ ':'× ';
+ if(x.swipe)return hit+(x.transitions.length?x.transitions.map(t=>(t?.type==='next'?'İleri':t?.type==='prev'?'Geri':'?')+(t?.kind==='palm'?' · Avuç':t?.kind==='fingers'?' · Parmak':'')).join(', '):'Geçiş yok');
+ if(!f)return hit+'—';
+ return hit+(x.label==='idle'?fmt(f.falseCommands)+' yanlış / ':fmt(f.matched)+' / ')+fmt(x.count);
+ },e=>e.d[key].passed]));
+ const diag=(e,step='pinch')=>e.d[step].diagnostics||{};
+ table('pinch',[
+ ['En yakın sınıf kıstırma · kare',e=>fmt(diag(e).nearestPinch)],
+ ['Aralık nedeniyle ret · kare',e=>fmt(diag(e).unknownReasons?.pinchGap)],
+ ['Kıstırma sınırı',e=>precise(diag(e).pinchLimit)],
+ ['Kıstırma · görüntüdeki aralık',e=>precise(diag(e).projectedGapMedian)],
+ ['Kıstırma · derinlik dahil',e=>precise(diag(e).rawGapMedian)],
+ ['Konuşma · görüntüdeki aralık',e=>precise(diag(e,'talk').projectedGapMedian)],
+ ['Konuşma · derinlik dahil',e=>precise(diag(e,'talk').rawGapMedian)],
+ ['Derinlik düzeltmesi · kare',e=>fmt(diag(e).adjustedFrames)],
+ ['Uçlar yakın · kare',e=>fmt(diag(e).nearTipsFrames)],
+ ['Diğer parmaklar açık · kare',e=>fmt(diag(e).nearTipsOpenFingers)],
+ ['Derinlik farkı yüksek · kare',e=>fmt(diag(e).nearTipsDepthMismatch)],
+ ['Derinlik verisi yetersiz · kare',e=>fmt(diag(e).nearTipsDepthMissing)],
+ ['Uçlar birbirine yönelmedi · kare',e=>fmt(diag(e).nearTipsNotConverging)]]);
+ const pair=(e,read)=>['next','prev'].map(step=>read(e.byStep[step]||{},e.d[step])).join(' / ');
+ table('motion',[
+ ['Yön',()=> 'İleri / Geri'],
+ ['Değerlendirilen kare',e=>pair(e,(c,d)=>fmt(d.count))],
+ ['Atlanan kare',e=>pair(e,c=>fmt(c.skippedFrames))],
+ ['Algılanan hareket süresi',e=>pair(e,(_,d)=>d.transitions?.length===1?fmt(d.transitions[0]?.durationMs,' ms'):'—')],
+ ...[true,false].flatMap(directional=>{
+   if(!state.some(e=>e?.directional===directional))return [];
+   const labels=directional?['Ters yön saptanmadı · kare','Ters yönde · kare']:['Beklenen el · kare','Diğer el · kare'];
+   return labels.map((title,i)=>[title,e=>e.directional===directional?pair(e,c=>fmt(c.motion?.[i?'oppositeFrames':'expectedFrames'])):'—']);
+ }),
+ ...[['El yok','noHandFrames'],
+ ['Birden çok el','multipleFrames'],['Belirsiz el','lowQualityFrames'],['Hazır poz','readyFrames'],
+ ['Hazır poz çifti','readyPairs'],['Elin tersi','backFrames'],['Parmak hareketi için uygun şekil','fingerFrames'],
+ ['Parmak · en fazla hareket','maxFingerTravel'],['Avuç · en fazla hareket','maxPalmTravel'],
+ ['Parmak · ters yöne hareket','maxReverseFingerTravel'],['Avuç · ters yöne hareket','maxReversePalmTravel']]
+ .map(([title,key])=>[title,e=>pair(e,c=>key.startsWith('max')?precise(c.motion?.[key]):fmt(c.motion?.[key]))])]);
+
+}
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>e.preventDefault());
+for(let i=0;i<2;i++){
+ const box=el('section',null,'drop'),top=el('div',null,'caption'),title=el('h2'),score=el('span',null,'number'),file=el('div','Sonuç dosyasını buraya sürükle.','file'),input=el('input'),btn=el('button','JSON seç','pick'),reset=el('button','Kaldır','clear'),buttons=el('div',null,'right line');
+ input.type='file';input.accept='.json,application/json';input.hidden=true;btn.onclick=()=>input.click();
+ const clear=()=>{ticket[i]++;state[i]=null;file.className='file';file.textContent='Sonuç dosyasını buraya sürükle.';show()};
+ reset.onclick=clear;
+ async function open(f){if(!f)return;const stamp=++ticket[i];
+ try{if(f.size>3000000)throw Error();const q=parse(JSON.parse((await f.text()).replace(/^\uFEFF/,'')));if(stamp!==ticket[i])return;state[i]=q;file.textContent=f.name;file.className='file'}
+ catch{if(stamp!==ticket[i])return;state[i]=null;file.className='file err';file.textContent='Tamamlanmış 9 adımlık ElPilot 12.x–15.x sonuç JSON’unu seç. Öğrenme özeti veya profil dosyası kullanılamaz.'}show()}
+ input.onchange=()=>{open(input.files?.[0]);input.value=''};
+ box.ondragover=e=>{e.preventDefault();box.classList.add('over')};box.ondragleave=()=>box.classList.remove('over');box.ondrop=e=>{e.preventDefault();box.classList.remove('over');open(e.dataTransfer.files?.[0])};
+ top.append(title,score);buttons.append(btn,reset);box.append(top,file,buttons,input);$('grid').append(box);fields.push({box,title,score,btn,reset,clear});
+}
+$('mode').onchange=()=>fields[1].clear();show();
+</script></body></html>

@@ -1,0 +1,5 @@
+Twemoji graphics by Twitter, Inc. and other contributors.
+Original SVG graphics from https://github.com/jdecked/twemoji/tree/main/assets/svg
+Files 261d, 1f90f, 270c, 1f44d, 1f44e, 1f4ac. Unmodified.
+Licensed under Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/

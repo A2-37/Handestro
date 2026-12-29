@@ -1,0 +1,51 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {languages} from '../web/languages.mjs'
+import {PageGestures} from '../web/page-gestures.mjs'
+import {fixture} from './fixture.mjs'
+function rig(){
+ let ts=0
+ const g=new PageGestures()
+ const trace=[]
+ function feed(raw,count=1,dt=40){
+  for(let i=0;i<count;i++){
+   ts+=dt
+   const state=g.update(typeof raw==='string'?[fixture(raw)]:raw,ts)
+   if(state.action)trace.push(state.action)
+  }
+ }
+ return {trace,feed}
+}
+test('All seven document locales cover static and dynamic keys',()=>{
+ assert.deepEqual(Object.keys(languages),['en','de','fr','it','zh','es','ru'])
+ const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8')
+ const required=Array.from(html.matchAll(/data-(?:label|hint)="([^"]+)"/g),m=>m[1])
+ for(const [code,map] of Object.entries(languages)){
+  assert.ok(html.includes('value="'+code+'"'))
+  assert.deepEqual(Object.keys(map),Object.keys(languages.en))
+  for(const key of [...required,...Object.keys(languages.en)])assert.ok(map[key]?.trim(),code+' '+key)
+ }
+})
+test('One action per hold with deliberate release',()=>{
+ const {trace,feed}=rig()
+ feed('next',46);feed('prev',25);assert.deepEqual(trace,['next'])
+ feed([],9);feed('prev',35);assert.deepEqual(trace,['next','previous'])
+})
+test('Gaps, short thumb poses, invalid inputs, and fists are inert',()=>{
+ const {trace,feed}=rig()
+ feed('next',5);feed('next',5,320);feed('prev',4);feed('fist',30)
+ feed([{...fixture('next'),score:.22}],30);feed([null],8);feed('open',30)
+ assert.deepEqual(trace,[])
+})
+test('Two distinct hands move apart to zoom and a single held pose cannot repeat it',()=>{
+ const {trace,feed}=rig()
+ const pair=d=>[{...fixture('open',.5-d),handed:'Left'},fixture('open',.5+d)]
+ feed(pair(.19),10);feed(pair(.23),8);feed(pair(.19),7)
+ assert.deepEqual(trace,['zoomIn','zoomOut'])
+})
+test('One open palm swipe advances once',()=>{
+ const {trace,feed}=rig()
+ for(let i=0;i<9;i++)feed([fixture('open',.77-i*.038)])
+ assert.deepEqual(trace,['next'])
+})
