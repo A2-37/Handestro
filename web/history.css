@@ -1,0 +1,20 @@
+#coach #resultHistory{margin:11px 0 0;padding:10px 12px;border:1px solid #d4e3dd;border-radius:10px}
+#historyTitle{color:var(--teal);cursor:pointer;font-size:.86rem;font-weight:600}
+#coach #historyInfo,#coach #historyError,#coach #historyNotice{font-size:.8rem;line-height:1.4;margin:6px 0 0}
+#historyNotice.stored{color:var(--teal)}
+#historyNotice.temporary,#historyError{padding:7px;border-radius:6px;color:#81390f;background:#ffeed8}
+#historyRows{max-height:min(32vh,246px);overflow:auto;font-size:.8rem;font-variant-numeric:tabular-nums}
+#historyRows>div{display:grid;grid-template-columns:4.2em 1fr auto auto;align-items:center;gap:8px;border-top:1px solid var(--border);padding:6px 0;line-height:1.4}
+#historyRows>div:first-child{margin-top:8px}
+#historyRows span{overflow-wrap:anywhere}
+#historyRows b{font-weight:600;border-radius:8px;text-align:center;padding:5px}
+#historyRows b.pass{background:#e2f6e9;color:#165442}
+#historyRows b.retry{background:#fff0dd;color:#8b4016}
+#resultHistory .link{font-size:.82rem;white-space:nowrap}
+#resultHistory [data-remove],#clearHistory{color:#973e2c}
+#clearHistory{margin-top:5px}
+@media(max-width:540px){
+ #historyRows>div{grid-template-columns:4.2em 1fr auto;gap:4px}
+ #historyRows>div>div{grid-column:2/-1}
+ #historyRows [data-download]{grid-column:2;justify-self:start}
+}

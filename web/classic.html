@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ElPilot · El hareketleriyle kontrol</title>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="practice.css"><link rel="stylesheet" href="history.css"><link rel="stylesheet" href="profile-transfer.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="theatre.css"><link rel="stylesheet" href="mind.css"><script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header><div class="top container">
+<div class="brand"><img src="icon.svg" alt="">ElPilot</div>
+<div class="tabs" aria-label="Kontrol modu"><button id="libraryOpen" aria-pressed="true"><i data-i="cube"></i>3B Sunumlar</button><button id="desktop" aria-pressed="false"><i data-i="screen"></i>Masaüstü</button><button id="slides" aria-pressed="false"><i data-i="slides"></i>Sunum</button><button id="studioOpen" aria-pressed="false"><i data-i="target"></i>Stüdyo</button></div>
+<div class="buttons"><button id="trainOpen" class="outline"><i data-i="train"></i>Eğitim</button><button id="benchOpen" class="outline"><i data-i="target"></i>Hız testi</button><button id="settingsOpen" title="Ayarlar" aria-label="Ayarlar" class="outline"><i data-i="settings"></i></button></div>
+</div></header>
+<main class="container">
+<div id="alert" hidden role="alert"></div>
+<section id="library" aria-labelledby="deckTitle">
+ <div class="shelf-head"><div><h1 id="deckTitle">3B sunumlar</h1>
+ <p>Tek elle başla. İkinci elini gösterdiğinde kontrol kendiliğinden değişir.</p></div>
+ <div class="file-picker"><input type="file" id="epFile" accept=".html,.htm,text/html" hidden>
+ <button class="outline" id="epImport" title="Bilgisayarından tek dosyalık bir HTML sunumu seç"><i data-ep="file"></i>HTML aç</button></div></div>
+ <button id="documents" class="solid">← Belgelere dön</button>
+ <section class="shelf" id="epShelf" aria-label="Kişisel sunumlar" hidden></section>
+ <template id="epBook">
+  <article class="book">
+   <div class="cover" aria-hidden="true">
+    <div class="orbit-art"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+    <span></span>
+   </div>
+   <div class="book-body"><h2></h2><p></p>
+    <div><button class="solid" type="button"><i data-ep="camera"></i>El kontrolüyle aç</button><button class="bare" type="button" data-manual>Kamerasız aç</button></div>
+   </div>
+  </article>
+ </template>
+ <section class="cheats"><h2>El hareketleri</h2>
+  <div class="quick">
+   <div><i data-ep="swipe"></i><div><b>Sahne değiştir</b><p>İleri için sola, geri için sağa kaydır.</p></div></div>
+   <div><i data-ep="grip"></i><div><b>Modeli döndür</b><p>Baş ve işaret parmağını birleştir, elini taşı.</p></div></div>
+   <div><i data-ep="spread"></i><div><b>Yakınlaştır</b><p>İki avucunu ayır veya tek avucunu yükselt.</p></div></div>
+   <div><i data-ep="hand"></i><div><b>Beklet ve sürdür</b><p>Açık avucunu ortada 1,1 saniye tut.</p></div></div>
+  </div>
+ </section>
+ <details class="local-info"><summary>Kamera ve diğer HTML sunumları</summary>
+  <p>Görüntü bu bilgisayarda işlenir. Beklerken kamera açık kalır. Tamamen kapatmak için açık avucunu görüntünün sağ üst köşesinde 2,2 saniye tut. Kamerayı yeniden açmak için düğmeyi kullan.</p>
+  <p>HTML aç ile güvendiğin, kendi görsellerini ve kodunu içeren tek dosyalık sunumları seçebilirsin. Dosya kamerasız açılır. Diğer sunumlarda ok tuşları, standart düğmeler ve 3B kontrolleri, dosyanın desteklediği ölçüde çalışır.</p>
+ </details>
+</section>
+<dialog id="theatre" aria-label="3B sunum">
+ <div class="bar">
+  <div class="show-name"><button id="epBack" title="Sunumlara dön" aria-label="Sunumlara dön"><i data-ep="back"></i></button><strong id="epName"></strong></div>
+  <div class="player">
+   <button data-cmd="prev" title="Önceki sahne" aria-label="Önceki sahne"><i data-ep="left"></i></button>
+   <span id="epStep">—</span>
+   <button data-cmd="next" title="Sonraki sahne" aria-label="Sonraki sahne"><i data-ep="right"></i></button>
+   <button data-cmd="play" title="Oynat" aria-label="Oynat"><i data-ep="play"></i></button>
+   <span class="sep"></span>
+   <button data-cmd="out" title="Uzaklaştır" aria-label="Uzaklaştır"><i data-ep="minus"></i></button>
+   <span id="epZoom">%100</span>
+   <button data-cmd="in" title="Yakınlaştır" aria-label="Yakınlaştır"><i data-ep="plus"></i></button>
+   <button data-cmd="reset" title="Başlangıç açısına dön" aria-label="Başlangıç açısına dön"><i data-ep="reset"></i></button>
+   <button data-cmd="tags" title="Etiketler" aria-label="Etiketler"><i data-ep="tags"></i></button>
+   <button data-cmd="focus" title="Yalnızca modeli göster" aria-label="Yalnızca modeli göster"><i data-ep="focus"></i></button>
+  </div>
+  <div class="show-tools">
+   <button id="epHelp" title="Hareket rehberi" aria-label="Hareket rehberi" aria-expanded="false"><i data-ep="help"></i></button>
+   <button id="epFull" title="Tam ekran" aria-label="Tam ekran"><i data-ep="full"></i></button>
+   <button id="epPower"><i data-ep="camera"></i><span>Kamerayı aç</span></button>
+  </div>
+ </div>
+ <div id="epViewport">
+  <div id="epWait" role="status"><span class="epLoader"></span><b>Sunum açılıyor…</b></div>
+  <div id="epNotice" hidden role="alert"></div>
+  <aside id="epGuide" hidden>
+   <div><h2>Hareket rehberi</h2><button id="epDismiss" aria-label="Rehberi kapat"><i data-ep="close"></i></button></div>
+   <p class="epSmall">Yönler sana göre. Sağ veya sol elini kullanabilirsin.</p>
+   <ul>
+    <li><i data-ep="swipe"></i><span><b>İleri ve geri</b>İleri gitmek için elini sağdan sola, geri dönmek için soldan sağa kaydır.</span></li>
+    <li><i data-ep="grip"></i><span><b>Döndürme</b>Baş ve işaret parmağını birleştirip elini taşı. Bırakmak için parmaklarını ayır. Uzaktan zorlanırsan alttaki “İşaretle döndür” seçeneğini aç ve modelin üstünde tek parmağını taşı.</span></li>
+    <li><i data-ep="spread"></i><span><b>Yakınlaştırma</b>Tek avucu yukarı veya aşağı kaydır. İki açık avucu ayır ya da yaklaştır. İki eli birlikte taşırsan model döner.</span></li>
+    <li><i data-ep="target"></i><span><b>İşaretçi</b>İşaret parmağınla göster. Seçim açıksa düğmenin üzerinde yaklaşık 1 saniye bekle. Yeni seçim için uzaklaş.</span></li>
+    <li><i data-ep="focus"></i><span><b>Model görünümü</b>Üstteki odak simgesini göster. Metne dönmek için tekrarla. Alttaki oklar sayfayı kaydırır.</span></li>
+    <li><i data-ep="hand"></i><span><b>Ara ver ve sürdür</b>Tek açık avucu ortada 1,1 saniye tut. Elini indir. Sürdürmek için tekrarla. Beklerken kamera açıktır.</span></li>
+    <li><i data-ep="off"></i><span><b>Kamerayı kapat</b>Avucunu görüntünün sağ üstünde 2,2 saniye tut. Yeniden açmak için kamera düğmesine bas.</span></li>
+   </ul>
+   <label class="epFlick"><input id="epFlick" type="checkbox" checked> Kısa parmak savurmalarını da tanı</label>
+   <p class="epSmall">Bu seçenek açıkken avucunu sabit tutup yalnızca parmaklarını da savurabilirsin. Sola savurursan ileri, sağa savurursan geri gidersin.</p>
+   <p class="epSmall">F8 el kontrolünü durdurur. Devam etmek için Sürdür’e bas. F10 ElPilot’u kapatır.</p>
+  </aside>
+  <div id="epPreview" hidden><video id="epVideo" autoplay muted playsinline></video><div class="epZone">Beklet</div><span>Kapat</span><canvas id="epDots"></canvas></div>
+  <div class="epGrip" hidden></div><div class="epGrip" hidden></div>
+ </div>
+ <div id="epStrip">
+  <span id="epLamp"></span><strong id="epStatus">Kamera kapalı</strong><span id="epPose"></span>
+  <span id="epSpeed"></span>
+  <div id="epScroll" hidden>
+   <button data-cmd="scrollUp" aria-label="Yukarı kaydır" title="Yukarı kaydır"><i data-ep="up"></i></button>
+   <button data-cmd="scrollDown" aria-label="Aşağı kaydır" title="Aşağı kaydır"><i data-ep="down"></i></button>
+  </div>
+  <button id="epTurn" data-cmd="pointTurn" title="Parmakları birleştirmeden, işaret ederek döndür" aria-label="İşaretle döndür" aria-pressed="false" hidden><i data-ep="orbit"></i><span>İşaretle döndür</span></button>
+  <button id="epView" title="Kamera önizlemesi" aria-label="Kamera önizlemesi" aria-pressed="false"><i data-ep="eye"></i><span>Önizleme</span></button>
+  <button id="epSelect" title="İşaret ederek düğme seçimini aç veya kapat" aria-pressed="true"><i data-ep="target"></i><span>Seçim açık</span></button>
+  <button id="epPause"><i data-ep="pause"></i><span>Beklet</span></button>
+  <div id="epHold"></div>
+ </div>
+ <div id="epLaser" hidden><span></span></div>
+</dialog>
+
+<div id="consolePage" hidden><div class="heading"><div><h1 id="headline">Masaüstü kontrolü</h1><p id="intro">Başlatınca elini göster.</p></div><div id="indicators"><button id="profile" class="outline" hidden></button><span id="status" role="status">Kamera kapalı</span></div></div>
+<div class="layout">
+<section class="left">
+<div id="stage">
+<video id="feed" muted playsinline autoplay></video><canvas id="canvas"></canvas>
+<div id="welcome">
+<svg viewBox="0 0 360 238" aria-hidden="true" class="hero">
+<defs>
+<radialGradient id="dot"><stop stop-color="#fff"/><stop offset=".6" stop-color="#d4ffad"/><stop offset="1" stop-color="#a4ed7c"/></radialGradient>
+<linearGradient id="wire" x1="0" y1="1" x2=".3" y2="0"><stop stop-color="#6cd2c9" stop-opacity=".42"/><stop offset="1" stop-color="#c0ff8c"/></linearGradient>
+</defs>
+<g fill="none" stroke="#669989" opacity=".42"><circle cx="178" cy="124" r="107" stroke-dasharray="2 8"/><circle cx="178" cy="124" r="88" opacity=".52"/>
+<path d="M47 67V43h24M279 43h24v24M47 181v24h24M303 181v24h-24" stroke-width="2"/></g>
+<g transform="rotate(-13 177 125)">
+<path d="M171 217L141 189 120 161 99 138 81 121Q97 108 114 122L143 143 139 107 137 78 137 55Q142 40 151 54L158 81 163 105 169 113 172 23Q180 10 186 24L189 105 195 109 206 37Q215 26 220 42L216 119 229 91 239 73Q249 63 254 79L244 124 235 167 218 198 209 216Z" fill="#74c9aa" opacity=".055"/>
+<g fill="none" stroke="url(#wire)" stroke-linejoin="round" stroke-width="3.2">
+<path d="M188 213L149 178 120 151 102 129 84 119 M188 213L150 124 147 92 143 70 141 50 M150 124L181 111 180 72 179 44 179 22 M181 111L208 121 212 85 213 60 214 38 M208 121L230 140 237 112 244 91 249 73 M230 140L188 213"/>
+<path d="M188 213L181 111M188 213L208 121M149 178L150 124" opacity=".3" stroke-width="1.2"/></g>
+<g fill="url(#dot)" id="dots"></g>
+<circle cx="141" cy="50" r="16" fill="none" stroke="#bdff9b" opacity=".6"/>
+</g>
+<path fill="#f7ffed" stroke="#123833" stroke-width="2" stroke-linejoin="round" d="M254 147l13 45 9-15 14 13 8-8-14-14 16-6Z"/>
+</svg>
+<h2 id="welcomeTitle">Windows’u elinle yönet</h2><p>Kamera görüntüsü cihazında işlenir. Eğitim isteğe bağlıdır.</p>
+<button class="accent" id="startControl">Masaüstünü başlat</button>
+</div>
+<div id="loading" hidden><div class="spin"></div><b id="loadText"></b></div>
+<div class="hud" hidden id="hud"><div class="poseGroup"><span id="modeBadge">Masaüstü</span><span id="pose">El bekleniyor</span></div><span id="tech"></span></div>
+<div id="signal" hidden></div><div id="action" hidden></div>
+<progress id="hold" max="1" value="0" hidden></progress>
+</div>
+<div class="controls">
+<button id="camera" class="solid"><i data-i="cam"></i><span>Kamerayı aç</span></button>
+<button id="choose" class="outline"><i data-i="settings"></i>Kamera ve ekran seç</button>
+<button id="activate" class="accent" disabled hidden><i data-i="play"></i><span>Kontrolü başlat</span></button>
+<div id="background" hidden><button class="outline" id="toTray" title="Bildirim alanına küçült. Geri dönmek için saatin yanındaki ElPilot simgesine tıkla."><i data-i="tray"></i>Arka plana al</button></div>
+</div>
+<div class="keys"><span><kbd>F8</kbd> Duraklat</span><span><kbd>F10</kbd> Kapat</span><button class="link" id="keyboard" hidden>Ekran klavyesi</button><button class="link" id="calibrate" disabled>Hareket alanını ayarla</button></div>
+<details id="timingHelp"><summary>Ölçümler ne anlama geliyor?</summary>
+<p>FPS, saniyede alınan takip sonucu sayısıdır. Sonuç süresi, karenin okunmasından el konumlarının alınmasına kadar geçen süreyi gösterir. Model süresi MediaPipe adımını gösterir. OpenCV karanlık görüntülere hafif bir aydınlatma uygular. Ham önizleme bu düzeltmeyi göstermez. FPS üzerine gelerek kamera ve model boyutlarını görebilirsin. Son 1,6 saniyenin ortanca süreleri gösterilir. Kamera sensörü ve ekran gecikmesi ölçülmez.</p></details>
+</section>
+<section class="guide">
+<div class="guideHead"><h2>Hareket rehberi</h2><label id="pairSwitch"><input type="checkbox" id="extras"> İki el</label></div>
+<div id="gestures"></div>
+<div id="navSwitch"><label for="navigation"><input id="navigation" type="checkbox" checked> İleri ve geri</label>
+<div id="navTip"><div><b><i data-i="prev"></i> İleri</b> Sağdan sola.</div><div><b><i data-i="next"></i> Geri</b> Soldan sağa.</div>
+<p>Sağ veya sol elini kaydır. Avucun sabitken parmaklarını da savurabilirsin.</p></div></div>
+<label id="dwellSwitch" title="Açtığında aynı noktayı 1,2 saniye gösterirsen sol tık gönderilir. Tekrar için imleci uzaklaştır."><input type="checkbox" id="dwell"> Sabit tutarak tıkla · 1,2 sn</label>
+<div id="hint"></div>
+</section></div>
+</div><footer><span><i data-i="lock"></i> Yalnızca bu cihazda</span><span id="footerText">ElPilot &nbsp; / &nbsp; v15.0.3</span><button id="exit" class="link">Çıkış</button></footer>
+</main>
+<dialog id="settings">
+<div class="dialogtop"><h2>Ayarlar</h2><button aria-label="Kapat" data-close><i data-i="close"></i></button></div>
+<form id="prefs" method="dialog">
+<div class="wide cameraPicker"><label>Kamera<select id="device" aria-describedby="deviceHint"></select></label><button class="outline" type="button" id="refreshDevices">Yenile</button><small id="deviceHint" role="status" hidden></small></div>
+<label>Ekran<select id="screen"></select></label>
+<label>Görüntü işleme<select id="pipeline">
+<option value="hybrid">OpenCV + MediaPipe</option><option value="standard">Standart · MediaPipe</option></select></label>
+<label>Kamera çözünürlüğü<select id="resolution">
+<option value="hd">HD · 1280 × 720</option><option value="full">Full HD · 1920 × 1080</option><option value="classic">Klasik · 800 × 450</option></select></label>
+<label class="check wide"><input type="checkbox" id="zoom"> Uzak mesafe · Ortayı 2× büyüt</label>
+<small class="wide">İlk turda 2× kapalı kalsın. Karşılaştırırken yalnızca görüntü işlemeyi değiştir. OpenCV açılmazsa standart yöntem devreye girer ve “Yedek” görünür. Gerçek çözünürlüğü görmek için FPS değerinin üzerine gel.</small>
+<label>Kontrol eli<select id="hand"><option value="any">Tek görünen el</option><option value="Right">Sağ el</option><option value="Left">Sol el</option></select></label>
+<label>İşlemci<select id="processor"><option value="auto">Otomatik · GPU / CPU</option><option value="cpu">CPU</option></select></label>
+<label>İmleç hızı <output id="gainOut"></output><input id="gain" type="range" min="65" max="180" step="5"></label>
+<label>One Euro filtresi <output id="smoothingOut"></output><input id="smoothing" type="range" min="0" max="100"></label>
+<label>Kıstırma eşiği <output id="pinchOut"></output><input id="pinch" type="range" min="20" max="45"></label>
+<small>One Euro değerini artırmak küçük titreşimleri yumuşatır. Kıstırma eşiğini yükseltmek yanlış tıklamaları artırabilir. Bu ayar eğitimdeki kişisel sınırı değiştirmez.</small>
+<label class="check"><input type="checkbox" id="right"> Sağ tık</label><label class="check"><input type="checkbox" id="drag"> Sürükle ve bırak</label>
+<label class="check wide"><input type="checkbox" id="body"> Sunumda gövde ve bilek takibi</label>
+<small class="wide">Kontrol eli seçimi masaüstü ve stüdyo için geçerlidir. Sunumlarda sağ ve sol elini serbestçe kullan. Gövde takibinde omuz ve bileklerin kadrajda olsun. Ayarları değiştirdiğinde kontrol duraklar.</small>
+<div class="bottom wide"><button type="button" id="defaults" class="link">Varsayılanlara dön</button><button class="solid" value="save">Kaydet</button></div>
+</form></dialog>
+<dialog id="bench">
+<div class="dialogtop"><h2>Hız testi</h2><button aria-label="Kapat" data-close><i data-i="close"></i></button></div>
+<p>Aynı 8 hedefi önce fareyle, sonra elinle seç. İlk isabetle süre başlar. Bu alanda Windows’a komut gönderilmez.</p>
+<div id="scores"><div>Fare <b id="mouseResult">—</b></div><div>El <b id="handResult">—</b></div></div>
+<div id="field"><span id="bStart">Bir yöntem seç</span><div id="target" hidden></div><div id="virtual" hidden></div></div>
+<div class="bottom"><button class="outline" id="useMouse">Fareyle dene</button><button class="solid" id="useHand">Elle dene</button><span id="hits">0 / 8</span></div>
+<p id="benchHint"></p></dialog>
+<dialog id="studio"></dialog>
+<dialog id="coach" aria-label="Kişisel eğitim">
+ <div class="dialogtop"><h2>Kişisel eğitim</h2><button aria-label="Eğitimi kapat" data-close><i data-i="close"></i></button></div>
+ <section id="prep">
+  <h3>5 komut ve 4 doğal hareket</h3>
+  <p>İlk iki turda hareketlerini öğret, üçüncü turda sına. Bu profil klasik araçlarda kullanılır. Belgeler ekranında işaret dili modunun kişisel hareket ayarları ayrıdır.</p>
+  <div id="poseList"></div>
+  <div class="trialFields">
+   <label>Mesafe (cm)<input id="distanceCm" inputmode="numeric" type="number" min="1" max="9999" step="1" placeholder="Örn. 150"></label>
+   <label>Kamera türü<select id="cameraKind"><option value="">Belirtilmedi</option><option value="external-usb">Harici USB</option><option value="internal">Dahili</option><option value="other">Diğer</option></select></label>
+   <label class="check"><input type="checkbox" id="autoNext">Geri sayımla ilerle</label>
+  </div>
+  <p id="trainInfo">Mesafe ve kamera türü isteğe bağlı rapor bilgileridir. Uzakta deniyorsan geri sayımı aç. İki elden birini seç. İleri için sola, geri için sağa savur. Diğer adımlarda ilk eline dön.</p>
+  <label class="check coachLearn"><input type="checkbox" id="coachLearn"> TCN için örnekleri bu cihazda sakla ve kullanırken öğren</label>
+  <div id="savedBlock" hidden><label class="check"><input type="checkbox" id="useProfile"> Kişisel filtreyi kullan</label><button class="link" id="clearProfile">Profili sil</button></div>
+  <div class="bottom"><small id="prepNote">Kişisel profil yalnızca onayınla saklanır.</small><button id="testSaved" class="outline" hidden>Kayıtlı profili sına</button><button id="goLearn" class="solid">Eğitime başla</button></div>
+ </section>
+ <section id="lesson" hidden>
+  <div class="trainTop"><b id="round"></b><span id="step"></span></div><progress id="course" max="27" value="0"></progress>
+  <div id="lessonGrid">
+   <div id="camBox"><video muted autoplay playsinline id="mirror"></video><canvas id="marks"></canvas><span id="trainTech"></span><span id="captureStatus">Kamera hazırlanıyor…</span></div>
+   <div id="cue"><div id="poseExample"></div><h3 id="prompt"></h3><p id="instruction"></p></div>
+  </div>
+  <progress id="clip" value="0" max="1"></progress>
+  <div class="trainTop"><b id="coachText" aria-live="polite"></b><button id="take" class="solid" hidden>Hazırım</button></div>
+  <div class="bottom"><button id="backStep" class="link">Önceki adımı yenile</button><button id="rest" class="outline">Ara ver</button></div>
+ </section>
+ <section id="report" hidden>
+  <h3 id="outcome"></h3><p id="summary"></p>
+  <div id="metrics"></div><div id="results"></div>
+  <details id="breakdown" hidden><summary>Karışan hareketler</summary><div id="confusions"></div></details>
+  <p id="modelInfo"></p>
+  <p id="learningNote"></p>
+  <div class="bottom"><button id="statsFile" class="link">Sonucu indir</button><button id="useDesktop" class="outline" hidden>Masaüstünü başlat</button><button id="retry" class="outline">Başa dön</button><button id="keep" class="solid">Profili kullan</button></div>
+ </section>
+</dialog></body></html>

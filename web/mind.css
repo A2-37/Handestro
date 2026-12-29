@@ -1,0 +1,43 @@
+.mindbar,.mindOptions,.mindTools,.mindHeading,.fixRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mindbar{padding:9px 0;border-bottom:1px solid var(--border);font-size:.9rem}
+.mindbar button{min-height:34px;font-size:.88rem;gap:7px;padding:7px 12px;border-radius:9px}
+.mindbar svg{width:18px;height:18px;flex-shrink:0}
+#mindOpen{background:#e3efe8;color:#115747}
+#mindOpen:hover{background:#d5e9dd}
+#mindCount{font-weight:600;padding-left:9px;border-left:1px solid #accdbf;font-size:.82rem}
+#mindHint{flex:1;color:#496760;line-height:1.35}
+#fastFeedback button{border:1px solid var(--border);background:#fff}
+#fastFeedback button:hover{border-color:var(--teal)}
+#markNo,#eraseModel,#mindWarn{color:#a53e27}
+#mind{width:min(650px,95%);font-size:.94rem}
+#mind h2{font-size:1.35rem}
+#mind p,#mindWarn{line-height:1.48;color:#4a6460;font-size:.895rem}
+#mindWarn{padding:8px;background:#ffeadd}
+#mind .modelCard{background:var(--dark);border-radius:14px;padding:15px 19px;color:white}
+#mind .modelCard p{color:#d8eae5}
+#mind p:not(:empty){margin-top:5px}
+#mind .modelCard strong{font-size:1.04rem;color:var(--green)}
+.mindOptions{gap:8px 22px;margin-top:15px}
+#mind label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}
+#mind input{height:16px;width:16px;margin:0}
+#mind .fixRow{margin:15px 0 0;border-top:1px solid var(--border);padding-top:14px}
+#lastPose{flex:1;font-weight:600;min-width:90px}
+#mind button,#mind select{min-height:34px;padding:7px 12px;font-size:.88rem}
+#mind select{width:auto;border:1px solid var(--border);background:#fff;border-radius:10px}
+#mind .mindHeading{justify-content:space-between;margin-top:8px}
+#mind h3{font-size:1.05rem;margin:0}
+#mind table{border-spacing:0;width:100%;font-size:.86rem;margin-bottom:10px;line-height:1.45;font-variant-numeric:tabular-nums}
+#mind th,#mind td{padding:5px 7px;border-bottom:1px solid #e8efeb;text-align:center}
+#mind th:first-child{text-align:left}
+#mind thead th{background:#f0f6f1;font-size:.81rem;color:#47615b}
+#mind tbody td:last-child{color:#788480}
+#mind .met td:last-child{color:var(--teal);font-weight:600}
+#mind .mindTools{margin-top:13px;gap:6px}
+#eraseModel{margin-left:auto}
+@media(max-width:850px){#mindHint{order:3;flex-basis:100%}}
+@media(max-width:550px){#mind{padding:15px}#mind th,#mind td{padding:4px 2px}#mind thead th{font-size:.72rem}.mindbar{gap:6px}.mindbar button{padding:6px 8px}#fastFeedback{order:4}#lastPose{flex-basis:100%}}
+@media(max-width:780px){#epStrip{flex-wrap:wrap;justify-content:center}#epStrip #epSpeed{display:none}}
+
+#coach .coachLearn{display:flex;align-items:center;gap:7px;font-size:.89rem;margin:9px 0;color:var(--teal);font-weight:600}
+#coach .coachLearn input{width:16px;height:16px;padding:0}
+#coach #learningNote{font-size:.88rem;margin-top:7px;color:var(--teal)}

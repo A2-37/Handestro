@@ -1,0 +1,10 @@
+{
+  "name": "@ulises647/elpilot-gestures",
+  "version": "1.0.0",
+  "description": "One-shot document shortcuts from local hand landmarks",
+  "type": "module",
+  "exports": "./index.mjs",
+  "license": "MIT",
+  "files": ["index.mjs", "*.svg", "README.md", "LICENSE"],
+  "scripts": {"test": "node --test signs.test.mjs"}
+}

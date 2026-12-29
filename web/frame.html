@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8"><title>ElPilot · Sunum</title>
+<body>
+<script>
+'use strict'
+// This page has no same-origin, camera, pop-up or top navigation privileges.
+// Only the main application can initialise the frame, exactly once.
+if (parent !== self) {
+  const host = location.origin
+  const accept = e => {
+    if (e.source !== parent || e.origin !== host || e.data?.type !== 'ep-load' ||
+        typeof e.data.html !== 'string') return
+    window.removeEventListener('message', accept)
+    document.open()
+    document.write(e.data.html)
+    document.close()
+  }
+  window.addEventListener('message', accept)
+  parent.postMessage({type:'ep-ready'}, host)
+}
+</script>
+</body></html>

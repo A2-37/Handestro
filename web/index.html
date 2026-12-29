@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ElPilot</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="documents.css">
+<script type="module" src="start.mjs"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><img src="icon.svg" width="34" height="34" alt="">ElPilot</div>
+ <div class="line"></div><span class="title" data-label="documents"></span>
+ <nav class="actions" id="modeDock">
+ <button class="light" id="desktopPanel" data-panel="desktop" hidden><span></span><small lang="tr">Masaüstü</small></button>
+ <button class="light" id="slidesPanel" data-panel="slides" hidden><span></span><small lang="tr">Sunum</small></button>
+ <button class="light" id="classic" data-panel="classic" hidden><span></span><small lang="tr">3B Sunumlar</small></button>
+ <button class="light" id="studioPanel" data-panel="studio" aria-haspopup="dialog" hidden><span></span><small lang="tr">Stüdyo</small></button>
+ <button class="light" id="training" data-panel="training" aria-haspopup="dialog" hidden><span data-label="training"></span><small lang="tr">Eğitim</small></button>
+ <button class="light" id="learningPanel" data-panel="learning" aria-haspopup="dialog" hidden><span></span><small lang="tr">Öğrenme</small></button>
+ <button id="gestureBook" aria-haspopup="dialog" aria-controls="gestureDialog"><i data-ep="hand"></i><span></span></button>
+ </nav>
+ <label class="language"><i data-icon="world"></i><select id="language" data-hint="language">
+  <option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option>
+  <option value="it">Italiano</option><option value="zh">简体中文</option><option value="es">Español</option><option value="ru">Русский</option>
+ </select></label>
+</header>
+<dialog id="gestureDialog" aria-labelledby="gestureHeading">
+ <div class="bookHead">
+  <h2 id="gestureHeading"></h2>
+  <button class="light" id="guideLanguage" lang="tr">Türkçe</button>
+  <button id="guideClose" data-hint="close" autofocus><i data-icon="x"></i></button>
+ </div>
+ <div id="guideCards"></div>
+</dialog>
+<main>
+ <section class="workspace">
+  <div class="strip">
+    <div class="fileTitle"><i data-icon="file"></i><b id="filename"></b></div>
+    <button data-hint="close" id="close" hidden><i data-icon="x"></i></button>
+    <button class="primary" id="open"><i data-icon="folder"></i><span data-label="open"></span></button>
+    <button class="light" id="interactive" data-label="trusted"></button>
+    <input type="file" id="htmlFile" accept=".html,.htm,text/html" hidden>
+    <input type="file" id="file" accept=".pdf,.pptx,.doc,.docx,.htm,.html" hidden>
+  </div>
+  <div id="stage" tabindex="0" data-hint="documents">
+    <article id="demo">
+      <div id="art" aria-hidden="true"></div>
+      <div class="intro"><div class="cap">ElPilot <span id="number">01 / 03</span></div><h1 id="heading"></h1><p id="description"></p></div>
+      <div class="format" dir="ltr">HTML &nbsp;·&nbsp; PPTX &nbsp;·&nbsp; PDF &nbsp;·&nbsp; DOCX &nbsp;·&nbsp; DOC</div>
+    </article>
+    <div id="mount" hidden></div>
+    <div id="drop" hidden data-label="drop"></div>
+    <div id="feedback" role="status" hidden></div>
+    <div id="busy" hidden data-label="loading" role="status"></div>
+  </div>
+  <div class="toolbar">
+   <div class="group"><button data-action="previous" data-hint="previous"><i data-icon="left"></i></button><output id="pages"></output><button data-action="next" data-hint="next"><i data-icon="right"></i></button></div>
+   <div class="group"><button data-action="zoomOut" data-hint="zoomOut"><i data-icon="minus"></i></button><button id="scale" data-hint="fit"></button><button data-action="zoomIn" data-hint="zoomIn"><i data-icon="plus"></i></button></div>
+   <button id="play" data-hint="play" hidden>▷ Ⅱ</button><button id="full" data-hint="full"><i data-icon="full"></i></button>
+  </div>
+ </section>
+ <aside>
+  <div class="aside-title"><h2 data-label="hands"></h2><div class="dot" id="led"></div></div>
+  <div id="monitor">
+    <video id="feed" muted playsinline></video>
+    <canvas id="lines" width="640" height="360"></canvas>
+    <div id="shade"><i data-icon="cameraOff"></i><span data-label="off"></span></div>
+    <span id="fps" hidden></span>
+  </div>
+  <div class="cameraPicker">
+    <select id="device" data-hint="device" aria-describedby="deviceHint"></select>
+    <button id="refreshDevices" class="light" type="button" data-hint="refreshDevices"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-1.7 6"/></svg></button>
+  </div>
+  <div id="deviceHint" role="status" hidden></div>
+  <button id="camera" class="solid"><i data-icon="camera"></i><span id="cameraText"></span></button>
+
+  <div id="cameraStatus" role="status"></div><div class="track"><span id="progress"></span></div>
+  <div class="modeRow"><label for="mode" data-label="signMode"></label><input id="mode" type="checkbox" role="switch"></div>
+  <p id="guide"></p>
+  <div id="gestures"></div>
+  <div id="personal" hidden>
+   <button id="customize" class="outline" data-label="customize" aria-expanded="false"></button>
+   <div id="customPanel" hidden>
+    <p data-label="personalHint"></p>
+    <div class="row"><select id="target" data-hint="customize"></select><button id="record" class="primary" data-label="record"></button></div>
+    <div class="row"><label class="save"><input type="checkbox" id="remember"><span data-label="remember"></span></label>
+    <button id="reset" class="light" data-label="clear"></button></div>
+   </div>
+  </div>
+ </aside>
+</main>
+<div id="alert" role="alert" hidden><span></span><button data-hint="close"><i data-icon="x"></i></button></div>
+<footer><span><i data-icon="lock"></i><span data-label="local"></span></span><span id="keys" data-label="keys"></span><span>v15.0.3</span></footer>
+<div id="focusStatus" hidden><span></span><button id="stop" data-hint="stop"><i data-icon="cameraOff"></i></button></div>
+</body>
+</html>
