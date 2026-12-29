@@ -1,0 +1,29 @@
+name: Open contributor issues
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type ELPILOT to create the missing issues, or leave blank to preview
+        required: false
+        type: string
+        default: ''
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: elpilot-manual-issues
+  cancel-in-progress: false
+jobs:
+  create:
+    if: github.repository == 'Ulises647/ElPilot' && github.actor == github.repository_owner && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check existing issues and open only the missing ones
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: python3 -I scripts/contributor_issues.py

@@ -1,0 +1,189 @@
+[
+  {
+    "title": "Stop swipe coaching from measuring travel across missing hand samples",
+    "labels": [
+      "bug",
+      "good first issue",
+      "help wanted"
+    ],
+    "body": "The training report can count movement that happened while the hand was unavailable. In `motionStats().add()` in `web/motion-stats.mjs`, a missing or rejected hand increments a counter and returns while retaining the previous position and starting samples.\n\n**Reproduce with synthetic input**\n\nUse `motionStats('next')` at a 16:9 aspect ratio with `fixture` from `tests/fixtures.mjs` and `inspectHand` from `web/gestures.mjs`. Feed an open hand at x = 0.65 at 0 and 40 ms, no hand at 80 ms, then an open hand at x = 0.38 at 120 ms. The summary reports two ready pairs and 4.1739 units of maximum palm travel. Replacing the empty frame with an open hand scored 0.15 reproduces the same result.\n\n### Acceptance criteria\n\n- [ ] Both sequences retain one valid ready pair before the interruption. Neither reports palm travel across the gap.\n- [ ] The missing and rejected samples still increment their respective counters. Earlier valid measurements survive, and fresh continuous samples can establish new movement.\n- [ ] Restrict the fix to coaching statistics. Keep live swipe recognition, its brief occlusion allowance and the aggregate-only report format intact.\n\n### Verification\n\nAdd regression cases to `tests/motion-stats.test.mjs`, including uninterrupted movement in each direction. Run `node --test tests/motion-stats.test.mjs tests/swipe.test.mjs`.\n\n<!-- elpilot-task EP-01 -->",
+    "id": "EP-01"
+  },
+  {
+    "title": "Require continuous pointing when calibrating the desktop movement area",
+    "labels": [
+      "bug",
+      "help wanted"
+    ],
+    "body": "The two-corner calibration in `web/app.mjs` uses elapsed time from the first stable position. A stall with no intermediate callbacks can satisfy the one-second hold. In an isolated check of `calibrate()` with detection enabled and pinch set to 32, two valid pointing samples at (0.2, 0.2) with a gap of 1,100 ms and a gap between fingertips of 0.8 advanced to the second corner.\n\n### Scope\n\nTrack continuity separately from the start time for each corner. Use a consistent clock and a documented maximum gap between fresh samples. See `web/activation.mjs` for existing timing and hand identity checks. Keep calibration independent of operating-system commands.\n\n### Acceptance criteria\n\n- [ ] The two-sample reproduction restarts the current hold. Fresh, steady samples covering the required duration still confirm a corner.\n- [ ] A hand change, backward timestamp or stalled stream clears partial progress. The user can resume the current step without overwriting the saved area.\n- [ ] Cancelling leaves the previous calibration intact. Completing both corners still updates the correct normal or zoomed movement area.\n\n### Verification\n\nAdd deterministic tests for both corners at more than one sample rate. Include an interrupted second hold and demonstrate that no saved area changes until both corners are complete. Use `tests/activation.test.mjs` as a timing example.\n\n<!-- elpilot-task EP-02 -->",
+    "id": "EP-02"
+  },
+  {
+    "title": "Keep document navigation visible in short laptop windows",
+    "body": "At a 900 × 540 CSS pixel viewport in headless Chromium, the practice deck’s toolbar started about 612 pixels from the top. Reaching Next or Full screen required scrolling the outer page. This also matters in split-screen use.\n\nReview the `main`, `.workspace`, `.toolbar` and `aside` height rules in `web/documents.css`. Reserve space for navigation while letting the preview and side panel scroll independently when needed.\n\n### Acceptance criteria\n\n- [ ] At 900 × 540 and 1100 × 600, the practice deck’s page, zoom and full-screen controls are visible at first load without scrolling the outer page.\n- [ ] Long document content still scrolls inside its viewer. The sidebar remains reachable by keyboard and visible focus rings are preserved.\n- [ ] At 360 × 640 and 1280 × 720 the toolbar remains usable with English and German labels. Entering and leaving full screen restores the expected layout.\n\nProvide a browser layout check or before-and-after screenshots using the built-in practice deck. Record viewport sizes and browser zoom.\n\n<!-- elpilot-task EP-03 -->",
+    "labels": [
+      "bug",
+      "good first issue",
+      "help wanted"
+    ],
+    "id": "EP-03"
+  },
+  {
+    "title": "Offer Turkish across the Documents workspace",
+    "body": "The guide includes Turkish, but the main language selector has seven other languages. A reader who opens a file in Turkish still encounters menus and errors in another language.\n\nAdd a complete `tr` locale for Documents. Use the existing Turkish guide terminology where possible. Start with `web/index.html`, `web/languages.mjs`, `web/reader-controls.mjs` and `web/mode-dock.mjs`.\n\n### Acceptance criteria\n\n- [ ] Choosing Türkçe updates the document language, title, menus, practice slides, status text, errors, tooltips and accessible names. The choice survives a reload when local storage is available.\n- [ ] The guide still works from other languages. When Turkish is already selected, avoid presenting a button that switches from Turkish to Turkish.\n- [ ] Update the locale coverage checks and the language list in the README. Every locale must still have all the required keys.\n\nRun `node --test tests/documents.test.mjs tests/reader-hands.test.mjs`. Switch languages with a document open, then open an empty test file to check the error text.\n\n<!-- elpilot-task EP-04 -->",
+    "labels": [
+      "help wanted",
+      "enhancement"
+    ],
+    "id": "EP-04"
+  },
+  {
+    "title": "Save local movement-area presets for different webcam setups",
+    "labels": [
+      "enhancement",
+      "help wanted"
+    ],
+    "body": "Desktop settings store one `zone` and one `zoomZone`. Switching between a laptop and a lectern can require repeating the two-corner calibration.\n\n### Scope\n\nAdd an optional set of named, local movement-area presets in the classic desktop settings. Let the user pick a preset explicitly after changing cameras. Start with `zone()`, the settings save path in `web/app.mjs` and `web/classic.html`. Keep the export boundary in `web/profile-transfer.mjs` intact.\n\n### Acceptance criteria\n\n- [ ] Save two setups, each with its own normal and 2× movement areas. After reopening the same browser profile, selecting either restores its own bounds. A missing 2× area uses the default instead of a previous preset's area.\n- [ ] Applying a preset requires inactive desktop control, clears any pending input and never starts a camera or sends an operating-system command.\n- [ ] Users can rename and delete individual presets. Store only the user-supplied name and validated bounds locally. Exclude device IDs, camera labels, images, hand samples and preset data from exports.\n- [ ] Invalid or inaccessible storage leaves ordinary manual calibration usable. Existing single-area settings still work.\n\n### Verification\n\nUse a fake storage adapter to test save, reload, switching, deletion, malformed bounds and denied storage. Extend `tests/profile-transfer.test.mjs` to show saved presets stay out of exported profiles. Include a manual check with two named setups using distinct areas.\n\n<!-- elpilot-task EP-05 -->",
+    "id": "EP-05"
+  },
+  {
+    "title": "Provide keyboard controls for rotating and zooming the Studio practice model",
+    "labels": [
+      "enhancement",
+      "good first issue",
+      "help wanted"
+    ],
+    "body": "Studio lets people rotate the gyroscope with a pointer or hand and zoom with the wheel or a two-hand gesture. Its canvas in `web/studio.mjs` has an accessible name but no keyboard controls for those movements. A keyboard user should be able to practice the same transformations with the camera off.\n\n### Scope\n\nMake the canvas focusable with a visible focus indicator. Add local shortcuts for pitch, yaw, roll and zoom. Show concise Turkish instructions in the Studio dialog. Reuse the existing `Grip` pose and reset behavior. See `web/studio.css` for layout.\n\n### Acceptance criteria\n\n- [ ] Tab reaches and leaves the canvas. Rotation works in both directions on all axes. Zoom stays inside the existing 0.46 to 2.35 range.\n- [ ] Keyboard input changes the model only while the canvas has focus. Buttons, Escape, F8 and browser shortcuts retain their expected behavior.\n- [ ] Reset returns to the original pose. Switching to pointer input starts smoothly. Using the keys never activates the webcam or sends desktop commands.\n\n### Verification\n\nAdd key-to-pose tests in `tests/studio.test.mjs`. Run `node --test tests/studio.test.mjs` and describe a keyboard-only check from opening Studio through closing it.\n\n<!-- elpilot-task EP-06 -->",
+    "id": "EP-06"
+  },
+  {
+    "title": "Expose the current PDF page’s text to screen readers",
+    "body": "The PDF renderer draws each page onto a canvas. Its accessible name identifies the file and page number, but the words on that page are missing. Give readers a keyboard-accessible way to read local PDF text alongside the preview.\n\nStart with `pdfSource()` and `draw()` in `web/readers/index.mjs`. Use the bundled PDF.js text extraction API and keep all processing local. OCR is outside this task.\n\n### Acceptance criteria\n\n- [ ] A generated two-page PDF with distinct headings exposes the current page’s text in a readable order. Moving to another page, zooming and closing the file leave no stale or duplicate text.\n- [ ] An image-only page retains its preview and page number and communicates that no extractable text is available.\n- [ ] A failed text extraction leaves the rendered page and navigation usable. Late results cannot replace a newer page.\n\nExtend `web/readers/smoke.py` with generated fixtures. Inspect the browser accessibility tree and document any screen reader checks separately. Keep the format notes in `web/readers/README.md` accurate.\n\n<!-- elpilot-task EP-07 -->",
+    "labels": [
+      "help wanted",
+      "enhancement"
+    ],
+    "id": "EP-07"
+  },
+  {
+    "title": "Let readers jump to a numbered page or slide",
+    "body": "The static document reader already exposes `goTo(n)`, but the Documents toolbar only shows the counter and step buttons. Jumping directly to slide 72 during a discussion should take a single entry.\n\nUse `web/index.html` and the `update()` and keyboard handlers in `web/documents.mjs`. Reuse the reader API in `web/readers/index.mjs`. Keep the interaction compact and localized.\n\n### Acceptance criteria\n\n- [ ] Keyboard and pointer users can enter a valid number, confirm with Enter or cancel with Escape. Restore focus predictably and keep document shortcuts from consuming editing keys.\n- [ ] Blank, fractional and out-of-range entries leave the current page unchanged and provide accessible feedback.\n- [ ] PDFs and slide decks jump to the requested page. For reflowing files, use the current reading positions after zoom or resize. Hide or disable numerical entry when no total is available.\n\nTest the first, middle and last positions in a generated multi-page file. Verify that closing a document clears pending input and that existing navigation continues to work.\n\n<!-- elpilot-task EP-08 -->",
+    "labels": [
+      "help wanted",
+      "enhancement"
+    ],
+    "id": "EP-08"
+  },
+  {
+    "title": "Make the optional desktop dwell-click delay adjustable",
+    "labels": [
+      "enhancement",
+      "help wanted"
+    ],
+    "body": "Some users need longer to steady the pointer before a click. The optional desktop control currently fixes the delay at 1,200 ms in `web/gestures.mjs`. The same duration appears in progress feedback, the control label and help text.\n\n### Scope\n\nOffer a small set of delay presets with 1.2 seconds as the default and at least one longer option. Use a single validated setting for the threshold, progress and instructions. Start in `web/classic.html`, `web/app.mjs` and `GestureEngine.update()` in `web/gestures.mjs`.\n\n### Acceptance criteria\n\n- [ ] Dwell clicking stays off by default. Existing preferences without a delay keep the original 1.2-second behavior if enabled.\n- [ ] A longer setting delays the click and shows matching progress and text. Invalid values fall back to the default.\n- [ ] Changing the delay discards an unfinished hold. Tracking loss, movement and leaving desktop mode cannot finish that hold.\n- [ ] A sustained point still sends at most one click until the pointer leaves the target. Explicit click and drag gestures continue to work.\n\n### Verification\n\nExtend `tests/dwell.test.mjs` with synthetic samples just before and after each threshold and a mid-hold reset. Run `node --test tests/dwell.test.mjs tests/gestures.test.mjs`.\n\n<!-- elpilot-task EP-09 -->",
+    "id": "EP-09"
+  },
+  {
+    "title": "Retain row spans and header associations in static HTML tables",
+    "body": "`staticHtml()` in `web/readers/text.mjs` rebuilds table cells and bounds their column spans. It drops row spans and header scope, which can shift data under the wrong header when a table uses merged rows.\n\nPreserve supported table semantics using the existing element-by-element reconstruction. Keep the change limited to static HTML.\n\n### Acceptance criteria\n\n- [ ] A table with a header spanning two rows and a second header spanning two columns preserves its grid. Row and column headers retain valid `scope` values.\n- [ ] Bound row spans to a documented positive limit. Invalid values fall back safely. Keep the existing column-span limit.\n- [ ] The importer continues to omit unrelated attributes, scripts and external resources. Simple tables still display as before.\n\nAdd a small generated table with distinct cell labels to `web/readers/smoke.py`. Assert the resulting cell properties and header associations, then run `python web/readers/smoke.py` with the prerequisites in `web/readers/README.md`.\n\n<!-- elpilot-task EP-10 -->",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "good first issue"
+    ],
+    "id": "EP-10"
+  },
+  {
+    "title": "Build a runnable SignController example using synthetic hand movements",
+    "labels": [
+      "documentation",
+      "good first issue",
+      "help wanted"
+    ],
+    "body": "The integration snippet in `web/signs/README.md` assumes the host provides frames and action handlers. Give someone evaluating the module a working example they can run without a webcam, model files or desktop software.\n\n### Scope\n\nCreate a small JavaScript example with a three-step counter. Feed generated hand landmarks and monotonic timestamps into the public `SignController.update()` API. See `web/signs/signs.test.mjs` for synthetic poses and timing. Keep the example independent of test runners and private recordings.\n\n### Acceptance criteria\n\n- [ ] Holding the open palm and then the thumbs-up pose advances exactly once, even when the thumb stays up. Show the transition from waiting to armed and the emitted action.\n- [ ] A second hand during the hold cancels the command. After a reset, the same successful sequence works again.\n- [ ] The example only changes the counter on an emitted action. It never sends operating-system input or requests a camera.\n- [ ] Link the example from the module guide. Include a one-command run instruction, expected output and a short explanation of what synthetic input can establish.\n\n### Verification\n\nRun from a clean source checkout with no network. Add an assertion on the example's action sequence and run `node --test web/signs/signs.test.mjs`.\n\n<!-- elpilot-task EP-11 -->",
+    "id": "EP-11"
+  },
+  {
+    "title": "Preserve decimal numbering in simple DOCX lists",
+    "body": "In `web/readers/text.mjs`, `wordXml()` currently inserts a bullet for each paragraph with a `numPr` element. This loses ordering in numbered instructions. Support single-level decimal and bullet lists with explicit numbering metadata.\n\nRead the applicable definitions from `word/numbering.xml` using the existing bounded ZIP and XML helpers. Keep custom numbering formats and nested lists outside this first change.\n\n### Acceptance criteria\n\n- [ ] A generated document with three numbered steps presents a semantic ordered list. A separate bulleted section is represented as an unordered list.\n- [ ] Respect an explicit start number and distinguish separate numbering instances. A normal paragraph between lists stays outside the list.\n- [ ] Unsupported or missing definitions retain the original paragraph text and a readable fallback. Preserve inline emphasis and explicit page breaks.\n\nAdd generated DOCX cases to `web/readers/smoke.py`. Check the rendered list structure and text, then document supported numbering in `web/readers/README.md`.\n\n<!-- elpilot-task EP-12 -->",
+    "labels": [
+      "help wanted",
+      "enhancement"
+    ],
+    "id": "EP-12"
+  },
+  {
+    "title": "Test that a slow document cannot replace a newer selection",
+    "body": "`load()` in `web/documents.mjs` tracks the current job and calls `closeFile()` to cancel earlier work. The reader smoke test opens samples one at a time. Exercise the overlap at the workspace level to protect against regressions.\n\nReuse the local browser setup from `web/readers/smoke.py`, serving the Documents workspace for this test. Delay the first generated file’s read using a controllable promise. Avoid timer-based races.\n\n### Acceptance criteria\n\n- [ ] Start opening file A, then open file B with a different filename, page count and heading. Release A after B becomes visible. The title, page counter and preview still describe B.\n- [ ] Reject the delayed read in a second case. No stale alert or loading overlay obscures B, and its next-page control works.\n- [ ] Close while a read is pending. Releasing it leaves the practice deck visible with no uncaught errors.\n\nInclude a repeatable local command for the new test. Keep fixtures temporary and browser requests confined to the local test server.\n\n<!-- elpilot-task EP-13 -->",
+    "labels": [
+      "help wanted",
+      "enhancement"
+    ],
+    "id": "EP-13"
+  },
+  {
+    "title": "Exercise capture fallback and worker shutdown with a deterministic tracker test",
+    "labels": [
+      "enhancement",
+      "help wanted"
+    ],
+    "body": "ElPilot can switch from a capture worker to a stream reader and then to a video timer. The tracking tests cover individual frame handling, while the GPU retry test covers the inference worker. The full sequence of capture handoffs needs a repeatable test to guard against stale frames or leaked timers during recovery.\n\n### Scope\n\nDrive `Tracker.startCapture()`, `fallback()` and `stopCapture()` in `web/tracking.mjs` with fake workers, tracks, readers and controlled time. Use the packet contract in `web/capture-worker.mjs` and the mock patterns in `tests/tracking.test.mjs` and `tests/hybrid.test.mjs`.\n\n### Acceptance criteria\n\n- [ ] Simulate a capture worker error followed by a reader failure. The video fallback processes a fresh frame and there is only one current capture source.\n- [ ] A delayed bitmap from a replaced source is closed and never reaches inference. A stale failure cannot replace the working source.\n- [ ] Test worker shutdown both with a stop acknowledgement and with a silent worker. Advance the fake clock to exercise the termination deadline.\n- [ ] Stopping in each mode releases resources and prevents later delivery. Restore all patched globals after each test.\n\n### Verification\n\nRun `node --test tests/tracking.test.mjs tests/hybrid.test.mjs` repeatedly without hardware, real-time waits or model downloads. If a case reveals a defect, include its failing sequence and a focused fix.\n\n<!-- elpilot-task EP-14 -->",
+    "id": "EP-14"
+  },
+  {
+    "title": "Run the browser edition build and test suite on a native Windows runner",
+    "body": "The current Windows executable is cross-compiled on Ubuntu. That leaves Windows path handling, PowerShell commands and the Windows branch of the resource generator untested on the target operating system.\n\n### Scope\n\nAdd a Windows job to `.github/workflows/tests.yml`. Use the browser edition built from source with the existing simulated test driver. Keep the Linux checks in place. The optional WebView2 shell is outside this task.\n\n### Acceptance criteria\n\n- [ ] A clean Windows x64 runner stages assets with `node scripts/setup.mjs`, runs the JavaScript and Go suites and builds the executable using the project’s documented PowerShell commands.\n- [ ] Exercise `Masaustu/kaynak.mjs` where the .NET resource converter is present. Report any skip explicitly. Confirm the resulting executable is nonempty.\n- [ ] A failed command fails the job. The job uses read-only repository permissions and needs no personal files, hardware, desktop control or secrets.\n\n### Verification\n\nInclude the Windows run link and command summary in the PR. Mark any interactive checks as untested unless performed separately.\n\n<!-- elpilot-task EP-15 -->",
+    "labels": [
+      "help wanted",
+      "enhancement"
+    ],
+    "id": "EP-15"
+  },
+  {
+    "title": "Check release versions across the application, reports and Windows resources",
+    "body": "The public application version appears in multiple independent places. Updating the visible footer can leave diagnostic exports or Windows file metadata reporting a different build. The reusable npm module has its own release cycle.\n\n### Scope\n\nCreate a small, read-only consistency check with Node’s built-in test runner. Start with the first release heading in `CHANGELOG.md`, both `web/index.html` and `web/classic.html`, the exports in `web/report.mjs` and `web/mind.mjs`, and the four-part resource version in `Masaustu/kaynak.mjs`.\n\n### Acceptance criteria\n\n- [ ] The check compares the current application release with the relevant three-part versions and the Windows resource version. It ignores historical changelog entries and the independent `web/signs/package.json` version.\n- [ ] A missing or inconsistent value gives a useful failure with the affected file and the expected value. Include a deliberately inconsistent in-memory fixture.\n- [ ] Document which metadata, including `Masaustu/Panel.cs`, follows the app release and which belongs to a separately versioned component.\n\n### Verification\n\nPlace the test under `tests/` so the existing CI glob runs it. Show a passing run and a controlled mismatch using the fixture. No Windows compiler is needed.\n\n<!-- elpilot-task EP-16 -->",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "good first issue"
+    ],
+    "id": "EP-16"
+  },
+  {
+    "title": "Make the Chromium smoke test environment reproducible",
+    "body": "The reader test uses Playwright and generated Office and PDF samples. Its Python packages are installed by name in both `.github/workflows/tests.yml` and `web/readers/README.md`. A change upstream can affect the test even when the checkout stays the same.\n\n### Scope\n\nCreate a shared, versioned dependency file for `web/readers/smoke.py` and use it in the Linux CI job and local instructions. Keep test dependencies outside the web assets embedded by Go.\n\n### Acceptance criteria\n\n- [ ] Record tested versions for Python 3.12, including Playwright, python-pptx, python-docx, reportlab and Pillow. Document how to refresh this set.\n- [ ] The workflow and the local setup instructions install from the same file and install Chromium through that environment's Playwright.\n- [ ] Explain how the existing `CHROMIUM_PATH` override works and whether the optional LibreOffice sample ran.\n\n### Verification\n\nUse a fresh virtual environment, stage the readers with `node web/readers/install.mjs` and run `python web/readers/smoke.py`. Include the format pass list and any skips in the PR.\n\n<!-- elpilot-task EP-17 -->",
+    "labels": [
+      "help wanted",
+      "enhancement",
+      "good first issue"
+    ],
+    "id": "EP-17"
+  },
+  {
+    "title": "Test the standalone npm tarball from a clean consumer project",
+    "body": "The repository tests import the local module directly. The supported `npm pack ./web/signs` route also depends on the package export map, included files and README image paths. A source import cannot catch a missing file in the tarball.\n\n### Scope\n\nAdd a packaging test that packs `web/signs/package.json` and its declared files into a temporary directory and consumes the resulting local archive. Start with the usage example in `README.md` and the relative illustration links in `web/signs/README.md`.\n\n### Acceptance criteria\n\n- [ ] Install the local tarball into an empty temporary project with npm in offline mode and lifecycle scripts disabled. Import the public package by its declared name and instantiate `SignController` without a DOM.\n- [ ] Check that the license, documented illustrations, README and module entry point resolve and that app assets, unrelated test files and local profiles are absent.\n- [ ] Clean up on both success and failure. Keep the test independent of npm publication, registry credentials and the full app setup.\n\n### Verification\n\nDocument a standalone invocation and run it in CI. Demonstrate a useful failure for a missing packaged file using a temporary fixture, leaving the checkout untouched.\n\n<!-- elpilot-task EP-18 -->",
+    "labels": [
+      "help wanted",
+      "enhancement"
+    ],
+    "id": "EP-18"
+  },
+  {
+    "title": "Add an offline preflight check for the four build assets",
+    "body": "`scripts/setup.mjs` accepts an offline directory, but the two model files and two renderer archives are checked by separate installers as they run. Preparing an offline computer is easier if contributors can check all files together before staging anything.\n\n### Scope\n\nAdd a read-only Node command under `scripts/`. Share the existing filenames and digest definitions in `scripts/models.mjs` and `web/readers/install.mjs` so the check and installers stay in sync. Use the same four inputs described in `README.md`.\n\n### Acceptance criteria\n\n- [ ] A single invocation reports each expected filename as valid, missing, unreadable or mismatched and exits unsuccessfully if any input is invalid.\n- [ ] Validation works from a path with spaces and makes no network requests, writes to the checkout or archive extractions.\n- [ ] Document the command and add tests with tiny temporary fixtures for a complete set and several failures at once. Never commit the actual downloaded assets.\n\n### Verification\n\nRun the new tests, verify one real offline directory when available and confirm that the existing setup command still accepts it.\n\n<!-- elpilot-task EP-19 -->",
+    "labels": [
+      "help wanted",
+      "enhancement"
+    ],
+    "id": "EP-19"
+  },
+  {
+    "title": "Document a clean build of the optional WebView2 desktop shell",
+    "body": "The Windows build instructions in `README.md` cover the Go browser edition. Contributors who want to work on `Masaustu/Panel.cs` still need to determine the correct .NET target, WebView2 references and folder layout themselves.\n\n### Scope\n\nWrite a focused Windows x64 guide under `docs/` and link it from the build section. Use `launch_windows.go` to explain shell discovery and how the browser fallback works. Keep SDK binaries and build products out of Git.\n\n### Acceptance criteria\n\n- [ ] List the tested compiler, SDK and runtime prerequisites with upstream links and reproducible build commands or a minimal project file.\n- [ ] Show the expected location of `Panel/ElPilot.Panel.exe` and required assemblies relative to `ElPilot.exe`. Refer to `Lisanslar/WebView2/` for redistribution notices.\n- [ ] Include a first-launch check from the parent program, a separate `--browser` check and a recovery step for a missing runtime.\n\n### Verification\n\nTest the instructions from a clean Windows directory. Record tool versions, the startup path that was used and any untested steps. Never include a live loopback session URL in logs or screenshots.\n\n<!-- elpilot-task EP-20 -->",
+    "labels": [
+      "help wanted",
+      "documentation"
+    ],
+    "id": "EP-20"
+  }
+]
