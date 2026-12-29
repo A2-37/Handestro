@@ -79,6 +79,57 @@ function onFrame(result) {
   Keep any storage local, disclose retention and provide deletion controls.
   No camera frames or raw video are required for persistence.
 
+## Runnable example
+
+[`example.mjs`](example.mjs) feeds generated hand landmarks and monotonic
+timestamps into `SignController.update()`. It needs Node.js only: no camera,
+model files or desktop software. From the repository root:
+
+```sh
+node web/signs/example.mjs
+```
+
+The example runs a three-step counter. It holds the open palm and thumbs-up to
+reach counter 1, keeps the thumb up to show that the command fires only once,
+cancels a hold with a second hand, resets, and repeats the successful sequence
+to reach counters 2 and 3. The counter changes only when `update()` emits an
+action. It never sends operating-system input or requests a camera. Expected
+output:
+
+```text
+state: waiting -> arming
+state: arming -> armed
+state: armed -> holding
+state: holding -> release
+action: next -> counter=1
+thumb stayed up: counter=1
+state: release -> waiting
+state: waiting -> arming
+state: arming -> armed
+state: armed -> holding
+state: holding -> waiting
+second hand during hold: counter=1
+reset
+state: waiting -> arming
+state: arming -> armed
+state: armed -> holding
+state: holding -> release
+action: next -> counter=2
+state: release -> waiting
+state: waiting -> arming
+state: arming -> armed
+state: armed -> holding
+state: holding -> release
+action: next -> counter=3
+actions: next, next, next
+counter: 3
+```
+
+Synthetic input can show that the state machine follows the documented timing,
+one-shot and cancel rules for these exact shapes. It cannot show live-camera
+accuracy, robustness during natural signing or accessibility outcomes. Use the
+field checks below for those questions.
+
 ## Verification
 
 From the repository root, run `node --test web/signs/signs.test.mjs`. The
