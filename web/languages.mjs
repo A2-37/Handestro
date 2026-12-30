@@ -1,5 +1,9 @@
 export const languages = {
   "en": {
+    "jumpPage": "Go to page",
+    "jumpGo": "Go",
+    "jumpCancel": "Cancel",
+    "jumpInvalid": "Enter a whole number from 1 to {total}.",
     "documents": "Documents",
     "language": "Language",
     "training": "Training",
@@ -74,6 +78,10 @@ export const languages = {
     "play": "Play or pause"
   },
   "de": {
+    "jumpPage": "Zur Seite",
+    "jumpGo": "Los",
+    "jumpCancel": "Abbrechen",
+    "jumpInvalid": "Gib eine ganze Zahl von 1 bis {total} ein.",
     "documents": "Dokumente",
     "language": "Sprache",
     "training": "Training",
@@ -148,6 +156,10 @@ export const languages = {
     "play": "Wiedergabe oder Pause"
   },
   "fr": {
+    "jumpPage": "Aller à la page",
+    "jumpGo": "Aller",
+    "jumpCancel": "Annuler",
+    "jumpInvalid": "Saisissez un entier de 1 à {total}.",
     "documents": "Documents",
     "language": "Langue",
     "training": "Entraînement",
@@ -222,6 +234,10 @@ export const languages = {
     "play": "Lecture ou pause"
   },
   "it": {
+    "jumpPage": "Vai alla pagina",
+    "jumpGo": "Vai",
+    "jumpCancel": "Annulla",
+    "jumpInvalid": "Inserisci un intero da 1 a {total}.",
     "documents": "Documenti",
     "language": "Lingua",
     "training": "Addestramento",
@@ -296,6 +312,10 @@ export const languages = {
     "play": "Riproduci o pausa"
   },
   "zh": {
+    "jumpPage": "跳转到页",
+    "jumpGo": "跳转",
+    "jumpCancel": "取消",
+    "jumpInvalid": "请输入 1 到 {total} 的整数。",
     "documents": "文档",
     "language": "语言",
     "training": "训练",
@@ -370,6 +390,10 @@ export const languages = {
     "play": "播放或暂停"
   },
   "es": {
+    "jumpPage": "Ir a la página",
+    "jumpGo": "Ir",
+    "jumpCancel": "Cancelar",
+    "jumpInvalid": "Introduce un número entero de 1 a {total}.",
     "documents": "Documentos",
     "language": "Idioma",
     "training": "Entrenamiento",
@@ -444,6 +468,10 @@ export const languages = {
     "play": "Reproducir o pausar"
   },
   "ru": {
+    "jumpPage": "Перейти к странице",
+    "jumpGo": "Перейти",
+    "jumpCancel": "Отмена",
+    "jumpInvalid": "Введите целое число от 1 до {total}.",
     "documents": "Документы",
     "language": "Язык",
     "training": "Обучение",

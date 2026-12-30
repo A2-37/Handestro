@@ -4,6 +4,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import os
+import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
@@ -11,7 +12,7 @@ from threading import Thread
 
 from docx import Document
 from PIL import Image
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from pptx import Presentation
 from pptx.util import Inches
 from reportlab.pdfgen.canvas import Canvas
@@ -68,8 +69,8 @@ class LocalAssets(SimpleHTTPRequestHandler):
 
 
 @contextmanager
-def serve():
-    root = Path(__file__).resolve().parent
+def serve(root=None):
+    root = root or Path(__file__).resolve().parent
     handler = partial(LocalAssets, directory=str(root))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
         Thread(target=server.serve_forever, daemon=True).start()
@@ -152,6 +153,41 @@ def exercise(browser, folder, url):
     print('PASS scrolling, cleanup, invalid input and request isolation')
 
 
+def page_jump(browser, folder, url):
+    tab = browser.new_page(viewport={'width': 960, 'height': 650})
+    tab.route('**/*', lambda route: route.continue_() if route.request.url.startswith(url) else route.abort())
+    tab.goto(url)
+    expect(tab.locator('#pages')).to_have_text('1 / 3')
+    for suffix in ['pdf', 'pptx', 'docx']:
+        tab.locator('#file').set_input_files(folder / ('example.' + suffix))
+        expect(tab.locator('#close')).to_be_visible(timeout=15000)
+        expect(tab.locator('#filename')).to_have_text('example.' + suffix)
+        expect(tab.locator('#busy')).to_be_hidden(timeout=15000)
+        expect(tab.locator('#pages')).to_be_enabled()
+        for number in [3, 2, 1]:
+            tab.locator('#pages').click()
+            tab.locator('#jumpInput').fill(str(number))
+            tab.locator('#jumpInput').press('Enter')
+            expect(tab.locator('#pages')).to_have_text(re.compile(rf'^{number} / '))
+            assert tab.locator('#pages').evaluate('(el)=>el===document.activeElement')
+        tab.locator('#pages').click()
+        for bad in ['', '1.5', '1000']:
+            tab.locator('#jumpInput').fill(bad)
+            tab.locator('#jumpInput').press('Enter')
+            assert tab.locator('#jumpError').is_visible()
+        tab.locator('#jumpInput').press('Escape')
+        assert tab.locator('#pages').inner_text().startswith('1 / ')
+        tab.locator('[data-action="next"]').click()
+        expect(tab.locator('#pages')).to_have_text(re.compile(r'^2 / '))
+        tab.locator('#pages').click()
+        tab.locator('#jumpInput').fill('3')
+        tab.locator('#close').click()
+        assert not tab.locator('#jumpForm').is_visible()
+        assert tab.locator('#jumpInput').input_value() == ''
+        print('PASS workspace page entry', suffix)
+    tab.close()
+
+
 if __name__ == '__main__':
     with TemporaryDirectory() as files, serve() as origin, sync_playwright() as p:
         directory = Path(files)
@@ -159,5 +195,7 @@ if __name__ == '__main__':
         chromium = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         try:
             exercise(chromium, directory, origin)
+            with serve(Path(__file__).resolve().parent.parent) as workspace:
+                page_jump(chromium, directory, workspace)
         finally:
             chromium.close()

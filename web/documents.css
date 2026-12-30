@@ -190,3 +190,7 @@ body.focus{background:#101b19}
  #guideCards dl{line-height:1.31}
  #guideCards dt:not(:first-child){margin-top:6px}
 }
+
+#jumpForm:not([hidden]){display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#jumpInput{width:4.5em;padding:6px;border:1px solid var(--line);border-radius:6px;font:inherit}
+#jumpError{font-size:.8rem;color:#a32b16;flex-basis:100%}

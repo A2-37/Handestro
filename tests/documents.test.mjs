@@ -49,3 +49,24 @@ test('One open palm swipe advances once',()=>{
  for(let i=0;i<9;i++)feed([fixture('open',.77-i*.038)])
  assert.deepEqual(trace,['next'])
 })
+
+import {parsePage,pageJump} from '../web/page-jump.mjs'
+test('page entry rejects blank, fractional, out-of-range and unsafe values',()=>{
+ for(const value of ['',' ','0','-1','1.5','1e2','4','999999999999999999999'])assert.equal(parsePage(value,3),null)
+ for(const value of ['1','2','3'])assert.equal(parsePage(value,3),Number(value))
+ assert.equal(parsePage('1',0),null)
+})
+test('page entry uses current total, cancels and resets pending drafts',()=>{
+ const el=()=>({hidden:false,value:'',focus(){this.focused=true},select(){},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}})
+ const button=el(),form=el(),input=el(),cancel=el(),error=el(),pages=[]
+ const jump=pageJump({button,form,input,cancel,error,invalid:n=>'1–'+n,go:n=>pages.push(n)})
+ jump.update(1,3)
+ button.onclick()
+ input.value='4';form.onsubmit({preventDefault(){}})
+ assert.equal(error.hidden,false);assert.deepEqual(pages,[])
+ jump.update(1,4);form.onsubmit({preventDefault(){}})
+ assert.deepEqual(pages,[4]);assert.equal(form.hidden,true);assert.equal(button.focused,true)
+ button.onclick();input.value='2';cancel.onclick();assert.deepEqual(pages,[4])
+ button.onclick();jump.reset();assert.equal(input.value,'')
+ jump.update(1,0);assert.equal(button.disabled,true)
+})
