@@ -1,11 +1,11 @@
-"""Maintainer-only, manual import of the initial ElPilot task list."""
+"""Maintainer-only, manual import of the initial Handestro task list."""
 import json
 import os
 from pathlib import Path
 import subprocess
 import time
 
-REPO = "Ulises647/ElPilot"
+REPO = "Ulises647/Handestro"
 DATA = Path(__file__).resolve().parents[1] / ".github" / "contributor-tasks.json"
 
 

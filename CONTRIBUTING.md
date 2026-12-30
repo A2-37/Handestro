@@ -1,10 +1,10 @@
-# Contribute to ElPilot
+# Contribute to Handestro
 
 Start with a task you can reproduce. Check for an existing issue or write a short description with expected behavior, platform and a minimal public example. Contributions are welcome in English or Turkish.
 
 ## Finding and submitting work
 
-1. Look through the [open issues](https://github.com/Ulises647/ElPilot/issues). If someone is already working on a task, coordinate before starting a second implementation.
+1. Look through the [open issues](https://github.com/Ulises647/Handestro/issues). If someone is already working on a task, coordinate before starting a second implementation.
 2. Explain the behavior you want to change and how you will test it. Fork the repository and create a branch for that change.
 3. Reproduce the behavior with a small, invented example. Keep the change focused. Include a failing case before a fix when practical.
 4. Open a pull request into `main`. Reference the issue, include the verification steps and separate observations from assumptions. The maintainer will review the result against its acceptance criteria.

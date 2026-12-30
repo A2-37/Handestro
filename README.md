@@ -1,4 +1,4 @@
-# ElPilot
+# Handestro
 
 Present slides and read documents using a webcam, keyboard or on-screen controls. A small one-handed gesture set is available for people who sign while presenting. Document viewing works with the camera off. Local processing requires no account.
 
@@ -6,13 +6,15 @@ Present slides and read documents using a webcam, keyboard or on-screen controls
 
 [Turkish quick start](docs/TURKCE.md) · [Gesture drawings and API](web/signs/README.md) · [File support](web/readers/README.md) · [Contribute](CONTRIBUTING.md)
 
+> Handestro was previously called ElPilot. Version 15.0.3 still shows the ElPilot name in the app and uses `ElPilot.exe` on Windows.
+
 ![Document workspace with a practice slide, keyboard shortcuts and camera controls](docs/preview.png)
 
 ## Try a contribution
 
-[Browse open tasks](https://github.com/Ulises647/ElPilot/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) · [First contributions](https://github.com/Ulises647/ElPilot/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Changes in this version](CHANGELOG.md)
+[Browse open tasks](https://github.com/Ulises647/Handestro/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) · [First contributions](https://github.com/Ulises647/Handestro/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Changes in this version](CHANGELOG.md)
 
-Try a small part of ElPilot with Node 22 or newer. The following checks exercise the gesture module and reader controls without a camera, model downloads or desktop input.
+Try a small part of Handestro with Node 22 or newer. The following checks exercise the gesture module and reader controls without a camera, model downloads or desktop input.
 
 ```sh
 node --test web/signs/signs.test.mjs tests/reader-hands.test.mjs
@@ -20,7 +22,7 @@ node --test web/signs/signs.test.mjs tests/reader-hands.test.mjs
 
 ## First minute
 
-1. If you have a Windows build, extract the complete folder. Close any previous ElPilot instance with F10 and run **ElPilot.exe** as a standard user. The browser edition opens a dedicated Edge or Chrome window on loopback. The optional desktop shell uses WebView2. Builds are unsigned.
+1. If you have a Windows build, extract the complete folder. Close any previous instance with F10 and run **ElPilot.exe** as a standard user. The browser edition opens a dedicated Edge or Chrome window on loopback. The optional desktop shell uses WebView2. Builds are unsigned.
 2. Use **Next** in the three-page practice deck. Open a file or drop one into the workspace. The original stays unchanged. In short windows, scroll inside the preview or the side panel to keep the navigation controls in view.
 3. Pick a camera using the list above **Start camera**. If device names are hidden, start capture, allow camera access and refresh the list. You can switch cameras while tracking. Wait for tracking to start. With either hand, **swipe from your right to your left to advance** or **from your left to your right to go back**. Sweep your arm, turn your wrist in a short slap or flick your fingers while keeping your palm still. You can also hold a thumb up for about 0.4 seconds to advance or down to go back. Lower your hand between commands. Move two open hands apart to zoom in or together to zoom out.
 4. Select the percentage to reset zoom. Use the full-screen icon for presenting. Arrow keys or Page Up and Page Down navigate. Plus and minus change zoom. Home and End jump to the first and last static page. Escape exits full screen. F8 stops the document camera. F10 exits on Windows.
@@ -99,4 +101,4 @@ Tests use synthetic landmarks, generated files and a simulated input driver. The
 
 ## License
 
-Original ElPilot code is available under [MIT](LICENSE). The [distribution notices](NOTICE.md) describe separately licensed software, assets and dependencies.
+Original Handestro code is available under [MIT](LICENSE). The [distribution notices](NOTICE.md) describe separately licensed software, assets and dependencies.

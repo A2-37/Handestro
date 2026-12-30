@@ -1,9 +1,11 @@
-# ElPilot 15.0.3 · Hızlı başlangıç
+# Handestro 15.0.3 · Hızlı başlangıç
+
+Projenin önceki adı ElPilot’tu. 15.0.3 sürümünde uygulamada hâlâ ElPilot adını göreceksin. Windows’ta `ElPilot.exe` dosyasını kullan.
 
 1. Eski sürüm açıksa F10 ile kapat. ZIP’in tamamını yeni bir klasöre çıkar. ElPilot.exe dosyasını normal kullanıcı olarak çalıştır. Windows paketi imzasızdır.
 2. İlk açılış İngilizcedir. Sağ üstten yedi dilden birini seç. Seçimin bu cihazda kalır. İlk üç slaytta kamerayı açmadan düğmeleri ve ok tuşlarını dene.
 3. **Open file** ile HTML, PDF, PPTX, DOCX veya DOC seç. Dosyayı sürükleyip bırakabilirsin. **Interactive HTML** yalnızca güvendiğin, kodu ve görselleri kendi içinde bulunan HTML sunumları içindir. Geçişler sunumun desteklediği tuş ve düğmelere bağlıdır.
-4. **Gesture guide → Türkçe** ile her modun hareketlerini gör. **Start camera** kamerayı başlatır. F8 belge kamerasını kapatır, klasik modda kontrolü durdurur. F10 Windows’ta ElPilot’u kapatır.
+4. **Gesture guide → Türkçe** ile her modun hareketlerini gör. **Start camera** kamerayı başlatır. F8 belge kamerasını kapatır, klasik modda kontrolü durdurur. F10 Windows’ta uygulamayı kapatır.
 5. Üstteki düğmelerden çalışma modunu seç. Klasik panelde **Belgelere dön** ile ana ekrana gelirsin. Panel değiştirince açık belge kapanır. Bu sürüm mikrofon kullanmaz.
 
 ## USB kamera seçimi
