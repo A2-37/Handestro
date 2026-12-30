@@ -36,6 +36,50 @@ jobs:
           name: ElPilot-Windows-x64
           path: dist/ElPilot/
           if-no-files-found: error
+  windows-native:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Run JavaScript tests
+        shell: pwsh
+        run: |
+          $tests = @(Get-ChildItem -Path tests,web/signs,web/readers -Filter '*.test.mjs' -File | ForEach-Object FullName)
+          if ($tests.Count -eq 0) { throw 'No JavaScript tests found' }
+          node --test @tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - run: node scripts/setup.mjs
+      - run: go test -buildvcs=false -count=1 ./...
+      - run: go vet -buildvcs=false ./...
+      - name: Generate Windows icon and version resources
+        shell: pwsh
+        run: |
+          $converter = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/cvtres.exe'
+          if (Test-Path -LiteralPath $converter -PathType Leaf) {
+            node Masaustu/kaynak.mjs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            if (!(Test-Path -LiteralPath elpilot_windows_amd64.syso -PathType Leaf)) {
+              throw 'Resource generator did not produce its COFF object'
+            }
+          } else {
+            Write-Host '::notice::Resource generation skipped: .NET Framework x64 cvtres.exe not found.'
+          }
+      - name: Build and verify Windows executable
+        shell: pwsh
+        run: |
+          go build -buildvcs=false -trimpath '-ldflags=-s -w -H=windowsgui' -o ElPilot.exe .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path -LiteralPath ElPilot.exe -PathType Leaf) -or (Get-Item -LiteralPath ElPilot.exe).Length -le 0) {
+            throw 'ElPilot.exe is missing or empty'
+          }
   reader:
     runs-on: ubuntu-latest
     steps:
