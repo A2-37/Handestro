@@ -123,6 +123,8 @@ export function navigationHands(raw,k){
  return raw
 }
 
+export const dwellDelay=value=>[1200,1800,2400].includes(value)?value:1200;
+
 export class GestureEngine {
   constructor(){this.filter=new IntentFilter(); this.reset();}
   reset() {
@@ -399,17 +401,18 @@ export class GestureEngine {
       // decision so a stationary tick never jumps back to an old target.
       if(this.clickedAt&&pointDistance(this.clickedAt,pt)<.022)return result('İmleç',true);
       this.clickedAt=null;
-      const hold=this.dwell=previousDwell&&dt<=150&&pointDistance(previousDwell,pt)<=.008 ?
-        previousDwell:{...pt,t,n:0};
+      const delay=dwellDelay(options.dwellDelay);
+      const hold=this.dwell=previousDwell&&previousDwell.delay===delay&&dt<=150&&pointDistance(previousDwell,pt)<=.008 ?
+        previousDwell:{...pt,t,n:0,delay};
       hold.n++;
-      if(t-hold.t>=1200&&hold.n>=10){
+      if(t-hold.t>=delay&&hold.n>=10){
         events.pop(); // replace this frame's move with one click at that point
         events.push({type:'click',...pt});
         this.clickedAt=pt;this.dwell=null;this.trail=[];this.double=null;
         this.aimSince=null;this.rightReady=-Infinity;
         return result('Sabit tık',true,1);
       }
-      return result('Sabit tutarak tıkla',true,(t-hold.t)/1200);
+      return result('Sabit tutarak tıkla',true,(t-hold.t)/delay);
     }
     return result(a.guide?'İmleç · Eklem yönü':'İmleç',true);
   }

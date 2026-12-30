@@ -10,7 +10,7 @@ import {createCoach} from './coach.mjs'
 import {PairEngine} from './pair.mjs'
 import {createStudio} from './studio.mjs'
 import {Tracker,explain} from './tracking.mjs'
-import {GestureEngine,inspectHand,navigationHands} from './gestures.mjs'
+import {GestureEngine,inspectHand,navigationHands,dwellDelay} from './gestures.mjs'
 import {Personal} from './personal.mjs'
 import {chooseIntent,veto} from './sequence.mjs'
 import {installMind} from './mind.mjs'
@@ -43,6 +43,7 @@ try{Object.assign(pref,JSON.parse(localStorage.getItem(key)||localStorage.getIte
 if(!['hybrid','standard'].includes(pref.pipeline))pref.pipeline='hybrid'
 if(!['classic','hd','full'].includes(pref.resolution))pref.resolution='hd'
 pref.zoom=pref.zoom===true
+pref.dwellDelay=dwellDelay(pref.dwellDelay)
 const sharedCamera=savedCamera(pref.device)
 if(sharedCamera!==pref.device){pref.device=sharedCamera;pref.zone=defaults.zone;delete pref.zoomZone}
 const previews=['feed','mirror','epVideo'].map(id=>syncPreview($(id),()=>pref.zoom))
@@ -154,6 +155,7 @@ function refresh(){
  $('navigation').disabled=locked||arming||live
  $('extras').disabled=locked||arming||live
  $('dwell').disabled=locked||arming||live
+ $('dwellDelay').disabled=locked||arming||live
  button('camera',tracker?'Kamerayı kapat':'Önizlemeyi aç','cam')
  $('camera').className='outline'
  button('activate',standby?'Sürdür':live?'Durdur':arming?'İptal et':'Kontrolü başlat',live||arming?'stop':'play')
@@ -399,7 +401,7 @@ function result(r,tr){
  const temporalBlock=['point','pinch','v'].filter(k=>veto(advice,k))
  const prior=mode==='desktop'&&detected?coach.intent(hands[0],aspect):null
  const intent=advice?chooseIntent(prior,advice,a,coach.profileInfo().limit??pref.pinch/100):prior
- const out=route||pairOut||engine.update(hands,r.ts,{mode,aspect,thumbSlides:mode==='slides',zone:z,hand:pref.hand,dwell:mode==='desktop'&&$('dwell').checked&&!cal,drag:pref.drag,right:pref.right,pinch:pref.pinch/100,smoothing:pref.smoothing/100,intent,temporalBlock})
+ const out=route||pairOut||engine.update(hands,r.ts,{mode,aspect,thumbSlides:mode==='slides',zone:z,hand:pref.hand,dwell:mode==='desktop'&&$('dwell').checked&&!cal,dwellDelay:pref.dwellDelay,drag:pref.drag,right:pref.right,pinch:pref.pinch/100,smoothing:pref.smoothing/100,intent,temporalBlock})
  if(mode==='slides'){
   // Single-hand commands already come from the shared directional recognizer.
   const sweep=hands.length===2?slideSweep.update(hands,r.ts,aspect):slideSweep.clear()
@@ -566,7 +568,20 @@ function enterWorkspace(){
   closeCamera();mode='desktop';layout();if(restart)openCamera()
  }
 }
-$('dwell').onchange=()=>{disarm();message($('dwell').checked?'Sabit tıklama açık. Aynı noktayı 1,2 saniye gösterince sol tık gider. Yeni bir tık için imleci uzaklaştır.':'')}
+function dwellInstructions(){
+ const seconds=(pref.dwellDelay/1000).toLocaleString('tr-TR')
+ $('dwellDelay').value=String(pref.dwellDelay)
+ $('dwellText').textContent='Sabit tutarak tıkla · '+seconds+' sn'
+ const tip='Aynı noktayı '+seconds+' saniye gösterince sol tık gider. Yeni bir tık için imleci uzaklaştır.'
+ $('dwellLabel').title=tip
+ return tip
+}
+dwellInstructions()
+$('dwell').onchange=()=>{disarm();message($('dwell').checked?'Sabit tıklama açık. '+dwellInstructions():'')}
+$('dwellDelay').onchange=()=>{
+ disarm();pref.dwellDelay=dwellDelay(Number($('dwellDelay').value));save()
+ const tip=dwellInstructions();message($('dwell').checked?'Sabit tıklama açık. '+tip:'')
+}
 for(const id of ['profile','trainOpen'])$(id).onclick=()=>{
  if(locked)return
  enterWorkspace();personal.reset(true);coach.open()
