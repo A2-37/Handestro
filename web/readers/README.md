@@ -9,7 +9,7 @@ Open a local file in the Documents workspace. The arrow controls step through sl
 | HTML, HTM | Static headings, text, lists, tables and inline raster images. Recognizes common slide containers and sections. | External resources, scripts, stylesheets, links, forms, canvases and embedded web apps are omitted. Use a static export for interactive decks. |
 | PPTX | Local slide rendering to canvas using pptx-wasm. Text is available in the canvas label. | Fonts, charts and complex layouts can differ. Embedded fonts, animation, media playback and macros are disabled. |
 | PDF | Page-by-page PDF.js canvas rendering. | No form editing, scripts, active links, passwords, selectable text layer or OCR. |
-| DOCX | Reflowed headings, paragraphs, basic emphasis, tables, explicit page breaks and common embedded raster images. | Reading positions depend on zoom and viewport. Complex fields, equations, headers and floating elements may be absent or differ. |
+| DOCX | Reflowed headings, paragraphs, basic emphasis, single-level explicitly numbered decimal/bullet lists, tables, explicit page breaks and common embedded raster images. | Reading positions depend on zoom and viewport. Nested or custom list formats use a readable fallback. Complex fields, equations, headers and floating elements may be absent or differ. |
 | DOC | Main text from supported Word 97–2003 compound documents. | Plain text. Page breaks, field results, legacy encodings and revision markup may differ. Convert older or unsupported files to DOCX or PDF. |
 
 For accurate print layout, export to a PDF in the original application. Check important content before presenting. Use an up-to-date Chromium browser or Edge WebView2. The reader works locally and leaves the original file unchanged.

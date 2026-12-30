@@ -10,11 +10,58 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 
 from docx import Document
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from PIL import Image
 from playwright.sync_api import sync_playwright
 from pptx import Presentation
 from pptx.util import Inches
 from reportlab.pdfgen.canvas import Canvas
+
+
+def numbered_fixture(folder):
+    doc = Document()
+    numbering = doc.part.numbering_part.element
+    def node(tag, **attrs):
+        el = OxmlElement('w:' + tag)
+        for k, v in attrs.items():
+            el.set(qn('w:' + k), str(v))
+        return el
+    for abstract, fmt, start, ids in [(91, 'decimal', 4, [91, 92]), (93, 'bullet', 1, [93])]:
+        base = node('abstractNum', abstractNumId=abstract)
+        level = node('lvl', ilvl=0)
+        level.append(node('start', val=start))
+        level.append(node('numFmt', val=fmt))
+        level.append(node('lvlText', val='%1.' if fmt == 'decimal' else '•'))
+        base.append(level)
+        numbering.append(base)
+        for id in ids:
+            num = node('num', numId=id)
+            num.append(node('abstractNumId', val=abstract))
+            if id == 92:
+                override = node('lvlOverride', ilvl=0)
+                override.append(node('startOverride', val=8))
+                num.append(override)
+            numbering.append(num)
+    def line(text, id, level=0):
+        p = doc.add_paragraph()
+        prop = p._p.get_or_add_pPr()
+        num = node('numPr')
+        num.append(node('ilvl', val=level))
+        num.append(node('numId', val=id))
+        prop.append(num)
+        p.add_run(text).bold = True
+    line('First step', 91)
+    line('Second step', 91)
+    line('Third step', 91)
+    doc.add_paragraph('Ordinary paragraph')
+    line('Other sequence', 92)
+    line('Bullet one', 93)
+    line('Bullet two', 93)
+    line('Unsupported level', 91, 1)
+    doc.add_page_break()
+    line('Continued step', 91)
+    doc.save(str(folder / 'numbered.docx'))
 
 
 def make_fixtures(folder):
@@ -53,6 +100,7 @@ def make_fixtures(folder):
     ''', encoding='utf8')
     (folder / 'long.htm').write_text('<p>Long paragraph</p>' * 250, encoding='utf8')
     (folder / 'bad.pptx').write_bytes(b'not a real archive')
+    numbered_fixture(folder)
 
 
 class LocalAssets(SimpleHTTPRequestHandler):
@@ -138,6 +186,16 @@ def exercise(browser, folder, url):
         tab.evaluate('reader.home()')
         assert tab.evaluate('reader.page') == 1
         print('PASS', sample.suffix)
+    tab.locator('input').set_input_files(folder / 'numbered.docx')
+    tab.evaluate('preview()')
+    assert tab.evaluate("Array.from(root().querySelectorAll('ol'), ol => ol.start)") == [4, 8, 7]
+    assert tab.evaluate("Array.from(root().querySelectorAll('ol:first-of-type > li'), li => li.textContent)")[:3] == ['First step', 'Second step', 'Third step']
+    assert tab.evaluate("Array.from(root().querySelectorAll('ul li'), li => li.textContent)") == ['Bullet one', 'Bullet two']
+    assert tab.evaluate("root().querySelector('ol li span').style.fontWeight") == 'bold'
+    assert tab.evaluate("Array.from(root().querySelectorAll('article > p'), p => p.textContent)").count('Ordinary paragraph') == 1
+    assert 'Unsupported level' in tab.evaluate("root().querySelector('main').textContent")
+    assert tab.evaluate("root().querySelectorAll('article').length") == 2
+    print('PASS explicit numbering and list fallback')
     tab.locator('input').set_input_files(folder / 'long.htm')
     tab.evaluate('preview()')
     assert tab.evaluate('reader.total > 3')

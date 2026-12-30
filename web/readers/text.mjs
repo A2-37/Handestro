@@ -100,10 +100,32 @@ function xml(bytes) {
   limit(doc.getElementsByTagName('*').length<=130000);
   return doc;
 }
+const child=(e,name)=>Array.from(e?.children||[]).find(n=>n.localName===name);
+function numbering(doc){
+  const abstract=new Map(), instances=new Map();
+  for(const node of doc.documentElement.children){
+    if(node.localName==='abstractNum'){
+      const level=Array.from(node.children).find(n=>n.localName==='lvl'&&attr(n,'ilvl')==='0');
+      if(level)abstract.set(attr(node,'abstractNumId'),level);
+    }else if(node.localName==='num')instances.set(attr(node,'numId'),node);
+  }
+  const definitions=new Map();
+  for(const [id,node] of instances){
+    const override=Array.from(node.children).find(n=>n.localName==='lvlOverride'&&attr(n,'ilvl')==='0');
+    const level=child(override,'lvl')||abstract.get(attr(child(node,'abstractNumId')));
+    const format=attr(child(level,'numFmt'));
+    const start=Number(attr(child(override,'startOverride'))??attr(child(level,'start'))??1);
+    if((format==='decimal'||format==='bullet')&&Number.isSafeInteger(start)&&start>=0&&start<=2147483647)
+      definitions.set(id,{format,start});
+  }
+  return definitions;
+}
 async function wordXml(bytes,urls) {
   const zip=openZip(bytes), doc=xml(await zip.read('word/document.xml'));
   const body=first(doc,'body');
   if(!body) throw Error('invalidDocument');
+  const definitions=zip.has('word/numbering.xml')?numbering(xml(await zip.read('word/numbering.xml'))):new Map();
+  const counters=new Map(), lists=new WeakMap();
   const media=new Map(), cache=new Map();
   const rels='word/_rels/document.xml.rels';
   if(zip.has(rels)) {
@@ -147,12 +169,36 @@ async function wordXml(bytes,urls) {
     const heading=/^heading\s*([1-6])$/i.exec(style);
     const name=heading?'h'+heading[1]:(/^title$/i.test(style)?'h1':'p');
     const align=attr(first(p,'jc'));
-    let line;
+    const numPr=child(child(p,'pPr'),'numPr');
+    const id=attr(child(numPr,'numId'));
+    const level=attr(child(numPr,'ilvl'))??'0';
+    const definition=level==='0'&&id!=='0'?definitions.get(id):null;
+    let line, firstLine=true;
     function newLine() {
+      const parent=cell||page;
       line=element(name);
+      if(firstLine&&definition){
+        const tag=definition.format==='decimal'?'ol':'ul';
+        const count=counters.get(id)??definition.start;
+        let list=parent.lastElementChild;
+        if(!list||lists.get(list)!==id||list.localName!==tag){
+          list=element(tag);
+          if(tag==='ol')list.start=count;
+          lists.set(list,id);
+          parent.append(list);
+        }
+        const item=element('li');
+        item.append(line);
+        list.append(item);
+        counters.set(id,count+1);
+      }else{
+        // Unsupported or absent numbering metadata keeps the original text.
+        if(firstLine&&numPr&&id!=='0')line.append('• ');
+        parent.append(line);
+      }
+      firstLine=false;
       if(['left','right','center','both'].includes(align)) line.style.textAlign=align==='both'?'justify':align;
-      if(first(p,'numPr')) line.append('• ');
-      (cell||page).append(line);
+
     }
     if(!cell && flag(p,'pageBreakBefore')) fresh();
     newLine();
