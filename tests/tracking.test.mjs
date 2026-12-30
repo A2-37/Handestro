@@ -119,3 +119,97 @@ test('Tracker ignores delayed packets and never starts two model inferences at o
  assert.deepEqual(permits.map(p=>p.id),[1,2])
  assert.deepEqual(out.map(d=>d.bitmap.id),[2])
 })
+
+function trackerFixture(t){
+ t.mock.timers.enable({apis:['setTimeout','setInterval']})
+ const workers=[],streams=[],sent=[],errors=[]
+ class WorkerStub{
+  constructor(){this.messages=[];this.terminated=0;workers.push(this)}
+  postMessage(data){this.messages.push(data)}
+  terminate(){this.terminated++}
+ }
+ class ProcessorStub{
+  constructor(){
+   let controller,cancelled=0
+   this.readable=new ReadableStream({
+    start(c){controller=c},
+    cancel(){cancelled++}
+   })
+   streams.push({controller,get cancelled(){return cancelled}})
+  }
+ }
+ const globals={Worker:WorkerStub,MediaStreamTrackProcessor:ProcessorStub,
+  window:{MediaStreamTrackProcessor:ProcessorStub},createImageBitmap:async f=>frame(f.id)}
+ for(const [key,value] of Object.entries(globals)){
+  const prior=Object.getOwnPropertyDescriptor(globalThis,key)
+  Object.defineProperty(globalThis,key,{value,writable:true,configurable:true})
+  t.after(()=>prior?Object.defineProperty(globalThis,key,prior):delete globalThis[key])
+ }
+ const tracker=new Tracker(()=>{},e=>errors.push(e),()=>{})
+ const video={id:'video',readyState:2,currentTime:1,videoWidth:800,videoHeight:450}
+ Object.assign(tracker,{track:{readyState:'live'},video,ready:true,lastSent:-Infinity,cap:800,worker:{postMessage:d=>sent.push(d),terminate(){}}})
+ t.after(()=>tracker.stop())
+ return {tracker,workers,streams,sent,errors,video}
+}
+
+test('Tracker replaces worker and processor failures with a single live video capture',async t=>{
+ const {tracker,workers,streams,sent,errors,video}=trackerFixture(t)
+ tracker.startCapture()
+ assert.equal(tracker.captureMode,'worker')
+ const worker=workers[0],staleError=worker.onerror
+ const permit=tracker.grant
+ worker.onmessage({data:{error:true}})
+ assert.equal(tracker.captureMode,'processor')
+ const processor=tracker.source
+ assert.deepEqual(worker.messages.at(-1),{stop:true})
+ const late=frame('late')
+ worker.onmessage({data:{id:permit,ts:performance.now(),bitmap:late}})
+ assert.equal(late.closed,1)
+ assert.deepEqual(sent,[])
+ staleError({preventDefault(){}})
+ assert.equal(tracker.source,processor)
+ streams[1].controller.error(Error('reader failed'))
+ await Promise.resolve();await Promise.resolve()
+ assert.equal(tracker.captureMode,'video')
+ assert.equal(processor.closed,true)
+ const current=tracker.source
+ processor.fail()
+ staleError({preventDefault(){}})
+ assert.equal(tracker.source,current)
+ t.mock.timers.tick(15)
+ await Promise.resolve();await Promise.resolve()
+ assert.deepEqual(sent.map(x=>x.bitmap.id),['video'])
+ assert.deepEqual(errors,[])
+ t.mock.timers.tick(30)
+ await Promise.resolve()
+ assert.equal(sent.length,1)
+ tracker.stopCapture()
+ assert.equal(current.closed,true)
+ assert.equal(tracker.source,null)
+ video.currentTime=2
+ t.mock.timers.tick(30)
+ await Promise.resolve()
+ assert.equal(sent.length,1)
+ worker.onmessage({data:{stopped:true}})
+ assert.equal(worker.terminated,1)
+ t.mock.timers.tick(500)
+ assert.equal(worker.terminated,1)
+})
+
+test('Tracker stops a silent worker at the deadline and cancels a processor reader',t=>{
+ const {tracker,workers,streams}=trackerFixture(t)
+ tracker.startCapture()
+ const worker=workers[0]
+ tracker.stopCapture()
+ assert.equal(tracker.source,null)
+ t.mock.timers.tick(499)
+ assert.equal(worker.terminated,0)
+ t.mock.timers.tick(1)
+ assert.equal(worker.terminated,1)
+ tracker.startCapture('processor')
+ const capture=tracker.source
+ tracker.stopCapture()
+ assert.equal(tracker.source,null)
+ assert.equal(capture.closed,true)
+ assert.equal(streams[1].cancelled,1)
+})
