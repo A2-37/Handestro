@@ -6,10 +6,10 @@ Download the Windows x64 ZIP attached to the release. GitHub’s **Source code**
 
 ## Verify the download
 
-Download **SHA256SUMS.txt** from the same release. Open PowerShell in the download folder and run the following command for v15.1.0.
+Download **SHA256SUMS.txt** from the same release. Open PowerShell in the download folder and run the following command for v15.1.1.
 
 ```powershell
-Get-FileHash .\Handestro-v15.1.0-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\Handestro-v15.1.1-Windows-x64.zip -Algorithm SHA256
 ```
 
 Compare the entire hash with the ZIP entry in the downloaded list. If they differ, stop and download the files again. A second checksum list inside the ZIP covers the extracted files, including `Handestro.exe`.
@@ -18,9 +18,7 @@ Close a running copy with **F10**. Extract the entire archive to a new folder an
 
 ## Choose a language
 
-Use the language menu in Documents. In [builds from main](BUILDING.md), **Türkçe** opens Desktop, Slides, the 3D viewer, 3D Studio, Training and Learning in Turkish. All other choices open these tools in English. Use **Back to Documents** to change the language. Presentation text, filenames, personal profiles and saved results stay unchanged.
-
-The v15.1.0 Windows download still shows the 3D tools, Training and Learning in Turkish.
+Select **English** or **Türkçe** in Documents to set the language for Desktop, Slides, the 3D viewer, 3D Studio, Training and Learning. If you select another language in Documents, these tools open in English. Use **Back to Documents** to change the language. Presentation text, filenames, personal profiles and saved results stay unchanged.
 
 ## Read or present
 

@@ -1,4 +1,4 @@
-// Handestro 15.1.0. The local panel owns the camera. This process accepts only
+// Handestro 15.1.1. The local panel owns the camera. This process accepts only
 // short-lived, authenticated gesture commands from the local panel.
 package main
 

@@ -1,11 +1,11 @@
-# Handestro 15.1.0 · Hızlı başlangıç
+# Handestro 15.1.1 · Hızlı başlangıç
 
-**[Windows x64 için indir (ZIP)](https://github.com/Ulises647/Handestro/releases/download/v15.1.0/Handestro-v15.1.0-Windows-x64.zip)** · [SHA256SUMS.txt](https://github.com/Ulises647/Handestro/releases/download/v15.1.0/SHA256SUMS.txt)
+**[Windows x64 için indir (ZIP)](https://github.com/Ulises647/Handestro/releases/download/v15.1.1/Handestro-v15.1.1-Windows-x64.zip)** · [SHA256SUMS.txt](https://github.com/Ulises647/Handestro/releases/download/v15.1.1/SHA256SUMS.txt)
 
 Paket imzasız olduğu için Windows SmartScreen açılışta uyarı gösterebilir. Bilgisayarında Microsoft Edge veya Google Chrome kurulu olmalı. Kamera modelleri ve belge okuyucuları pakete dahildir. GitHub’daki **Code → Download ZIP** ve **Source code** bağlantıları yalnızca kaynak kodunu içerir.
 
 1. Eski sürüm açıksa **F10** ile kapat. Yukarıdaki Windows ZIP’inin tamamını yeni bir klasöre çıkar. **Handestro.exe** dosyasını normal kullanıcı olarak çalıştır.
-2. İlk açılış İngilizcedir. Sağ üstteki sekiz dil arasından **Türkçe** seç. [Güncel kaynak koddan derlenen uygulamada](BUILDING.md) Masaüstü, Sunum, 3B Sunumlar, 3B Stüdyo, Eğitim ve Öğrenme de Türkçe açılır. Diğer dil seçimlerinde bu ekranlar İngilizce açılır. v15.1.0 indirme paketindeki 3B araçları, Eğitim ve Öğrenme hâlâ Türkçedir. İlk üç slaytta kamerayı açmadan düğmeleri ve ok tuşlarını dene.
+2. Uygulama ilk açılışta İngilizcedir. Sağ üstten **Türkçe** seçtiğinde Masaüstü, Sunum, 3B Sunumlar, 3B Stüdyo, Eğitim ve Öğrenme ekranları da Türkçe açılır. Diğer dil seçimlerinde bu ekranlar İngilizce açılır. İlk üç slaytta kamerayı açmadan düğmeleri ve ok tuşlarını dene.
 3. **Dosya aç** ile HTML, HTM, PDF, PPTX, DOCX veya DOC seç. Dosyayı sürükleyip bırakabilirsin. **Etkileşimli HTML** yalnızca güvendiğin, kodu ve görselleri kendi içinde bulunan HTML sunumları içindir. Geçişler sunumun desteklediği tuş ve düğmelere bağlıdır.
 4. **Hareket rehberi** ile her modun hareketlerini gör. **Kamerayı başlat** kamerayı başlatır. F8 belge kamerasını kapatır, klasik modda kontrolü durdurur. F10 Windows’ta uygulamayı kapatır.
 5. Üstteki düğmelerden çalışma modunu seç. Klasik panelde **Belgelere dön** ile ana ekrana gelirsin. Panel değiştirince açık belge kapanır. **F5** ile yenilediğinde uygulama açık kalır. Kamera ve dış kontrol durur. Belgeni tekrar açman gerekir. Bu sürüm mikrofon kullanmaz.
@@ -16,7 +16,7 @@ Paket imzasız olduğu için Windows SmartScreen açılışta uyarı gösterebil
 Yukarıdaki **SHA256SUMS.txt** dosyasını ayrı olarak indir. ZIP’in bulunduğu klasörde PowerShell’i açıp şu komutu çalıştır.
 
 ```powershell
-Get-FileHash .\Handestro-v15.1.0-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\Handestro-v15.1.1-Windows-x64.zip -Algorithm SHA256
 ```
 
 Sonucu indirdiğin listedeki ZIP satırıyla karşılaştır. Değerler farklıysa programı çalıştırma ve paketi yeniden indir. ZIP’in içindeki ikinci `SHA256SUMS.txt` dosyası ise `Handestro.exe` dahil klasöre çıkardığın dosyaların doğrulama değerlerini içerir.

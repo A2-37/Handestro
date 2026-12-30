@@ -30,7 +30,7 @@ function block(name,value=empty,string=true,children=[]){
  b.writeUInt16LE(b.length,0)
  return b
 }
-const version=[15,1,0,0]
+const version=[15,1,1,0]
 const fields={FileDescription:'Handestro · Documents',FileVersion:version.join('.'),
  InternalName:'Handestro',OriginalFilename:'Handestro.exe',ProductName:'Handestro',ProductVersion:version.slice(0,3).join('.')}
 const table=block('041F04B0',empty,true,Object.entries(fields).map(([k,v])=>block(k,str(v))))

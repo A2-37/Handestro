@@ -1,4 +1,4 @@
-Handestro v15.1.0 · Windows x64
+Handestro v15.1.1 · Windows x64
 English / Türkçe
 
 QUICK START
@@ -13,6 +13,9 @@ Install one of these browsers if neither is available.
    and allow access. Click Refresh cameras if a USB webcam is missing.
 4. Swipe left for the next slide and right to go back. Press F8 to stop the
    document camera. F5 reloads and closes the file. F10 quits.
+
+Choose English in Documents to use the 3D viewer, 3D Studio, Training and
+Learning in English. Select Türkçe to use these tools in Turkish.
 
 For a trusted, single-file web presentation with scripts, use Interactive HTML.
 The PPTX viewer displays static slides without animation or media playback.
@@ -37,6 +40,9 @@ Bilgisayarında bu iki tarayıcıdan biri kurulu olmalı.
 4. İleri gitmek için elini sola, geri gitmek için sağa kaydır. F8 ile belge
    kamerasını durdur. F5 yeniler ve belgeyi kapatır. F10 programı kapatır.
 
+Belgeler ekranında Türkçe seçersen 3B Sunumlar, 3B Stüdyo, Eğitim ve
+Öğrenme de Türkçe açılır. İngilizce kullanmak için English seç.
+
 Güvendiğin, tek dosyadan oluşan ve betik kullanan web sunumları için
 Etkileşimli HTML seçeneğini kullan. PPTX okuyucusunda animasyonlar,
 gömülü videolar ve sesler oynatılmaz.
@@ -47,4 +53,4 @@ Ayrıntılar için docs/TURKCE.md dosyasına bak. İsteğe bağlı WebView2 pane
 kendin derlediysen tarayıcı sürümüne geçmek için bu klasörde PowerShell’i
 açıp .\Handestro.exe --browser komutunu çalıştır.
 
-https://github.com/Ulises647/Handestro/releases/tag/v15.1.0
+https://github.com/Ulises647/Handestro/releases/tag/v15.1.1

@@ -1,3 +1,9 @@
+# 15.1.1
+
+- Use the 3D viewer, 3D Studio, Training and Learning in English or Turkish. Select **Türkçe** in Documents for Turkish. All other language choices open these tools in English.
+- Get gesture instructions, live camera feedback, keyboard hints, accessible control names and training reports in the selected language. Presentation text, filenames, saved profiles and result history stay unchanged.
+- See the Studio controls without scrolling on a 900 × 540 laptop display.
+
 # 15.1.0
 
 - Jump to a page or slide from the page counter. Keep the toolbar visible in short windows and expand PDF page text for screen readers.

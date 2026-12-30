@@ -169,11 +169,15 @@ jobs:
           cat > notes.md <<NOTES
           [Download Handestro $tag for Windows x64]($base/releases/download/$tag/$zip) · [SHA256SUMS.txt]($base/releases/download/$tag/SHA256SUMS.txt)
 
+          Choose **English** in Documents to use the 3D viewer, 3D Studio, Training and Learning in English. This includes live hints and training reports. Your existing profiles and results still work.
+
           Close the previous version with **F10**. Extract the entire ZIP to a new folder and open **Handestro.exe**. Windows may warn about the unsigned application. Edge or Chrome is required. The camera starts only on request.
 
           [Changes and credits]($base/blob/$tag/CHANGELOG.md) · [User guide]($base/blob/$tag/docs/USER_GUIDE.md)
 
           ## Türkçe
+
+          3B Sunumlar, 3B Stüdyo, Eğitim ve Öğrenme ekranlarını, hareket ipuçlarını ve eğitim raporlarını İngilizce kullanmak için Belgeler ekranından **English** seç. Kayıtlı profillerin ve sonuçların korunur.
 
           Önceki sürümü **F10** ile kapat. Windows x64 ZIP dosyasının tamamını yeni bir klasöre çıkarıp **Handestro.exe** dosyasını çalıştır. İmzasız uygulama için Windows uyarı gösterebilir. Edge veya Chrome gerekir. Sağ üstteki listeden **Türkçe** seçebilirsin.
 
