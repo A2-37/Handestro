@@ -2,7 +2,7 @@
 
 Present slides and read documents using a webcam, keyboard or on-screen controls. A small one-handed gesture set is available for people who sign while presenting. Document viewing works with the camera off. Local processing requires no account.
 
-**Windows x64 · English by default · Deutsch · Français · Italiano · 简体中文 · Español · Русский**
+**Windows x64 · English by default · Deutsch · Français · Italiano · 简体中文 · Español · Русский · Türkçe**
 
 [Turkish quick start](docs/TURKCE.md) · [Gesture drawings and API](web/signs/README.md) · [File support](web/readers/README.md) · [Contribute](CONTRIBUTING.md)
 

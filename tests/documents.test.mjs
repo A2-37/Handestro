@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {languages} from '../web/languages.mjs'
+import {labels} from '../web/reader-controls.mjs'
 import {PageGestures} from '../web/page-gestures.mjs'
 import {fixture} from './fixture.mjs'
 function rig(){
@@ -17,13 +18,15 @@ function rig(){
  }
  return {trace,feed}
 }
-test('All seven document locales cover static and dynamic keys',()=>{
- assert.deepEqual(Object.keys(languages),['en','de','fr','it','zh','es','ru'])
+test('All eight document locales cover static and dynamic keys',()=>{
+ assert.deepEqual(Object.keys(languages),['en','de','fr','it','zh','es','ru','tr'])
  const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8')
  const required=Array.from(html.matchAll(/data-(?:label|hint)="([^"]+)"/g),m=>m[1])
  for(const [code,map] of Object.entries(languages)){
   assert.ok(html.includes('value="'+code+'"'))
   assert.deepEqual(Object.keys(map),Object.keys(languages.en))
+  assert.deepEqual(Object.keys(labels(code)),Object.keys(labels('en')))
+  for(const value of Object.values(labels(code)))assert.ok(value?.trim())
   for(const key of [...required,...Object.keys(languages.en)])assert.ok(map[key]?.trim(),code+' '+key)
  }
 })
