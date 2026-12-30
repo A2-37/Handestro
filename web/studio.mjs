@@ -46,6 +46,23 @@ export class Grip {
   constructor(){this.reset()}
   reset(){this.pose=initial();this.last=null;this.n=0;this.since=0;this.at=-Infinity}
   drop(){this.n=0;this.last=null;this.since=0}
+  key(event){
+    if(event.ctrlKey||event.metaKey||event.altKey)return false
+    const pose=this.pose,step=PI/18
+    switch(event.key){
+      case 'ArrowLeft':pose.yaw-=step;break
+      case 'ArrowRight':pose.yaw+=step;break
+      case 'ArrowUp':pose.pitch-=step;break
+      case 'ArrowDown':pose.pitch+=step;break
+      case 'q':case 'Q':pose.roll-=step;break
+      case 'e':case 'E':pose.roll+=step;break
+      case '+':case '=':pose.zoom=clamp(pose.zoom*1.1,.46,2.35);break
+      case '-':pose.zoom=clamp(pose.zoom/1.1,.46,2.35);break
+      default:return false
+    }
+    this.drop()
+    return true
+  }
   step(points,t,aspect=1,instant=false){
     if(t-this.at>310||t<this.at)this.drop()
     this.at=t
@@ -217,7 +234,7 @@ export function createStudio(dialog,camera={}){
       <button type="button" data-quit aria-label="Atölyeyi kapat">×</button>
     </div>
     <div class="gyro-stage">
-      <canvas aria-label="Etkileşimli jiroskop"></canvas>
+      <canvas tabindex="0" aria-label="Etkileşimli jiroskop" aria-describedby="gyro-keys"></canvas>
       <div class="gyro-info"><span data-state></span><span id="studioTech"></span><span data-zoom></span></div>
       <div class="gyro-points"><i></i><i></i></div>
       <div class="gyro-bottom"><span data-note></span></div>
@@ -227,7 +244,7 @@ export function createStudio(dialog,camera={}){
       <div><b>İki elle büyüt ve çevir</b><p>İki elinle de kıstır. Ellerini ayırıp yaklaştır veya direksiyon gibi çevir.</p></div>
     </div>
     <div class="gyro-tools">
-      <span>Fareyle sürükle, tekerlekle yakınlaştır.</span>
+      <span id="gyro-keys">Fareyle sürükle, tekerlekle yakınlaştır. Klavye: oklarla döndür, Q/E ile çevir, +/− ile yakınlaştır veya uzaklaştır.</span>
       <button type="button" data-camera>Kamerayı aç</button>
       <button type="button" data-resume hidden>Sürdür</button>
       <button type="button" data-parts aria-pressed="false">Parçaları ayır</button>
@@ -364,6 +381,12 @@ export function createStudio(dialog,camera={}){
     if(!pointers.delete(e.pointerId))return
     release();suppressedUntil=performance.now()+250
   }
+  canvas.addEventListener('keydown',e=>{
+    if(document.activeElement!==canvas||pointers.size||!grip.key(e))return
+    e.preventDefault();e.stopPropagation()
+    clearTimeout(staleTimer);suppressedUntil=performance.now()+300
+    release();animate()
+  })
   canvas.addEventListener('wheel',e=>{
     e.preventDefault()
     if(pointers.size)return
