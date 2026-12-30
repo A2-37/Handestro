@@ -102,3 +102,47 @@ test('Pipeline signal is based on observations, handles mixed clips and omits ra
  assert.match(pipelineLabel([row('fallback',1)]),/Standart işleme geçildi/)
  assert.equal(pipelineLabel([{round:3}]),'')
 })
+
+test('Swipe coaching breaks travel and ready pairs at missing or rejected samples',()=>{
+ for(const type of ['next','prev'])for(const gap of ['missing','lowQuality']){
+  const stats=motionStats(type)
+  const start=type==='next'?.65:.35,end=type==='next'?.38:.62
+  function add(x,t,score=.95){
+   const h={...fixture('open',x),score}
+   stats.add(1,h,inspectHand(h),t,16/9)
+  }
+  add(start,0)
+  add(start,40)
+  if(gap==='missing')stats.add(0,null,null,80,16/9)
+  else add(start,80,.15)
+  add(end,120)
+  const interrupted=stats.summary()
+  assert.equal(interrupted.readyPairs,1,type+' '+gap)
+  assert.equal(interrupted.maxPalmTravel,null)
+  assert.equal(interrupted.maxReversePalmTravel,null)
+  assert.equal(interrupted.maxFingerTravel,null)
+  assert.equal(interrupted.maxReverseFingerTravel,null)
+  assert.equal(interrupted.noHandFrames,gap==='missing'?1:0)
+  assert.equal(interrupted.lowQualityFrames,gap==='lowQuality'?1:0)
+
+  // Fresh continuous observations can establish travel in either direction.
+  add(end,160)
+  add(end+(type==='next'?-.05:.05),200)
+  add(end+(type==='next'?-.1:.1),240)
+  const recovered=stats.summary()
+  assert.ok(recovered.readyPairs>interrupted.readyPairs)
+  assert.ok(recovered.maxPalmTravel>0)
+  assert.equal(recovered.maxReversePalmTravel,0)
+
+  // A second interruption does not erase the maxima already measured.
+  if(gap==='missing')stats.add(0,null,null,280,16/9)
+  else add(end,280,.15)
+  add(start,320)
+  const final=stats.summary()
+  assert.equal(final.readyPairs,recovered.readyPairs)
+  assert.equal(final.maxPalmTravel,recovered.maxPalmTravel)
+  assert.equal(final.maxReversePalmTravel,recovered.maxReversePalmTravel)
+  assert.equal(final.noHandFrames,gap==='missing'?2:0)
+  assert.equal(final.lowQualityFrames,gap==='lowQuality'?2:0)
+ }
+})
