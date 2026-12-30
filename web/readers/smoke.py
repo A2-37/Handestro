@@ -39,6 +39,10 @@ def make_fixtures(folder):
     slides.save(str(folder / 'example.pptx'))
     text.save(str(folder / 'example.docx'))
     pdf.save()
+    image_pdf = Canvas(str(folder / 'image-only.pdf'))
+    image_pdf.drawImage(str(image), 130, 300)
+    image_pdf.showPage()
+    image_pdf.save()
     if shutil.which('soffice'):
         subprocess.run(
             ['soffice', '-env:UserInstallation=' + (folder / 'profile').as_uri(),
@@ -113,8 +117,17 @@ def exercise(browser, folder, url):
             assert '中文' in tab.evaluate("root().querySelector('main').textContent")
         else:
             assert tab.evaluate('reader.total') == 3, sample
+            if sample.suffix == '.pdf':
+                tab.wait_for_function("root().querySelector('.pdf-text pre')?.textContent.includes('Page 1')")
             tab.evaluate('reader.next()')
             assert tab.evaluate('reader.page') == 2
+        if sample.suffix == '.pdf':
+            tab.wait_for_function("root().querySelector('.pdf-text pre')?.textContent.includes('Page 2')")
+            tab.locator('.pdf-text summary').focus()
+            tab.keyboard.press('Enter')
+            assert tab.locator('.pdf-text').get_attribute('open') is not None
+            assert 'Page 1' not in tab.locator('.pdf-text pre').inner_text()
+            assert 'Page 2' in tab.locator('.pdf-text').aria_snapshot()
         if sample.suffix in ('.pptx', '.pdf'):
             tab.wait_for_function("""() => {
               const c = root().querySelector('canvas')
@@ -130,6 +143,9 @@ def exercise(browser, folder, url):
             assert not tab.evaluate("window.UNEXPECTED || !!root().querySelector('script,iframe,img,a')")
         tab.evaluate('reader.zoom(1)')
         assert tab.evaluate('reader.zoomLevel') == 110
+        if sample.suffix == '.pdf':
+            tab.wait_for_function("root().querySelector('.pdf-text pre')?.textContent.includes('Page 2')")
+            assert tab.locator('.pdf-text').count() == 1
         tab.evaluate('reader.resetZoom()')
         assert tab.evaluate('reader.zoomLevel') == 100
         tab.evaluate('reader.end()')
@@ -138,6 +154,10 @@ def exercise(browser, folder, url):
         tab.evaluate('reader.home()')
         assert tab.evaluate('reader.page') == 1
         print('PASS', sample.suffix)
+    tab.locator('input').set_input_files(folder / 'image-only.pdf')
+    tab.evaluate('preview()')
+    tab.wait_for_function("root().querySelector('.pdf-text pre')?.textContent.includes('No extractable text')")
+    assert tab.locator('canvas').count() == 1
     tab.locator('input').set_input_files(folder / 'long.htm')
     tab.evaluate('preview()')
     assert tab.evaluate('reader.total > 3')

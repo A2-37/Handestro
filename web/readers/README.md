@@ -8,7 +8,7 @@ Open a local file in the Documents workspace. The arrow controls step through sl
 | --- | --- | --- |
 | HTML, HTM | Static headings, text, lists, tables and inline raster images. Recognizes common slide containers and sections. | External resources, scripts, stylesheets, links, forms, canvases and embedded web apps are omitted. Use a static export for interactive decks. |
 | PPTX | Local slide rendering to canvas using pptx-wasm. Text is available in the canvas label. | Fonts, charts and complex layouts can differ. Embedded fonts, animation, media playback and macros are disabled. |
-| PDF | Page-by-page PDF.js canvas rendering. | No form editing, scripts, active links, passwords, selectable text layer or OCR. |
+| PDF | Page-by-page PDF.js canvas rendering with an expandable, keyboard-accessible page-text panel. | No form editing, scripts, active links, passwords, selectable overlay text layer or OCR. The panel follows each page and uses the PDF’s extraction order; image-only pages have no extractable text. |
 | DOCX | Reflowed headings, paragraphs, basic emphasis, tables, explicit page breaks and common embedded raster images. | Reading positions depend on zoom and viewport. Complex fields, equations, headers and floating elements may be absent or differ. |
 | DOC | Main text from supported Word 97–2003 compound documents. | Plain text. Page breaks, field results, legacy encodings and revision markup may differ. Convert older or unsupported files to DOCX or PDF. |
 
