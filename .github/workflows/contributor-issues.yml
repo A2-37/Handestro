@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   create:
-    if: github.repository == 'Ulises647/ElPilot' && github.actor == github.repository_owner && github.ref == 'refs/heads/main'
+    if: github.repository == 'Ulises647/Handestro' && github.actor == github.repository_owner && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
