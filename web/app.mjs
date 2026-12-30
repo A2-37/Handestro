@@ -3,6 +3,7 @@ import {pipelineName,describePipeline} from './camera-plan.mjs'
 import {syncPreview} from './framing.mjs'
 import {DesktopNavigation} from './navigation.mjs'
 import {ActivationGate,PalmSwitch} from './activation.mjs'
+import {Calibration} from './calibration.mjs'
 import {SceneSweep} from './scene-hands.mjs'
 import {createTheatre} from './theatre.mjs'
 import {FrameStats,telemetry} from './performance.mjs'
@@ -430,7 +431,7 @@ function result(r,tr){
   $('hold').hidden=!(out.progress>0)
   $('hold').value=out.progress
  }
- if(cal){calibrate(a,now);return}
+ if(cal){calibrate(a,r.ts);return}
  if($('bench').open){if(benchmark==='hand')practice(out);return}
  // Standby and physical camera stop share the same timing in every live view.
  out.events=out.events.filter(e=>e.type!=='pause')
@@ -447,25 +448,19 @@ function result(r,tr){
 $('calibrate').onclick=()=>{
  if(cal){disarm();return}
  if(!ready||live||arming||locked)return
- engine.reset();pair.reset();nav.reset();cal={first:null,anchor:null}
+ engine.reset();pair.reset();nav.reset();cal=new Calibration()
  signal('1 / 2   ·   Sol üst sınırını gösterip sabit tut')
  refresh()
 }
 function calibrate(a,t){
  const m=cal.first
  const tip=m?'2 / 2   ·   Sağ alt sınırını gösterip sabit tut':'1 / 2   ·   Sol üst sınırını gösterip sabit tut'
- const valid=detected&&a.aim&&a.gap>=pref.pinch/100+.14&&(m?a.x-m.x>=.19&&a.y-m.y>=.19:a.x<.7&&a.y<.7)
- if(!valid){
-   cal.anchor=null;$('hold').hidden=true;signal(tip);return
- }
- if(!cal.anchor||Math.hypot(a.x-cal.anchor.x,a.y-cal.anchor.y)>.026){cal.anchor={x:a.x,y:a.y,t}}
- const pct=(t-cal.anchor.t)/1000
- $('hold').hidden=false;$('hold').value=Math.min(1,pct)
- signal(tip+'   ·   %'+Math.round(Math.min(100,pct*100)))
- if(pct<1)return
- if(!m){cal.first=cal.anchor;cal.anchor=null;return}
- pref[pref.zoom?'zoomZone':'zone']={x0:Math.max(.01,m.x),x1:Math.min(.99,cal.anchor.x),y0:Math.max(.01,m.y),y1:Math.min(.99,cal.anchor.y)}
- pref.gain=100;save();disarm();action('Hareket alanı kaydedildi')
+ const {progress,done}=cal.update(detected?a:null,t,pref)
+ $('hold').hidden=progress===null
+ if(progress===null){signal(tip);return}
+ $('hold').value=progress
+ signal(tip+'   ·   %'+Math.round(progress*100))
+ if(done){save();disarm();action('Hareket alanı kaydedildi')}
 }
 for(const b of $all('[data-close]'))b.onclick=()=>b.closest('dialog').close()
 const fields=['pipeline','resolution','zoom','device','screen','hand','processor','gain','smoothing','pinch','right','drag','body']

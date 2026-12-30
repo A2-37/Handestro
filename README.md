@@ -33,6 +33,8 @@ Use **Refresh cameras** after connecting a webcam. If a camera is busy, close th
 
 An explicit camera choice is stored on this local origin when browser storage is available. The classic tools share it through **Ayarlar → Kamera → Kaydet**. Switching cameras resets the desktop movement area. The camera type field in Training describes the test for the report. It does not select hardware.
 
+In the desktop preview, select **Hareket alanını ayarla** and point steadily at the upper-left and then the lower-right corner for one second each. If tracking pauses or you switch hands, hold still again at the current corner. Press Escape to cancel and keep the previous area.
+
 ## Sign language mode
 
 Turn on **Sign language mode** to replace continuous gestures with deliberate commands. Hold one open palm for 0.85 seconds. Within four seconds hold a thumb up, thumb down, V or fist for 0.55 seconds to advance, go back, zoom in or out. Lower the hand before another command. Two detected hands cancel a pending command. Use **Personalize gestures** to bind an individual pose. Persistence requires **Save poses locally**. Clear the checkbox to remove saved templates or choose **Reset all** to discard active templates too.
