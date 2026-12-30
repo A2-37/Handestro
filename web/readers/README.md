@@ -14,6 +14,8 @@ Open a local file in the Documents workspace. The arrow controls step through sl
 
 For accurate print layout, export to a PDF in the original application. Check important content before presenting. Use an up-to-date Chromium browser or Edge WebView2. The reader works locally and leaves the original file unchanged.
 
+Static HTML tables retain header scope (`row`, `col`, `rowgroup` or `colgroup`). Cells can span up to 20 rows and 20 columns. A missing, zero or invalid row span uses one row.
+
 ## Setup for developers
 
 From the repository root with Node 22+ and tar, run the following once before building ElPilot.

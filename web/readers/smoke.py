@@ -48,8 +48,26 @@ def make_fixtures(folder):
        <style>body {background-image:url("https://invalid.invalid/background")}</style>
        <script>window.UNEXPECTED = true</script>
        <section><h1>Page 1</h1><img src="https://invalid.invalid/image"></section>
-       <section><h1>Page 2</h1><iframe src="https://invalid.invalid/frame"></iframe></section>
-       <section><h1>Page 3</h1><a href="javascript:void(0)">link</a></section>
+       <section><h1>Page 2</h1><iframe src="https://invalid.invalid/frame"></iframe>
+         <table>
+           <thead>
+             <tr><th rowspan="2" scope="col" onclick="window.UNEXPECTED=true">Route</th>
+                 <th colspan="2" scope="colgroup">Trips</th></tr>
+             <tr><th scope="COL">Mon</th><th scope="col">Tue</th></tr>
+           </thead>
+           <tbody>
+             <tr><th scope="row">East</th><td rowspan="2">12</td><td>8</td></tr>
+             <tr><th scope="row">West</th><td>5</td></tr>
+           </tbody>
+         </table>
+       </section>
+       <section><h1>Page 3</h1><a href="javascript:void(0)">link</a>
+         <table><tr>
+           <th scope="rowgroup" rowspan="999" colspan="999">Group</th>
+           <th scope="other" rowspan="0">Zero</th>
+           <td scope="row" rowspan="-2">Negative</td><td rowspan="bad">Invalid</td>
+         </tr></table>
+       </section>
     ''', encoding='utf8')
     (folder / 'long.htm').write_text('<p>Long paragraph</p>' * 250, encoding='utf8')
     (folder / 'bad.pptx').write_bytes(b'not a real archive')
@@ -127,7 +145,18 @@ def exercise(browser, folder, url):
         elif sample.suffix == '.docx':
             assert tab.evaluate("root().querySelectorAll('table').length") == 3
         elif sample.suffix == '.html':
-            assert not tab.evaluate("window.UNEXPECTED || !!root().querySelector('script,iframe,img,a')")
+            assert not tab.evaluate("""window.UNEXPECTED ||
+                !!root().querySelector('script,iframe,img,a,[onclick],td[scope]')""")
+            cells = tab.evaluate("""Array.from(root().querySelectorAll('th,td'), cell =>
+                [cell.textContent, cell.rowSpan, cell.colSpan, cell.getAttribute('scope')])""")
+            assert cells == [
+                ['Route', 2, 1, 'col'], ['Trips', 1, 2, 'colgroup'],
+                ['Mon', 1, 1, 'col'], ['Tue', 1, 1, 'col'],
+                ['East', 1, 1, 'row'], ['12', 2, 1, None], ['8', 1, 1, None],
+                ['West', 1, 1, 'row'], ['5', 1, 1, None],
+                ['Group', 20, 20, 'rowgroup'], ['Zero', 1, 1, None],
+                ['Negative', 1, 1, None], ['Invalid', 1, 1, None],
+            ], cells
         tab.evaluate('reader.zoom(1)')
         assert tab.evaluate('reader.zoomLevel') == 110
         tab.evaluate('reader.resetZoom()')

@@ -47,7 +47,13 @@ function staticHtml(bytes) {
     }
     if(el!==out) {
       if(tag==='details') el.open=true;
-      if(tag==='td'||tag==='th') el.colSpan=Math.min(20, input.colSpan);
+      if(tag==='td'||tag==='th') {
+        el.colSpan=Math.min(20, input.colSpan);
+        const rows=input.getAttribute('rowspan')?.trim();
+        // Zero would extend through the entire row group. Keep the default of one.
+        if(rows && /^\d+$/.test(rows)) el.rowSpan=Math.min(20, Number(rows)||1);
+        if(tag==='th' && ['row','col','rowgroup','colgroup'].includes(input.scope)) el.scope=input.scope;
+      }
       for(const key of ['fontWeight','fontStyle','textAlign','textDecorationLine','verticalAlign']) {
         if(input.style[key] && !input.style[key].includes('(')) el.style[key]=input.style[key];
       }
