@@ -89,7 +89,7 @@ go run -buildvcs=false .
 
 Open the printed loopback URL including its private fragment in Chromium. The driver is simulated on these operating systems. Keep the terminal open and never share the URL. Stop with Ctrl+C. To cross-compile the Windows browser edition, use the command in [the build workflow](.github/workflows/tests.yml).
 
-The setup command verifies two official MediaPipe models and the PDF and PowerPoint renderer archives before staging them locally. For an offline build supply a directory with hand_landmarker.task, pose_landmarker_lite.task, pdfjs-dist-6.5.438.tgz and pptx-wasm-1.0.0.tgz as the last argument. No model download is performed from the running viewer. Keep third-party notices with binaries as described in [NOTICE](NOTICE.md).
+The setup command verifies two official MediaPipe models and the PDF and PowerPoint renderer archives before staging them locally. For an offline build supply a directory with hand_landmarker.task, pose_landmarker_lite.task, pdfjs-dist-6.5.438.tgz and pptx-wasm-1.0.0.tgz as the last argument. Before staging offline assets, run `node scripts/check-offline.mjs "path/to/offline assets"` to report each file as valid, missing, unreadable or mismatched. The check is read-only and exits nonzero if any input is invalid. No model download is performed from the running viewer. Keep third-party notices with binaries as described in [NOTICE](NOTICE.md).
 
 ## Privacy and testing
 
