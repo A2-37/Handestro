@@ -71,6 +71,9 @@ go test -buildvcs=false -count=1 ./...
 go vet -buildvcs=false ./...
 ```
 
+The JavaScript suite includes `tests/release-version.test.mjs`: the current CHANGELOG release, both web footers, diagnostic exports and Windows resource/panel assembly versions must agree. The independently released `web/signs/package.json` version is not checked against the application release.
+
+
 **Windows PowerShell** with a 64-bit Go installation
 
 ```powershell
