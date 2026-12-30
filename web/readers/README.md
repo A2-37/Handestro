@@ -56,7 +56,7 @@ python -m playwright install chromium
 python web/readers/smoke.py
 ```
 
-The test makes its own disposable fixtures. With LibreOffice's `soffice` available on PATH it also generates and tests a binary DOC. To use an existing Chromium executable, set the `CHROMIUM_PATH` environment variable. The test verifies navigation, raster output, zoom, cleanup and lack of off-origin requests for these fixtures.
+The test makes its own disposable fixtures. With LibreOffice's `soffice` available on PATH it also generates and tests a binary DOC. To use an existing Chromium executable, set the `CHROMIUM_PATH` environment variable. The test verifies navigation, raster output, zoom, cleanup and lack of off-origin requests for these fixtures. The same command tests the Documents workspace with a controllably delayed file read, a rejected superseded read and closing during a pending load.
 
 ### Third-party software and specifications
 

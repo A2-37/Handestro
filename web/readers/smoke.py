@@ -11,7 +11,7 @@ from threading import Thread
 
 from docx import Document
 from PIL import Image
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from pptx import Presentation
 from pptx.util import Inches
 from reportlab.pdfgen.canvas import Canvas
@@ -68,8 +68,10 @@ class LocalAssets(SimpleHTTPRequestHandler):
 
 
 @contextmanager
-def serve():
+def serve(workspace=False):
     root = Path(__file__).resolve().parent
+    if workspace:
+        root = root.parent
     handler = partial(LocalAssets, directory=str(root))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
         Thread(target=server.serve_forever, daemon=True).start()
@@ -152,6 +154,91 @@ def exercise(browser, folder, url):
     print('PASS scrolling, cleanup, invalid input and request isolation')
 
 
+def workspace_races(browser, url):
+    tab = browser.new_page(viewport={'width': 960, 'height': 650})
+    errors, external = [], []
+    tab.on('pageerror', lambda error: errors.append(str(error)))
+
+    def local_only(route):
+        if route.request.url.startswith(url) and route.request.method == 'GET':
+            route.continue_()
+        else:
+            external.append(route.request.url)
+            route.abort()
+
+    tab.route('**/*', local_only)
+    tab.add_init_script("""(() => {
+      const original = File.prototype.arrayBuffer;
+      File.prototype.arrayBuffer = async function() {
+        const bytes = await original.call(this);
+        if (this.name !== 'slow.html') return bytes;
+        return new Promise((resolve, reject) => {
+          window.releaseRead = fail => {
+            delete window.releaseRead;
+            delete document.body.dataset.pendingRead;
+            if (fail) reject(new Error('synthetic failed read'));
+            else resolve(bytes);
+          };
+          document.body.dataset.pendingRead = 'true';
+        });
+      };
+    })()""")
+
+    def select(name, heading, count):
+        html = ''.join(f'<section><h1>{heading} {i+1}</h1></section>' for i in range(count))
+        tab.locator('#file').set_input_files({
+            'name': name, 'mimeType': 'text/html', 'buffer': html.encode()
+        })
+
+    def begin():
+        select('slow.html', 'Slow A', 3)
+        expect(tab.locator('body')).to_have_attribute('data-pending-read', 'true')
+        expect(tab.locator('#busy')).to_be_visible()
+
+    def release(fail=False):
+        # Let all continuations and layout notifications run after the gated
+        # promise settles; no guessed delay controls the ordering.
+        tab.evaluate("""async fail => {
+          window.releaseRead(fail);
+          await new Promise(requestAnimationFrame);
+          await new Promise(requestAnimationFrame);
+        }""", fail)
+
+    def confirm_b():
+        expect(tab.locator('#filename')).to_have_text('new.html')
+        expect(tab.locator('#pages')).to_have_text('1 / 2')
+        expect(tab.locator('#mount h1').first).to_have_text('New B 1')
+        expect(tab.locator('#busy')).to_be_hidden()
+        expect(tab.locator('#alert')).to_be_hidden()
+        expect(tab.locator('#mount h1').last).to_have_text('New B 2')
+
+    try:
+        tab.goto(url)
+        expect(tab.locator('#pages')).to_have_text('1 / 3')
+        for fail in (False, True):
+            begin()
+            select('new.html', 'New B', 2)
+            confirm_b()
+            release(fail)
+            confirm_b()
+            tab.locator('[data-action=next]').click()
+            expect(tab.locator('#pages')).to_have_text('2 / 2')
+        begin()
+        tab.locator('#close').click()
+        release()
+        expect(tab.locator('#demo')).to_be_visible()
+        expect(tab.locator('#filename')).to_have_text('Practice deck')
+        expect(tab.locator('#pages')).to_have_text('1 / 3')
+        expect(tab.locator('#busy')).to_be_hidden()
+        expect(tab.locator('#alert')).to_be_hidden()
+        expect(tab.locator('#mount')).to_be_empty()
+        assert not errors, errors
+        assert not external, external
+        print('PASS workspace superseded reads, failed read, close during load')
+    finally:
+        tab.close()
+
+
 if __name__ == '__main__':
     with TemporaryDirectory() as files, serve() as origin, sync_playwright() as p:
         directory = Path(files)
@@ -159,5 +246,7 @@ if __name__ == '__main__':
         chromium = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         try:
             exercise(chromium, directory, origin)
+            with serve(workspace=True) as workspace_origin:
+                workspace_races(chromium, workspace_origin)
         finally:
             chromium.close()
