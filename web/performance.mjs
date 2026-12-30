@@ -24,7 +24,8 @@ export class FrameStats{
   return this.current={fps,modelMs,resultMs:percentile(ages,.5),p95Ms:percentile(ages,.95)}
  }
 }
-export function telemetry(s){
+export function telemetry(s,language='tr'){
+ if(language==='en')return s?(s.fps??'–')+' FPS  ·  Result '+s.resultMs+' ms  ·  Model '+(s.modelMs??'–')+' ms':'Measuring…'
  return s?(s.fps??'–')+' FPS  ·  Sonuç '+s.resultMs+' ms  ·  Model '+(s.modelMs??'–')+' ms':'Ölçülüyor…'
 }
 

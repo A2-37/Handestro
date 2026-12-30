@@ -14,8 +14,13 @@ export function cameraPlan(prefs={},pose=false){
 export function pipelineName(p){
  return p?.active==='opencv'?'OpenCV':p?.active==='fallback'?'Yedek · OpenCV kapalı':'Standart'
 }
-export function describePipeline(r,video){
+export function describePipeline(r,video,language='tr'){
  const p=r.pipeline,source=video?.videoWidth?video.videoWidth+'×'+video.videoHeight+' → ':''
+ if(language==='en'){
+  const algo=p?.active==='opencv'?'OpenCV '+p.version:p?.active==='fallback'?'OpenCV unavailable, using standard processing':'Standard'
+  const cost=Number.isFinite(p?.ms)?' · Frame preparation '+p.ms.toLocaleString('en',{maximumFractionDigits:1})+' ms':''
+  return algo+' + MediaPipe · '+source+r.w+'×'+r.h+cost
+ }
  const algo=p?.active==='opencv'?'OpenCV '+p.version:p?.active==='fallback'?'OpenCV kullanılamadı, standart işleme geçildi':'Standart'
  const cost=Number.isFinite(p?.ms)?' · Kare hazırlama '+p.ms.toLocaleString('tr-TR',{maximumFractionDigits:1})+' ms':''
  return algo+' + MediaPipe · '+source+r.w+'×'+r.h+cost

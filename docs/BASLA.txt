@@ -1,9 +1,9 @@
-Handestro v15.0.4 · Windows x64
+Handestro v15.1.0 · Windows x64
 English / Türkçe
 
 QUICK START
 
-This unsigned build opens in Microsoft Edge or Google Chrome.
+Windows may warn about this unsigned app. It opens in Edge or Chrome.
 Install one of these browsers if neither is available.
 
 1. Close any previous copy with F10. Extract the entire ZIP to a new folder.
@@ -12,32 +12,33 @@ Install one of these browsers if neither is available.
 3. To try gestures, choose your webcam above Start camera, click Start camera
    and allow access. Click Refresh cameras if a USB webcam is missing.
 4. Swipe left for the next slide and right to go back. Press F8 to stop the
-   document camera. Press F10 to quit.
+   document camera. F5 reloads and closes the file. F10 quits.
 
 For a trusted, single-file web presentation with scripts, use Interactive HTML.
 The PPTX viewer displays static slides without animation or media playback.
 
 The release page offers a SHA256SUMS.txt for the ZIP. The copy inside this
-folder lists checksums for the extracted files. See README.md for verification.
+folder lists checksums for the extracted files. See docs/USER_GUIDE.md for verification.
 If you built the optional WebView2 shell, you can bypass it in PowerShell
 from this folder with .\Handestro.exe --browser
 
 TÜRKÇE HIZLI BAŞLANGIÇ
 
-Bu imzasız sürüm Microsoft Edge veya Google Chrome ile açılır.
+Bu uygulama imzasızdır. Windows uyarı gösterebilir. Microsoft Edge veya
+Google Chrome ile açılır.
 Bilgisayarında bu iki tarayıcıdan biri kurulu olmalı.
 
 1. Önceki sürümü F10 ile kapat. ZIP’in tamamını yeni bir klasöre çıkar.
 2. Handestro.exe dosyasını normal kullanıcı olarak çalıştır. Ok tuşlarıyla
-   örnek slaytları dene. Kendi belgeni açmak için Open file düğmesine bas.
-3. El hareketlerini denemek için Start camera düğmesinin üstünden kameranı
-   seç. Start camera düğmesine bas ve erişime izin ver. USB kameran listede
-   yoksa Refresh cameras düğmesiyle listeyi yenile.
+   örnek slaytları dene. Sağ üstten Türkçe seç. Dosya aç düğmesine bas.
+3. El hareketlerini denemek için Kamerayı başlat düğmesinin üstünden kameranı
+   seç. Kamerayı başlat düğmesine bas ve erişime izin ver. USB kameran listede
+   yoksa Kameraları yenile düğmesiyle listeyi yenile.
 4. İleri gitmek için elini sola, geri gitmek için sağa kaydır. F8 ile belge
-   kamerasını durdur. F10 ile programı kapat.
+   kamerasını durdur. F5 yeniler ve belgeyi kapatır. F10 programı kapatır.
 
 Güvendiğin, tek dosyadan oluşan ve betik kullanan web sunumları için
-Interactive HTML seçeneğini kullan. PPTX okuyucusunda animasyonlar,
+Etkileşimli HTML seçeneğini kullan. PPTX okuyucusunda animasyonlar,
 gömülü videolar ve sesler oynatılmaz.
 
 Sürüm sayfasındaki SHA256SUMS.txt, ZIP’i doğrulamak içindir. Bu klasördeki
@@ -46,4 +47,4 @@ Ayrıntılar için docs/TURKCE.md dosyasına bak. İsteğe bağlı WebView2 pane
 kendin derlediysen tarayıcı sürümüne geçmek için bu klasörde PowerShell’i
 açıp .\Handestro.exe --browser komutunu çalıştır.
 
-https://github.com/Ulises647/Handestro/releases/tag/v15.0.4
+https://github.com/Ulises647/Handestro/releases/tag/v15.1.0

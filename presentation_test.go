@@ -13,9 +13,9 @@ func TestPresentationIsolation(t *testing.T) {
 		authenticated bool
 		status        int
 	}{
-		{"/sunum/mbg", false, 404}, {"/sunum/endo", false, 404},
-		{"/sunum/mbg", true, 404}, {"/sunum/endo", true, 404},
-		{"/sunum/other", true, 404}, {"/sunumlar/mbg.html", true, 404},
+		{"/sunum/deck-1", false, 404}, {"/sunum/deck-2", false, 404},
+		{"/sunum/deck-1", true, 404}, {"/sunum/deck-2", true, 404},
+		{"/sunum/other", true, 404}, {"/sunumlar/deck-1.html", true, 404},
 		{"/frame.html", false, 200}, {"/", false, 200},
 	} {
 		r := httptest.NewRequest("GET", "http://"+h.host+tc.url, nil)

@@ -1,4 +1,4 @@
-// Handestro 15.0.4. The local panel owns the camera. This process accepts only
+// Handestro 15.1.0. The local panel owns the camera. This process accepts only
 // short-lived, authenticated gesture commands from the local panel.
 package main
 
@@ -34,9 +34,11 @@ type Event struct {
 	Delta int     `json:"delta"`
 }
 type Monitor struct {
-	Name   string `json:"name"`
-	Width  int    `json:"width"`
-	Height int    `json:"height"`
+	Combined bool   `json:"combined,omitempty"`
+	Primary  bool   `json:"primary,omitempty"`
+	Name     string `json:"name"`
+	Width    int    `json:"width"`
+	Height   int    `json:"height"`
 }
 type driver interface {
 	Monitors() []Monitor
@@ -45,6 +47,7 @@ type driver interface {
 	Hotkey() string
 }
 type request struct {
+	Session    uint64  `json:"session"`
 	Op         string  `json:"op"`
 	Rev        int     `json:"rev"`
 	Seq        int64   `json:"seq"`
@@ -57,14 +60,20 @@ type request struct {
 	Events     []Event `json:"events"`
 }
 type state struct {
-	Mode    string    `json:"mode"`
-	Reason  string    `json:"reason"`
-	Rev     int       `json:"rev"`
-	Ticket  int64     `json:"ticket"`
-	Screens []Monitor `json:"screens,omitempty"`
-	Preview bool      `json:"preview"`
+	ReasonCode string    `json:"reasonCode"`
+	Session    uint64    `json:"session"`
+	Mode       string    `json:"mode"`
+	Reason     string    `json:"reason"`
+	Rev        int       `json:"rev"`
+	Ticket     int64     `json:"ticket"`
+	Screens    []Monitor `json:"screens,omitempty"`
+	Preview    bool      `json:"preview"`
 }
+
+const reloadGrace = 4 * time.Second
+
 type hub struct {
+	detachedUntil time.Time
 	sync.Mutex
 	d                                                                           driver
 	secret, host                                                                string
@@ -82,21 +91,43 @@ func newHub(d driver, host string) *hub {
 	now := time.Now()
 	return &hub{d: d, host: host, secret: hex.EncodeToString(token[:]), started: now, lastContact: now, s: state{Mode: "off", Rev: 1, Screens: d.Monitors(), Preview: preview}}
 }
-func (h *hub) pause(reason string) {
+
+// Wire codes are stable. The text is a Turkish fallback for local clients.
+var stopReasons = map[string]string{
+	"streamStopped":   "Kamera akışı durdu.",
+	"handTimeout":     "Uzun süre el görülmedi.",
+	"hotkey":          "F8 ile durduruldu.",
+	"closed":          "Oturum kapandı.",
+	"paused":          "Kontrol duraklatıldı.",
+	"":                "",
+	"stale":           "Gecikmiş veya uyumsuz komut.",
+	"trackingLost":    "El takibi kesildi.",
+	"navigationBatch": "Gezinme tek başına gönderilmeli.",
+	"position":        "Konum geçersiz.",
+	"slide":           "Sunum komutu geçersiz.",
+	"navigation":      "Geçersiz veya kapalı gezinme komutu.",
+	"extras":          "Ek hareketler etkin değil.",
+	"zoom":            "Yakınlaştırma adımı geçersiz.",
+	"unknown":         "Bilinmeyen komut.",
+	"tray":            "Bildirim alanından durduruldu.",
+	"driver":          "Girdi uygulanamadı.",
+}
+
+func (h *hub) pause(code string) {
 	h.d.Release()
 	h.drag = false
 	h.extras = false
 	h.navigation = false
 	h.s.Rev++
 	h.s.Mode = "off"
-	h.s.Reason = reason
+	h.s.ReasonCode, h.s.Reason = code, stopReasons[code]
 }
 func (h *hub) check(now time.Time) {
 	if h.s.Mode == "off" {
 		return
 	}
 	if now.Sub(h.lastFrame) > 650*time.Millisecond {
-		h.pause("Kamera akışı durdu.")
+		h.pause("streamStopped")
 		return
 	}
 	timeout := 5 * time.Second
@@ -104,7 +135,7 @@ func (h *hub) check(now time.Time) {
 		timeout = 45 * time.Second
 	}
 	if now.Sub(h.lastHand) > timeout {
-		h.pause("Uzun süre el görülmedi.")
+		h.pause("handTimeout")
 	}
 }
 func (h *hub) watch(now time.Time) bool {
@@ -112,7 +143,7 @@ func (h *hub) watch(now time.Time) bool {
 	defer h.Unlock()
 	switch h.d.Hotkey() {
 	case "pause":
-		h.pause("F8 ile durduruldu.")
+		h.pause("hotkey")
 	case "quit":
 		h.quitting = true
 	}
@@ -124,8 +155,8 @@ func (h *hub) watch(now time.Time) bool {
 	if h.seq == 0 {
 		idle = 90 * time.Second
 	}
-	if h.quitting || now.Sub(h.lastContact) > idle {
-		h.pause("Oturum kapandı.")
+	if h.quitting || (!h.detachedUntil.IsZero() && !now.Before(h.detachedUntil)) || now.Sub(h.lastContact) > idle {
+		h.pause("closed")
 		return true
 	}
 	return false
@@ -140,22 +171,33 @@ func (h *hub) dispatch(q request, now time.Time) {
 		return
 	}
 	if q.Op == "quit" {
-		h.pause("Oturum kapandı.")
+		h.pause("closed")
 		h.quitting = true
 		return
 	}
 	if q.Op == "pause" {
-		h.pause("Kontrol duraklatıldı.")
+		h.pause("paused")
+		return
+	}
+	// A late pagehide from the previous page must never close a fresh session.
+	if q.Op == "detach" {
+		if q.Session == h.s.Session && h.detachedUntil.IsZero() {
+			h.pause("paused")
+			h.lastContact = now
+			h.detachedUntil = now.Add(reloadGrace)
+		}
 		return
 	}
 	if q.Op == "hello" {
+		h.detachedUntil = time.Time{}
+		h.s.Session++
 		h.pause("")
 		h.seq = 0
 		h.s.Screens = h.d.Monitors()
 		h.lastContact = now
 		return
 	}
-	if q.Rev != h.s.Rev || q.Seq <= h.seq {
+	if !h.detachedUntil.IsZero() || q.Rev != h.s.Rev || q.Seq <= h.seq {
 		return
 	}
 	h.lastContact = now
@@ -175,7 +217,7 @@ func (h *hub) dispatch(q request, now time.Time) {
 		h.navigation = q.Mode == "desktop" && q.Navigation
 		h.screen = q.Screen
 		h.s.Rev++
-		h.s.Reason = ""
+		h.s.ReasonCode, h.s.Reason = "", ""
 		h.lastFrame = now
 		h.lastHand = now
 		return
@@ -184,14 +226,14 @@ func (h *hub) dispatch(q request, now time.Time) {
 		return
 	}
 	if age < 0 || age > 500 || len(q.Events) > 5 || q.Mode != h.s.Mode {
-		h.pause("Gecikmiş veya uyumsuz komut.")
+		h.pause("stale")
 		return
 	}
 	h.lastFrame = now
 	if !q.Tracking {
 		// Invalidate the whole authorization, not just the drag. No later
 		// frame from this revision can resume after the original hand left.
-		h.pause("El takibi kesildi.")
+		h.pause("trackingLost")
 		return
 	}
 	h.lastHand = now
@@ -200,19 +242,19 @@ func (h *hub) dispatch(q request, now time.Time) {
 	if len(q.Events) > 1 {
 		for _, e := range q.Events {
 			if e.Type == "forward" || e.Type == "back" {
-				h.pause("Gezinme tek başına gönderilmeli.")
+				h.pause("navigationBatch")
 				return
 			}
 		}
 	}
 	for _, e := range q.Events {
 		if !unit(e.X) || !unit(e.Y) {
-			h.pause("Konum geçersiz.")
+			h.pause("position")
 			return
 		}
 		if h.s.Mode == "slides" {
 			if e.Type != "next" && e.Type != "prev" {
-				h.pause("Sunum komutu geçersiz.")
+				h.pause("slide")
 				return
 			}
 			if now.Sub(h.lastSlide) < 450*time.Millisecond {
@@ -242,7 +284,7 @@ func (h *hub) dispatch(q request, now time.Time) {
 				h.lastScroll = now
 			case "forward", "back":
 				if !h.navigation || e.Delta != 0 {
-					h.pause("Geçersiz veya kapalı gezinme komutu.")
+					h.pause("navigation")
 					return
 				}
 				if h.drag || now.Sub(h.lastNavigation) < 450*time.Millisecond {
@@ -251,7 +293,7 @@ func (h *hub) dispatch(q request, now time.Time) {
 				h.lastNavigation = now
 			case "zoom", "taskview", "minimize", "maximize":
 				if !h.extras {
-					h.pause("Ek hareketler etkin değil.")
+					h.pause("extras")
 					return
 				}
 				if h.drag {
@@ -259,7 +301,7 @@ func (h *hub) dispatch(q request, now time.Time) {
 				}
 				if e.Type == "zoom" {
 					if e.Delta != -1 && e.Delta != 1 {
-						h.pause("Yakınlaştırma adımı geçersiz.")
+						h.pause("zoom")
 						return
 					}
 					if now.Sub(h.lastZoom) < 130*time.Millisecond {
@@ -273,12 +315,13 @@ func (h *hub) dispatch(q request, now time.Time) {
 					h.lastWindow = now
 				}
 			default:
-				h.pause("Bilinmeyen komut.")
+				h.pause("unknown")
 				return
 			}
 		}
 		if err := h.d.Apply(e, h.screen); err != nil {
-			h.pause(err.Error())
+			h.pause("driver")
+			h.s.Reason = err.Error()
 			return
 		}
 		if e.Type == "down" {
@@ -334,7 +377,7 @@ func (h *hub) serve(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(s)
 		return
 	}
-	if r.Method != "GET" {
+	if r.Method != http.MethodGet && !(r.Method == http.MethodHead && path.Ext(r.URL.Path) == ".task") {
 		w.WriteHeader(405)
 		return
 	}
@@ -342,12 +385,16 @@ func (h *hub) serve(w http.ResponseWriter, r *http.Request) {
 	if name == "" {
 		name = "index.html"
 	}
-	serveAsset(w, assets, name)
+	serveFile(w, assets, name, r.Method == http.MethodHead)
 }
 
 // Only allow the original public URLs. A release build may store an asset
 // as a single gzip member instead. Its storage suffix is never a route.
 func serveAsset(w http.ResponseWriter, source fs.FS, name string) {
+	serveFile(w, source, name, false)
+}
+
+func serveFile(w http.ResponseWriter, source fs.FS, name string, head bool) {
 	typ := map[string]string{".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".wasm": "application/wasm", ".task": "application/octet-stream", ".svg": "image/svg+xml", ".webp": "image/webp", ".gz": "application/gzip", ".bcmap": "application/octet-stream", ".pfb": "application/octet-stream", ".icc": "application/octet-stream", ".ttf": "font/ttf", ".bin": "application/octet-stream"}[path.Ext(name)]
 	if typ == "" || !fs.ValidPath(name) {
 		w.WriteHeader(404)
@@ -396,6 +443,9 @@ func serveAsset(w http.ResponseWriter, source fs.FS, name string) {
 	}
 	w.Header().Set("Content-Type", typ)
 	w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
+	if head {
+		return
+	}
 	if _, err = io.Copy(w, body); err != nil {
 		// No second response can be sent after a partial stream.
 		panic(http.ErrAbortHandler)
@@ -411,10 +461,10 @@ func (h *hub) panelCommand(cmd string) {
 	}
 	switch cmd {
 	case "pause":
-		h.pause("Bildirim alanından durduruldu.")
+		h.pause("tray")
 	case "quit":
 		h.quitting = true
-		h.pause("Oturum kapandı.")
+		h.pause("closed")
 	}
 }
 func run() error {

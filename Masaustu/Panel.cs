@@ -14,8 +14,8 @@ using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("Handestro Masaüstü")]
 [assembly: AssemblyProduct("Handestro")]
-[assembly: AssemblyVersion("15.0.4.0")]
-[assembly: AssemblyFileVersion("15.0.4.0")]
+[assembly: AssemblyVersion("15.1.0.0")]
+[assembly: AssemblyFileVersion("15.1.0.0")]
 
 internal sealed class PanelForm : Form {
     const string Origin = "http://127.0.0.1:5187/";

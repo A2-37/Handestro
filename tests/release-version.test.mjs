@@ -31,7 +31,7 @@ test('a mismatched or missing release value identifies the file and expected ver
  const fake={
   'CHANGELOG.md':'# '+release+'\n\n# 1.0.0\n',
   'web/index.html':'<footer><span>v'+release+'</span></footer>',
-  'web/classic.html':'<span id="footerText">ElPilot v'+release+'</span>',
+  'web/classic.html':'<span id="footerText">Handestro v'+release+'</span>',
   'web/report.mjs':"version:'"+release+"'",
   'web/mind.mjs':"version:'"+release+"'",
   'Masaustu/kaynak.mjs':'const version=[42, 5, 7, 0]',

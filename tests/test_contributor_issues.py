@@ -28,9 +28,9 @@ class ImportChecks(unittest.TestCase):
     def test_preview_and_repeating(self):
         self.assertEqual(self.run_import(), 0)
         self.assertFalse(self.items)
-        self.assertEqual(self.run_import(True), 20)
+        self.assertEqual(self.run_import(True), len(self.tasks))
         self.assertEqual(self.run_import(True), 0)
-        self.assertEqual(len(self.items), 20)
+        self.assertEqual(len(self.items), len(self.tasks))
 
     def test_partial_rename_closed_and_pull_request(self):
         self.items.extend([
@@ -38,5 +38,15 @@ class ImportChecks(unittest.TestCase):
             {"title": self.tasks[1]["title"], "body": None, "number": 2},
             {**self.tasks[2], "pull_request": {}, "number": 3}
         ])
-        self.assertEqual(self.run_import(True), 18)
+        self.assertEqual(self.run_import(True), len(self.tasks)-2)
         self.assertEqual(self.run_import(True), 0)
+
+    def test_backlog_upgrade(self):
+        self.items = [{**task, "number": i+2, "title": "Changed",
+                       "state": "closed" if i < 19 else "open"}
+                      for i, task in enumerate(self.tasks[:20])]
+        self.assertEqual(len(self.tasks[20:]), 11)
+        self.assertEqual(self.run_import(True), 11)
+        self.assertEqual(self.run_import(True), 0)
+        self.assertTrue(all("handestro-task EP-" in i["body"] for i in self.items[20:]))
+        self.assertFalse(any("EP-32" in i["body"] for i in self.items))

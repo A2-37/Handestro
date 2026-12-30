@@ -17,11 +17,11 @@ body{overflow-x:clip}
 .shelf{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .book{overflow:hidden;background:white;box-shadow:0 1px 3px #0e372b06,0 8px 24px #0b322706;border:1px solid #dce5e0;border-radius:22px;min-width:0}
 .cover{position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;height:clamp(166px,29vh,300px);background:radial-gradient(ellipse at 50% 45%,#16433f,#102a2c 85%)}
-.endo .cover{background:radial-gradient(ellipse at 50% 55%,#182d48,#0b1429)}
+.deck-2 .cover{background:radial-gradient(ellipse at 50% 55%,#182d48,#0b1429)}
 .cover:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#baf8e932 .9px,transparent .9px);background-size:21px 21px;mask-image:linear-gradient(100deg,black,transparent 61%,#000a);z-index:-1}
 .cover>img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:center;display:block}
 .cover>span{position:absolute;left:17px;top:16px;padding:6px 10px;border-radius:8px;background:#082421c9;border:1px solid #ffffff33;backdrop-filter:blur(16px);font-size:.72rem;letter-spacing:.09em;font-weight:600;color:#defff1}
-.endo .cover>span{background:#131e3cbd;color:#dcf7ff}
+.deck-2 .cover>span{background:#131e3cbd;color:#dcf7ff}
 .book-body{padding:19px 24px 22px}
 .book h2,.cheats h2,#epGuide h2{margin:0;color:#153b36;font-size:1.38rem;line-height:1.3;letter-spacing:-.039em;font-weight:600}
 .book p{font-size:.92rem;margin:5px 0 17px}
@@ -166,7 +166,7 @@ body:has(#theatre[open]){overflow:hidden}
 #epShelf[hidden]{display:none}
 #epShelf{margin-top:18px}
 #epShelf .cover{height:clamp(130px,21vh,212px);--ink:#b1fbd1;background:radial-gradient(ellipse at 67% 26%,#23725e,#0d3939 61%,#102e2b)}
-#epShelf .endo .cover{--ink:#a6defe;background:radial-gradient(ellipse at 61% 45%,#294d7f,#172746 70%,#101b32)}
+#epShelf .deck-2 .cover{--ink:#a6defe;background:radial-gradient(ellipse at 61% 45%,#294d7f,#172746 70%,#101b32)}
 .orbit-art{position:relative;height:85%;aspect-ratio:1;display:grid;place-items:center;margin-left:16%;transform:rotate(-22deg)}
 .orbit-art b{position:absolute;width:125%;height:66%;border:1px solid var(--ink);border-radius:50%;opacity:.65;transform:rotate(var(--r,0deg))}
 .orbit-art b:nth-child(2){--r:25deg}.orbit-art b:nth-child(3){--r:50deg}.orbit-art b:nth-child(4){--r:75deg}
@@ -174,6 +174,6 @@ body:has(#theatre[open]){overflow:hidden}
 .orbit-art:after,.orbit-art b:nth-child(even):before{content:'';position:absolute;aspect-ratio:1;border-radius:50%;background:var(--ink);box-shadow:0 0 18px var(--ink)}
 .orbit-art:after{width:31%;background:radial-gradient(ellipse at 30% 25%,#efffca,#9ae5a5 27%,#2f8e75 75%);box-shadow:0 0 0 9px #b2ffe82b,0 0 42px #bcffcf55}
 .orbit-art b:nth-child(even):before{top:50%;right:0;width:5%;transform:translate(50%,-50%)}
-.endo .orbit-art b{width:155%;height:46%;border-radius:40%;transform:rotate(var(--r)) skewX(18deg)}
-.endo .orbit-art b:first-child{--r:0deg}
-.endo .orbit-art:after{background:radial-gradient(ellipse at 30% 25%,#ffefff,#e8c4ff 27%,#796ada 80%);box-shadow:0 0 0 9px #c0b2ff33,0 0 48px #b7bbff66}
+.deck-2 .orbit-art b{width:155%;height:46%;border-radius:40%;transform:rotate(var(--r)) skewX(18deg)}
+.deck-2 .orbit-art b:first-child{--r:0deg}
+.deck-2 .orbit-art:after{background:radial-gradient(ellipse at 30% 25%,#ffefff,#e8c4ff 27%,#796ada 80%);box-shadow:0 0 0 9px #c0b2ff33,0 0 48px #b7bbff66}

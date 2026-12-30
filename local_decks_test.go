@@ -60,7 +60,7 @@ func TestPinnedDeckContents(t *testing.T) {
 	raw := []byte("<html>Örnek</html>")
 	sum := sha256.Sum256(raw)
 	digest := hex.EncodeToString(sum[:])
-	cards := [2]pinnedDeck{{ID: "mbg", Title: "One", digest: digest}, {ID: "endo", Title: "Two", digest: digest}}
+	cards := [2]pinnedDeck{{ID: "deck-1", Title: "One", digest: digest}, {ID: "deck-2", Title: "Two", digest: digest}}
 	for _, deck := range cards {
 		if err := os.WriteFile(filepath.Join(path, deck.ID+".html"), raw, 0600); err != nil {
 			t.Fatal(err)
@@ -80,17 +80,17 @@ func TestPinnedDeckContents(t *testing.T) {
 			t.Fatal("bad JSON envelope")
 		}
 	}
-	for _, name := range []string{"", "other", "../mbg", "mbg.html"} {
+	for _, name := range []string{"", "other", "../deck-1", "deck-1.html"} {
 		if readPinnedDeck(dir, pinnedDeck{ID: name, digest: digest}) != nil {
 			t.Fatal("accepted unexpected ID")
 		}
 	}
 	for _, data := range [][]byte{[]byte("<html>Change</html>"), make([]byte, maxLocalDeck+1), nil} {
-		if err := os.WriteFile(filepath.Join(path, "mbg.html"), data, 0600); err != nil {
+		if err := os.WriteFile(filepath.Join(path, "deck-1.html"), data, 0600); err != nil {
 			t.Fatal(err)
 		}
 		w := httptest.NewRecorder()
-		serveDeckJSON(w, dir, "/deck-cards/mbg", cards)
+		serveDeckJSON(w, dir, "/deck-cards/deck-1", cards)
 		if w.Code != 404 || w.Body.Len() != 0 {
 			t.Fatal("served a changed presentation")
 		}
@@ -103,10 +103,10 @@ func TestDeckLinksRejected(t *testing.T) {
 	if err := os.Mkdir(target, 0700); err != nil {
 		t.Fatal(err)
 	}
-	file := filepath.Join(target, "mbg.html")
+	file := filepath.Join(target, "deck-1.html")
 	data := []byte("test")
 	sum := sha256.Sum256(data)
-	one := pinnedDeck{ID: "mbg", digest: hex.EncodeToString(sum[:])}
+	one := pinnedDeck{ID: "deck-1", digest: hex.EncodeToString(sum[:])}
 	if err := os.WriteFile(file, data, 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +126,7 @@ func TestDeckLinksRejected(t *testing.T) {
 	if err := os.Rename(file, filepath.Join(path, "copy.html")); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Symlink("copy.html", filepath.Join(path, "mbg.html")); err != nil {
+	if err := os.Symlink("copy.html", filepath.Join(path, "deck-1.html")); err != nil {
 		t.Fatal(err)
 	}
 	if readPinnedDeck(dir, one) != nil {

@@ -4,5 +4,6 @@
 *.woff2 binary
 *.ico binary
 *.png binary
+*.gif binary
 *.wasm binary
 *.tar.gz binary

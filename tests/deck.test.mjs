@@ -3,16 +3,17 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {attachDeck} from '../web/deck-adapter.mjs'
 
-for(const id of ['mbg','endo']){
+for(const id of ['deck-1','deck-2']){
  test(id+' keeps the original scripts and gets precisely one adapter inside the camera scope',()=>{
-  const raw=id==='mbg'?'<script>function resetFollow(){} boot();</script>':'<script></script><script>location.hash==="#render"&&(window.preview=i=>{Yn(i,!1,!0),frameAt(2.6)});</script>' 
+  const raw=id==='deck-1'?'<script>function resetFollow(){} boot();</script>':'<script></script><script>location.hash==="#render"&&(window.preview=i=>{Yn(i,!1,!0),frameAt(2.6)});</script>'
   const html=attachDeck(raw,id)
   assert.equal(attachDeck(raw,'file'),html)
+  assert.equal(attachDeck(raw,id==='deck-1'?'deck-2':'deck-1'),html)
   assert.equal((html.match(/function connectDeck\(/g)||[]).length,1)
-  assert.equal((html.match(/function (mbg|endo)Camera\(/g)||[]).length,1)
+  assert.equal((html.match(/function (module|timeline)Camera\(/g)||[]).length,1)
   assert.equal(html.includes('function genericCamera('),false)
   const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)]
-  assert.equal(scripts.length,id==='mbg'?1:2)
+  assert.equal(scripts.length,id==='deck-1'?1:2)
   for(const [,source] of scripts)assert.doesNotThrow(()=>new Function(source))
   assert.ok(!raw.includes('connectDeck('))
   assert.equal(html.includes('X-ElPilot'),false)
@@ -20,7 +21,7 @@ for(const id of ['mbg','endo']){
  })
 }
 test('Unexpected bundled content is never silently treated as a known presentation',()=>{
- for(const id of ['mbg','endo'])assert.throws(()=>attachDeck('<html>test</html>',id))
+ for(const id of ['deck-1','deck-2'])assert.throws(()=>attachDeck('<html>test</html>',id))
 })
 test('An imported single HTML document uses the general in-frame adapter only',()=>{
  const generic=attachDeck('<body><main>Test</main></body>','file')

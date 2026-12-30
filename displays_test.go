@@ -18,10 +18,10 @@ func testScreens() displayLayout {
 func TestDisplayChoicesKeepExistingIndices(t *testing.T) {
 	layout := testScreens()
 	want := []Monitor{
-		{"Ana ekran", 1920, 1080},
-		{"Ekran 2", 1280, 720},
-		{"Ekran 3", 1080, 1920},
-		{"Tüm ekranlar", 3200, 3000},
+		{Name: "Ana ekran", Width: 1920, Height: 1080, Primary: true},
+		{Name: "Ekran 2", Width: 1280, Height: 720},
+		{Name: "Ekran 3", Width: 1080, Height: 1920},
+		{Name: "Tüm ekranlar", Width: 3200, Height: 3000, Combined: true},
 	}
 	if got := layout.choices(); !slices.Equal(got, want) {
 		t.Fatal(got)

@@ -5,6 +5,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,6 +18,10 @@ jobs:
         with:
           go-version: '1.26.x'
           cache: false
+      - id: release
+        run: |
+          version=$(python3 scripts/package_windows.py --version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: node --test tests/*.test.mjs web/signs/*.test.mjs web/readers/*.test.mjs
       - run: node scripts/setup.mjs
       - run: go test -buildvcs=false -count=1 ./...
@@ -34,7 +40,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: node web/readers/install.mjs
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - run: node scripts/setup.mjs
       - run: python -m pip install -r tests/requirements-reader.txt
       - run: python -m playwright install --with-deps chromium
       - run: python web/readers/smoke.py
@@ -43,6 +53,10 @@ jobs:
       - run: python tests/area_presets_smoke.py
       - run: python tests/locale_smoke.py
       - run: python -m unittest discover -s tests
+      - name: Test the embedded viewer, real model and reload with synthetic video
+        env:
+          HANDESTRO_BROWSER_TEST: '1'
+        run: go test -buildvcs=false -count=1 -v -run '^TestBrowserSession$' .
 
   windows:
     runs-on: windows-latest
@@ -80,10 +94,12 @@ jobs:
       - name: Check extracted executable and local startup without activating the camera
         shell: pwsh
         run: |
+          $version = python scripts/package_windows.py --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Expand-Archive -Path dist/Handestro-*-Windows-x64.zip -DestinationPath "$env:RUNNER_TEMP/check"
           $exe = Get-Item "$env:RUNNER_TEMP/check/Handestro/Handestro.exe"
           $info = $exe.VersionInfo
-          if ($info.ProductName -ne 'Handestro' -or $info.FileVersion -ne '15.0.4.0') {
+          if ($info.ProductName -ne 'Handestro' -or $info.FileVersion -ne "$version.0") {
             throw "Unexpected resource data $($info.ProductName) $($info.FileVersion)"
           }
           $app = Start-Process -FilePath $exe.FullName -WorkingDirectory $exe.DirectoryName -PassThru
@@ -94,7 +110,7 @@ jobs:
               Start-Sleep -Milliseconds 500
               try {
                 $page = Invoke-WebRequest 'http://127.0.0.1:5187/' -TimeoutSec 2 -NoProxy
-                $ready = $page.Content.Contains('<title>Handestro</title>') -and $page.Content.Contains('v15.0.4')
+                $ready = $page.Content.Contains('<title>Handestro</title>') -and $page.Content.Contains("v$version")
                 if ($ready) { break }
               } catch { continue }
             }
@@ -117,40 +133,50 @@ jobs:
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       github.repository == 'Ulises647/Handestro' && github.actor == github.repository_owner &&
-      github.event.head_commit.message == 'Release Handestro v15.0.4'
+      github.event.head_commit.message == format('Release Handestro v{0}', needs.verify.outputs.version)
     runs-on: ubuntu-latest
+    concurrency:
+      group: handestro-publish
+      cancel-in-progress: false
     permissions:
       actions: read
       contents: write
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: Handestro-Windows-x64
-      - name: Verify package and publish the tested commit
+      - name: Verify and publish the tested Windows package
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           set -euo pipefail
-          zip=Handestro-v15.0.4-Windows-x64.zip
-          test -f "$zip"
-          sha256sum --strict -c SHA256SUMS.txt
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$VERSION"
+          [[ "$MESSAGE" == "Release Handestro $tag" ]]
+          zip="Handestro-$tag-Windows-x64.zip"
+          test -s "$zip"
+          [[ "$(sha256sum "$zip")" == "$(cat SHA256SUMS.txt)" ]]
           unzip -tq "$zip"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v15.0.4" --jq 'length')" = 0
-          cat > notes.md <<'NOTES'
-          ## Windows x64
-          [Download Handestro v15.0.4 for Windows](https://github.com/Ulises647/Handestro/releases/download/v15.0.4/Handestro-v15.0.4-Windows-x64.zip)
+          repo="$GITHUB_REPOSITORY"
+          test "$(gh api "repos/$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh api "repos/$repo/git/matching-refs/tags/$tag" > refs.json
+          jq -e --arg ref "refs/tags/$tag" 'all(.[]; .ref != $ref)' refs.json
+          base="$GITHUB_SERVER_URL/$repo"
+          cat > notes.md <<NOTES
+          [Download Handestro $tag for Windows x64]($base/releases/download/$tag/$zip) · [SHA256SUMS.txt]($base/releases/download/$tag/SHA256SUMS.txt)
 
-          Close the previous version with **F10**. Extract the entire ZIP into a new folder and open **Handestro.exe**. The unsigned browser edition uses Microsoft Edge or Google Chrome. The camera starts only when you choose to turn it on.
+          Close the previous version with **F10**. Extract the entire ZIP to a new folder and open **Handestro.exe**. Windows may warn about the unsigned application. Edge or Chrome is required. The camera starts only on request.
 
-          - Handestro branding throughout the viewer, Windows app and exported reports. Existing profile formats remain compatible.
-          - Includes gesture models, document readers, a bilingual quick start and license notices. PPTX slides are static.
-          - Verify the ZIP using the separate SHA256SUMS.txt. The file inside the ZIP covers the extracted files.
+          [Changes and credits]($base/blob/$tag/CHANGELOG.md) · [User guide]($base/blob/$tag/docs/USER_GUIDE.md)
 
           ## Türkçe
-          **Windows x64** paketini indirin. Önceki sürümü **F10** ile kapatın, ZIP’in tamamını yeni bir klasöre çıkarın ve **Handestro.exe** dosyasını çalıştırın. Bu imzasız sürüm Microsoft Edge veya Google Chrome kullanır. Kaynak kodu arşivlerinde çalıştırılabilir program bulunmaz.
 
-          [Türkçe rehber](https://github.com/Ulises647/Handestro/blob/v15.0.4/docs/TURKCE.md) · [File support](https://github.com/Ulises647/Handestro/blob/v15.0.4/web/readers/README.md)
+          Önceki sürümü **F10** ile kapat. Windows x64 ZIP dosyasının tamamını yeni bir klasöre çıkarıp **Handestro.exe** dosyasını çalıştır. İmzasız uygulama için Windows uyarı gösterebilir. Edge veya Chrome gerekir. Sağ üstteki listeden **Türkçe** seçebilirsin.
+
+          [Türkçe rehber]($base/blob/$tag/docs/TURKCE.md)
           NOTES
-          gh release create v15.0.4 "$zip" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --title 'Handestro v15.0.4' --notes-file notes.md --latest
+          gh release create "$tag" "$zip" SHA256SUMS.txt --repo "$repo" \
+            --target "$GITHUB_SHA" --title "Handestro $tag" --notes-file notes.md --latest

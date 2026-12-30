@@ -1,3 +1,14 @@
+# 15.1.0
+
+- Jump to a page or slide from the page counter. Keep the toolbar visible in short windows and expand PDF page text for screen readers.
+- Read simple decimal lists in DOCX and row spans and headers in static HTML. Switching files discards superseded reads.
+- Choose Turkish in Documents. Desktop and Slides follow Turkish or use English for other languages. The four pose shortcuts are now called **Deliberate gestures**.
+- Save named movement areas and choose a dwell time. Interrupted calibration and swipe practice now require fresh, continuous samples. Studio supports keyboard rotation and zoom.
+- Reload without quitting or resuming control. Detect a missing hand model before starting the camera and explain how to fix the installation.
+- Check build inputs offline, test on Windows and Linux, and verify the packaged application. The public build has no pinned decks. Custom builds use deck-1.html and deck-2.html in place of course-specific names.
+
+Thanks to [Devesh-Yadav10](https://github.com/Devesh-Yadav10), [Rockdrigo0806](https://github.com/Rockdrigo0806) and [Fr0styBox](https://github.com/Fr0styBox) for the 19 contributions in this release.
+
 # 15.0.4
 
 - Rename the Windows executable to `Handestro.exe` and update the app, camera comparison tool and documentation to use the Handestro name.

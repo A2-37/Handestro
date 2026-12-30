@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: Type ELPILOT to create the missing issues, or leave blank to preview
+        description: Type HANDESTRO to create the missing issues, or leave blank to preview
         required: false
         type: string
         default: ''
@@ -11,7 +11,7 @@ permissions:
   contents: read
   issues: write
 concurrency:
-  group: elpilot-manual-issues
+  group: handestro-manual-issues
   cancel-in-progress: false
 jobs:
   create:

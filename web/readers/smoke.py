@@ -278,6 +278,12 @@ def page_jump(browser, folder, url):
         expect(tab.locator('#filename')).to_have_text('example.' + suffix)
         expect(tab.locator('#busy')).to_be_hidden(timeout=15000)
         expect(tab.locator('#pages')).to_be_enabled()
+        if suffix == 'pdf':
+            tab.locator('#language').select_option('tr')
+            expect(tab.locator('.pdf-text summary')).to_have_text('Sayfa metni')
+            expect(tab.locator('.pdf-text pre')).to_contain_text('Page 1')
+            tab.locator('#language').select_option('en')
+            expect(tab.locator('.pdf-text summary')).to_have_text('Page text')
         for number in [3, 2, 1]:
             tab.locator('#pages').click()
             tab.locator('#jumpInput').fill(str(number))

@@ -213,3 +213,29 @@ test('Tracker stops a silent worker at the deadline and cancels a processor read
  assert.equal(capture.closed,true)
  assert.equal(streams[1].cancelled,1)
 })
+
+test('missing model skips CPU retry while unrelated failures retain the normal path',async t=>{
+ const {checkTrackingModels}=await import('../web/tracking.mjs')
+ const previous=globalThis.fetch
+ t.after(()=>{globalThis.fetch=previous})
+ for(const status of [404,410,405,500,200]){
+  globalThis.fetch=async(path,options)=>{
+   assert.equal(path,'/models/hand_landmarker.task')
+   assert.equal(options.method,'HEAD')
+   return new Response(null,{status})
+  }
+  if([404,410].includes(status))await assert.rejects(checkTrackingModels(),{name:'MissingHandModel'})
+  else await checkTrackingModels()
+ }
+ const files=[]
+ globalThis.fetch=async path=>{
+  files.push(path)
+  return new Response(null,{headers:{'content-length':path.includes('pose_')?'0':'4096'}})
+ }
+ await checkTrackingModels(false)
+ assert.deepEqual(files,['/models/hand_landmarker.task'])
+ await assert.rejects(checkTrackingModels(true),{name:'MissingPoseModel'})
+ assert.equal(files.at(-1),'/models/pose_landmarker_lite.task')
+ globalThis.fetch=async()=>{throw Error('transient')}
+ await checkTrackingModels()
+})

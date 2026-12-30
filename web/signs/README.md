@@ -1,4 +1,4 @@
-# Document shortcuts while signing
+# Deliberate gestures for documents
 
 Use these shortcuts with either hand to control the current document. They use
 a small vocabulary of static poses. Each sign language has its own vocabulary
@@ -7,7 +7,7 @@ inferred from the gestures.
 
 ## Try one command
 
-1. Enable the camera and sign language mode. Keep just one hand fully in view.
+1. Enable the camera and **Deliberate gestures**. Keep just one hand fully in view.
 2. Hold your open palm upright, fingers spread, for about **0.85 seconds**.
    Wait for the visual indication that the control is armed.
 3. Within **4 seconds**, hold a shortcut pose steady for about **0.55 seconds**.
@@ -21,7 +21,7 @@ inferred from the gestures.
 | ![Victory](victory.svg) | Zoom in | Index and middle fingers in an upright V |
 | ![Closed fist](fist.svg) | Zoom out | Closed fist, thumb folded in |
 
-In sign language mode, the host should suspend its usual camera shortcuts.
+With **Deliberate gestures** enabled, the host should suspend its usual camera shortcuts.
 Two detected hands, a low-confidence result, a gap in tracking or a change of
 tracked side cancels a pending command. A sustained pose triggers at most one
 command. These precautions reduce unintended input. Natural signing can still

@@ -1,11 +1,36 @@
 import {cameraPlan} from './camera-plan.mjs'
 import {LatestCapture} from './capture.mjs'
+import {languages} from './languages.mjs'
+
+// Check only the local bundle headers. MediaPipe still owns the actual load.
+// Unsupported HEAD or a transient network error must not masquerade as a 404.
+async function modelMissing(file){
+ const response=await fetch('/models/'+file,{
+  method:'HEAD',mode:'same-origin',cache:'no-store',signal:AbortSignal.timeout(3000)
+ }).catch(()=>null)
+ return response&&(response.status===404||response.status===410||
+   (response.ok&&response.headers.get('content-length')==='0'))
+}
+export async function checkTrackingModels(pose=false){
+ if(await modelMissing('hand_landmarker.task')){
+  const error=new Error(languages.tr.modelMissing)
+  error.name='MissingHandModel'
+  throw error
+ }
+ if(pose&&await modelMissing('pose_landmarker_lite.task')){
+  const error=new Error('Gövde takibi dosyaları eksik. Ayarlar’dan gövde takibini kapat veya yeniden derlemeden önce node scripts/setup.mjs komutunu çalıştır.')
+  error.name='MissingPoseModel'
+  throw error
+ }
+}
 // Camera frames stay in this browser. Only one inference at a time.
 // TrackProcessor continues consuming new frames when another app has focus.
 export class Tracker {
  constructor(onResult,onError,info){Object.assign(this,{onResult,onError,info});this.closed=false;this.grant=0;}
  async start(video,prefs,pose) {
   if (!navigator.mediaDevices?.getUserMedia) throw Error("Kamera için Handestro.exe ile aç.");
+  await checkTrackingModels(pose)
+  if(this.closed)return
   const {cam,zoom,pipeline,maxCap,minCap}=cameraPlan(prefs,pose)
   this.zoom=zoom;this.hybrid=pipeline==='hybrid';this.maxCap=maxCap;this.minCap=minCap
   this.stream=await navigator.mediaDevices.getUserMedia({video:cam,audio:false});

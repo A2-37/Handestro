@@ -2,7 +2,7 @@ import {cameraPicker,savedCamera,rememberCamera} from './camera-picker.mjs'
 import {installDock} from './mode-dock.mjs'
 import {interactive} from './interactive.mjs'
 import {openDocument} from './readers/index.mjs'
-import {Bridge} from './bridge.mjs'
+import {Bridge,operatorPaused} from './bridge.mjs'
 import {Tracker} from './tracking.mjs'
 import {SignController,ACTIONS,DEFAULTS} from './signs/index.mjs'
 import {ReaderHands} from './reader-hands.mjs'
@@ -32,7 +32,7 @@ const tools=readerControls($('stage'),$('gestures'))
 $('remember').checked=!!saved
 $('mode').checked=store('sign')===true
 const bridge=new Bridge(s=>{
- if(s.reason?.includes('F8')||s.reason?.includes('Bildirim alanından'))stop()
+ if(operatorPaused(s))stop()
 },()=>{stop();showError('lost');for(const button of all('[data-panel]'))button.disabled=true})
 const local=!!bridge.token
 if(local)bridge.start()
@@ -109,8 +109,10 @@ function translate(){
   e.title=text;e.setAttribute('aria-label',text)
  }
  showError(issue);cameraUI();picker.paint();guide();indicate(cameraMsg,0,detail)
+ reader?.refreshTextLabels?.()
  if(!filename)demo()
 }
+$('language').disabled=false
 $('language').onchange=e=>{language=e.target.value;store('language',language);translate()}
 function resetGestures(keepPause=false){
  standard.reset(keepPause);signs.reset();tools.draw({});lastNotice=''
@@ -181,7 +183,7 @@ async function load(file,live=false){
  $('mount').hidden=false;$('demo').hidden=true;$('close').hidden=false;$('busy').hidden=false
  jump.update(0,0,false)
  try{
-  const r=await (live?interactive:openDocument)(file,$('mount'),{onStop:stop,
+  const r=await (live?interactive:openDocument)(file,$('mount'),{onStop:stop,labels:()=>t,
    signal:controller.signal,onChange:s=>{if(job===controller)update(s)},
    onError:key=>{if(job===controller)showError(key)}
   })
@@ -329,7 +331,7 @@ async function start(device=picker.value){
   void picker.refresh()
   cameraUI()
  }catch(e){
-  fail(({NotAllowedError:'cameraDenied',NotFoundError:'cameraMissing',OverconstrainedError:'cameraMissing',NotReadableError:'cameraBusy'})[e?.name]||'cameraError')
+  fail(({MissingHandModel:'modelMissing',NotAllowedError:'cameraDenied',NotFoundError:'cameraMissing',OverconstrainedError:'cameraMissing',NotReadableError:'cameraBusy'})[e?.name]||'cameraError')
  }
 }
 $('camera').onclick=()=>tracker?stop():start()
@@ -346,7 +348,8 @@ async function changePanel(panel){
 }
 addEventListener('pagehide',()=>{
  stop();job?.abort()
- if(local&&!transition)bridge.quit()
+ if(local&&!transition)bridge.detach()
 })
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 installIcons();translate()
 installDock({changePanel,local,signs})

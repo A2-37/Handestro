@@ -29,10 +29,10 @@ const deckFolder = "Kisisel_Sunumlar"
 func readPinnedDeck(dir string, deck pinnedDeck) []byte {
 	var name string
 	switch deck.ID {
-	case "mbg":
-		name = "mbg.html"
-	case "endo":
-		name = "endo.html"
+	case "deck-1":
+		name = "deck-1.html"
+	case "deck-2":
+		name = "deck-2.html"
 	default:
 		return nil
 	}
@@ -86,7 +86,7 @@ func readPinnedDeck(dir string, deck pinnedDeck) []byte {
 // and gives the copy to the existing isolated frame. No HTML route exists.
 func (h *hub) deckRequest(w http.ResponseWriter, r *http.Request) bool {
 	switch r.URL.Path {
-	case "/deck-cards", "/deck-cards/mbg", "/deck-cards/endo":
+	case "/deck-cards", "/deck-cards/deck-1", "/deck-cards/deck-2":
 	default:
 		return false
 	}

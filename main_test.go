@@ -21,7 +21,7 @@ func (d *recorder) Apply(e Event, s int) error {
 }
 func (d *recorder) Hotkey() string      { return d.key }
 func (d *recorder) Release()            { d.pressed = false }
-func (d *recorder) Monitors() []Monitor { return []Monitor{{"Test", 1280, 720}} }
+func (d *recorder) Monitors() []Monitor { return []Monitor{{Name: "Test", Width: 1280, Height: 720}} }
 func start(mode string) (*hub, *recorder) {
 	r := &recorder{}
 	h := newHub(r, "127.0.0.1:5187")

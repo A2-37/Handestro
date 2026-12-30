@@ -1,3 +1,4 @@
+import {localize} from './classic-language.mjs'
 import {SwipeEngine,isSwipe} from './swipe.mjs'
 import {LessonClip} from './sequence.mjs'
 import {inspectHand,navigationHands} from './gestures.mjs'
@@ -126,7 +127,7 @@ export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()
  function profile(){
   transfer.refresh()
   $('profile').hidden=!saved
-  line('profile',saved?.use?'Kişisel filtre açık':'Kişisel filtre kapalı')
+  line('profile',localize(saved?.use?'Kişisel filtre açık':'Kişisel filtre kapalı'))
   $('savedBlock').hidden=$('testSaved').hidden=!saved
   $('useProfile').checked=!!saved?.use
   line('goLearn',saved?'Yeni profil eğit':camera()?'Eğitime başla':'Kamerayı aç ve başla')

@@ -6,7 +6,15 @@ import re
 import struct
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-VERSION = "15.0.4"
+
+def version_from_changelog(text):
+    match = re.fullmatch(r"# ((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))", text.split("\n", 1)[0])
+    if not match or any(int(x) > 65535 for x in match[1].split(".")):
+        raise ValueError("Expected # major.minor.patch on the first line of CHANGELOG.md")
+    return match[1]
+
+
+VERSION = version_from_changelog(Path("CHANGELOG.md").read_text(encoding="utf-8"))
 ZIP_NAME = f"Handestro-v{VERSION}-Windows-x64.zip"
 REPO = "https://github.com/Ulises647/Handestro"
 OUTPUT = Path("dist")
@@ -35,6 +43,7 @@ def package_files():
     validate_exe(files["Handestro.exe"])
     for name in ("LICENSE", "NOTICE.md", "README.md", "CHANGELOG.md", "CONTRIBUTING.md",
                  "SECURITY.md", "docs/TURKCE.md", "docs/preview.png", "docs/signs.png",
+                 "docs/demo.gif", "docs/USER_GUIDE.md", "docs/BUILDING.md",
                  "web/readers/README.md", "web/signs/README.md"):
         files[name] = Path(name).read_bytes()
     files["BASLA.txt"] = Path("docs/BASLA.txt").read_bytes()
@@ -45,11 +54,14 @@ def package_files():
     for path in DEPS.rglob("*"):
         if path.is_file() and path.name.lower().startswith("license"):
             files["Lisanslar/readers/" + path.relative_to(DEPS).as_posix()] = path.read_bytes()
+    for required in ("MediaPipe-LICENSE.txt", "MediaPipe-NOTICE.txt", "DEGISIKLIK.txt"):
+        if not files.get("Lisanslar/" + required):
+            raise ValueError(f"Missing MediaPipe notice: {required}")
     for name in ("pdf/LICENSE", "pdf/cmaps/LICENSE", "pdf/standard_fonts/LICENSE_FOXIT",
                  "pdf/iccs/LICENSE", "pdf/wasm/LICENSE_OPENJPEG", "pptx/LICENSE"):
         if "Lisanslar/readers/" + name not in files:
             raise ValueError(f"Missing license: {name}")
-    for name in ("BASLA.txt", "README.md", "docs/TURKCE.md", "CHANGELOG.md"):
+    for name in ("BASLA.txt", "README.md", "docs/TURKCE.md", "docs/USER_GUIDE.md", "CHANGELOG.md"):
         if VERSION.encode() not in files[name]:
             raise ValueError(f"Version mismatch in {name}")
     for name in files:
@@ -98,4 +110,9 @@ def build():
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=VERSION)
+    parser.parse_args()
     build()

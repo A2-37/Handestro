@@ -41,9 +41,11 @@ func (layout displayLayout) choices() []Monitor {
 			name = "Ana ekran"
 		}
 		add(name, d.rect)
+		list[len(list)-1].Primary = d.primary
 	}
 	if len(layout) > 1 {
 		add("Tüm ekranlar", layout.bounds())
+		list[len(list)-1].Combined = true
 	}
 	return list
 }

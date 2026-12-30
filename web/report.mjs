@@ -23,7 +23,7 @@ export function captureSettings(video){
 }
 export function publicResult(report){
  const {model,...data}=report
- return {...data,version:'15.0.4'}
+ return {...data,version:'15.1.0'}
 }
 // Compress the visible report, not the exported frame history. A gap in
 // frame numbers or an interruption longer than the causal filter's window

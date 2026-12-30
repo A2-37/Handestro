@@ -2,7 +2,7 @@
 // in the same lexical scope as the deck's original camera. Never in the panel.
 import {TargetHold} from './scene-hands.mjs'
 
-function mbgCamera(){
+function moduleCamera(){
  const modal=()=>$('pop').open
  return {
   read:()=>({page:cur+1,total:modules.length,zoom,playing:labNo?!!live?.run:running,
@@ -31,7 +31,7 @@ function mbgCamera(){
  }
 }
 
-function endoCamera(){
+function timelineCamera(){
  const modal=()=>!!document.getElementById('popup')?.open
  return {
   read:()=>({page:Ie+1,total:10,zoom:yr,playing:_i,tags:!vr.hidden,
@@ -263,12 +263,14 @@ function connectDeck(createCamera,Hold){
 // the in-memory copy. Unknown decks can opt into the generic control path.
 export function attachDeck(html,id){
  const make=factory=>'\n;('+connectDeck.toString()+')('+factory.toString()+', (function(){const clip=x=>Math.min(1,Math.max(0,x));return '+TargetHold.toString()+'})());\n'
- const endo='location.hash==="#render"&&(window.preview=i=>{Yn(i,!1,!0),frameAt(2.6)});'
- if((id==='endo'||id==='file')&&html.includes(endo)){
-  return html.replace(endo,()=>endo+make(endoCamera))
+ // A shelf slot is independent of the deck's camera API.
+ if(!['deck-1','deck-2','file'].includes(id))throw Error('Bilinmeyen sunum.')
+ const timelineHook='location.hash==="#render"&&(window.preview=i=>{Yn(i,!1,!0),frameAt(2.6)});'
+ if(html.includes(timelineHook)){
+  return html.replace(timelineHook,()=>timelineHook+make(timelineCamera))
  }
- if((id==='mbg'||id==='file')&&html.includes('function resetFollow()')&&/boot\(\);\s*<\/script>/i.test(html)){
-  return html.replace(/boot\(\);\s*<\/script>/i,()=>'boot();'+make(mbgCamera)+'</script>')
+ if(html.includes('function resetFollow()')&&/boot\(\);\s*<\/script>/i.test(html)){
+  return html.replace(/boot\(\);\s*<\/script>/i,()=>'boot();'+make(moduleCamera)+'</script>')
  }
  if(id!=='file')throw Error('Sunumun kamera bağlantısı bulunamadı.')
  const adapter='<script>'+make(genericCamera)+'</script>'

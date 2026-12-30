@@ -1,3 +1,5 @@
+import {localize as uiText,lang,translateControls,stopText} from './classic-language.mjs'
+import {languages} from './languages.mjs'
 import {cameraPicker,savedCamera,rememberCamera} from './camera-picker.mjs'
 import {pipelineName,describePipeline} from './camera-plan.mjs'
 import {syncPreview} from './framing.mjs'
@@ -15,9 +17,12 @@ import {GestureEngine,inspectHand,navigationHands,dwellDelay} from './gestures.m
 import {Personal} from './personal.mjs'
 import {chooseIntent,veto} from './sequence.mjs'
 import {installMind} from './mind.mjs'
-import {Bridge} from './bridge.mjs'
+import {Bridge,operatorPaused} from './bridge.mjs'
 import {createAreaPresets,restoreAreas} from './area-presets.mjs'
 const $=id=>document.getElementById(id), $all=q=>document.querySelectorAll(q);
+document.documentElement.lang=lang
+for(const el of document.querySelectorAll('header,#consolePage,footer,#settings,#bench,#documents'))translateControls(el)
+for(const id of ['library','theatre','studio','coach'])$(id).lang='tr'
 const host=window.chrome?.webview
 const post=command=>host?.postMessage(command)
 $('background').hidden=!host
@@ -71,21 +76,21 @@ function extras(){return mode==='desktop'&&$('extras').checked}
 const bridge=new Bridge(s=>{
  if(s.screens){
   screens=s.screens;
-  if(pref.allDisplays===true)pref.screen=Math.max(0,screens.findIndex(s=>s.name==='Tüm ekranlar'))
-  else if(!screens[pref.screen]||screens[pref.screen]?.name==='Tüm ekranlar')pref.screen=0;
-  if(s.preview)$('footerText').textContent='Deneme ortamı · Windows girdisi yok'
+  if(pref.allDisplays===true)pref.screen=Math.max(0,screens.findIndex(s=>s.combined))
+  else if(!screens[pref.screen]||screens[pref.screen]?.combined)pref.screen=0;
+  if(s.preview)$('footerText').textContent=uiText('Deneme ortamı · Windows girdisi yok')
  }
  if(theatre.active()){
-   if(s.reason.includes('F8')||s.reason.includes('Bildirim alanından'))theatre.pause()
+   if(operatorPaused(s))theatre.pause()
    return
  }
- if(s.reason.includes('F8')||s.reason.includes('Bildirim alanından')){coach.pause();studio.pause()}
- if(s.mode==='off'&&live&&s.reason==='Kamera akışı durdu.'){awaitHand(true);return}
- if(s.mode==='off'&&relocking&&s.reason==='El takibi kesildi.'){
+ if(operatorPaused(s)){coach.pause();studio.pause()}
+ if(s.mode==='off'&&live&&s.reasonCode==='streamStopped'){awaitHand(true);return}
+ if(s.mode==='off'&&relocking&&s.reasonCode==='trackingLost'){
    awaitHand(true);return
  }
- if(s.mode==='off'&&(live||arming||s.reason.includes('F8')||s.reason.includes('Bildirim alanından'))){
-   disarm(false);if(s.reason)message(s.reason)
+ if(s.mode==='off'&&(live||arming||operatorPaused(s))){
+   disarm(false);if(s.reason)message(lang==='en'?stopText[s.reasonCode]||s.reason:s.reason)
  }
 },()=>finish('Handestro bağlantısı kapandı. Yeniden başlatmak için Handestro.exe dosyasını aç.'))
 const theatre=createTheatre({
@@ -94,55 +99,55 @@ const theatre=createTheatre({
  token:()=>bridge.token,settings:()=>({...pref,zone:zone()}),host,error:message,
  onClose:()=>{shelf=true;layout();$('libraryOpen').focus()}
 })
-function message(text=''){$('alert').textContent=text;$('alert').hidden=!text}
-function signal(text=''){$('signal').textContent=text;$('signal').hidden=!text}
+function message(text=''){$('alert').textContent=uiText(text);$('alert').hidden=!text}
+function signal(text=''){$('signal').textContent=uiText(text);$('signal').hidden=!text}
 function action(text){
- clearTimeout(actionTimer);$('action').hidden=false;$('action').textContent=text;
+ clearTimeout(actionTimer);$('action').hidden=false;$('action').textContent=uiText(text);
  actionTimer=setTimeout(()=>$('action').hidden=true,1050)
 }
 function button(id,label,icon){
- const el=$(id);el.querySelector('i').dataset.i=icon;el.querySelector('span').textContent=label
+ const el=$(id);el.querySelector('i').dataset.i=icon;el.querySelector('span').textContent=uiText(label)
 }
 function indicateMode(){
  const inStudio=$('studio').open
  $('library').hidden=!shelf
  $('consolePage').hidden=shelf
  for(const m of ['desktop','slides','studioOpen','libraryOpen'])$(m).setAttribute('aria-pressed',m===(inStudio?'studioOpen':shelf?'libraryOpen':mode))
- $('modeBadge').textContent=mode==='desktop'?'Masaüstü':'Sunum'
- document.title='Handestro · '+(inStudio?'3B Stüdyo':shelf?'3B Sunumlar':$('modeBadge').textContent)
+ $('modeBadge').textContent=mode==='desktop'?uiText('Masaüstü'):uiText('Sunum')
+ document.title='Handestro · '+(inStudio?uiText('3B Stüdyo'):shelf?uiText('3B Sunumlar'):$('modeBadge').textContent)
 }
 function layout(){
  const desktop=mode==='desktop'
  indicateMode()
- $('headline').textContent=desktop?'Masaüstü kontrolü':'Sunum kontrolü'
+ $('headline').textContent=desktop?uiText('Masaüstü kontrolü'):uiText('Sunum kontrolü')
  $('keyboard').hidden=!host||!desktop
  $('dwellSwitch').hidden=!desktop
- $('welcomeTitle').textContent=desktop?'Windows’u elinle yönet':'Sunumu elinle yönet'
- $('startControl').textContent=desktop?'Masaüstünü başlat':'Sunumu başlat'
- $('intro').textContent=desktop?(host?'Başlat ve elini göster. Kontrol açılınca panel gizlenir.':'Başlat ve elini göster. Bu pencereyi açık tutarak uygulamana geç.'):'Ok tuşlarıyla çalışan bir sunum aç. Başlat ve elini göster.'
+ $('welcomeTitle').textContent=desktop?uiText('Windows’u elinle yönet'):uiText('Sunumu elinle yönet')
+ $('startControl').textContent=desktop?uiText('Masaüstünü başlat'):uiText('Sunumu başlat')
+ $('intro').textContent=desktop?(host?uiText('Başlat ve elini göster. Kontrol açılınca panel gizlenir.'):uiText('Başlat ve elini göster. Bu pencereyi açık tutarak uygulamana geç.')):uiText('Ok tuşlarıyla çalışan bir sunum aç. Başlat ve elini göster.')
  $('pairSwitch').hidden=!desktop
  $('navSwitch').hidden=!desktop
  $('navTip').hidden=!navigation()
  const g=extras()?[
- ['drag','Yakınlaştır / uzaklaştır','İki elinle kıstırıp kısa süre bekle. Ellerini ayır veya yaklaştır.'],
- ['cube','Görev görünümü','Bir elin yumrukken diğer elinle V yap.'],
- ['screen','Büyüt / eski boyuta dön','Bir elin yumrukken diğer başparmağını yukarı kaldır.'],
- ['scroll','Pencereyi küçült','Bir elin yumrukken diğer başparmağını aşağı çevir.']
+ ['drag',uiText('Yakınlaştır / uzaklaştır'),uiText('İki elinle kıstırıp kısa süre bekle. Ellerini ayır veya yaklaştır.')],
+ ['cube',uiText('Görev görünümü'),uiText('Bir elin yumrukken diğer elinle V yap.')],
+ ['screen',uiText('Büyüt / eski boyuta dön'),uiText('Bir elin yumrukken diğer başparmağını yukarı kaldır.')],
+ ['scroll',uiText('Pencereyi küçült'),uiText('Bir elin yumrukken diğer başparmağını aşağı çevir.')]
  ]:desktop?[
- ['pointer','İmleci taşı','İşaret parmağın bükülü kalabilir. Diğer üç parmağını kıvır ve hedefi göster.'],
- ['click','Sol tık','Başparmağınla işaret parmağını birleştirip aç. Çift tık için tekrarla.'],
- ...(pref.drag?[['drag','Sürükle','Aynı iki parmağını yarım saniye bitişik tut. Elini taşı ve aç.']]:[]),
- ...(pref.right?[['right','Sağ tık','İşaret parmağın açık kalsın. Orta parmak ve başparmağını birleştirip aç.']]:[]),
- ['scroll','Kaydır','İki parmağınla V yap. Elini yukarı veya aşağı taşı.']
+ ['pointer',uiText('İmleci taşı'),uiText('İşaret parmağın bükülü kalabilir. Diğer üç parmağını kıvır ve hedefi göster.')],
+ ['click',uiText('Sol tık'),uiText('Başparmağınla işaret parmağını birleştirip aç. Çift tık için tekrarla.')],
+ ...(pref.drag?[['drag',uiText('Sürükle'),uiText('Aynı iki parmağını yarım saniye bitişik tut. Elini taşı ve aç.')]]:[]),
+ ...(pref.right?[['right',uiText('Sağ tık'),uiText('İşaret parmağın açık kalsın. Orta parmak ve başparmağını birleştirip aç.')]]:[]),
+ ['scroll',uiText('Kaydır'),uiText('İki parmağınla V yap. Elini yukarı veya aşağı taşı.')]
  ]:[
- ['prev','Sonraki slayt','Sağ veya sol elini sağdan sola kaydır ya da parmaklarını sola savur.'],
- ['next','Önceki slayt','Sağ veya sol elini soldan sağa kaydır ya da parmaklarını sağa savur.'],
- ['hand','Başparmak','İleri için yukarı, geri için aşağı doğru 0,4 sn tut. Tekrar için elini indir.'],
- ['hand','İki el','İki açık avucunu birlikte sola veya sağa kaydır.'],
- ['slides','Slayt penceresi','Sunum penceresini öne al. Geçişler ok tuşlarını kullanır.']
+ ['prev',uiText('Sonraki slayt'),uiText('Sağ veya sol elini sağdan sola kaydır ya da parmaklarını sola savur.')],
+ ['next',uiText('Önceki slayt'),uiText('Sağ veya sol elini soldan sağa kaydır ya da parmaklarını sağa savur.')],
+ ['hand',uiText('Başparmak'),uiText('İleri için yukarı, geri için aşağı doğru 0,4 sn tut. Tekrar için elini indir.')],
+ ['hand',uiText('İki el'),uiText('İki açık avucunu birlikte sola veya sağa kaydır.')],
+ ['slides',uiText('Slayt penceresi'),uiText('Sunum penceresini öne al. Geçişler ok tuşlarını kullanır.')]
  ]
  $('gestures').innerHTML=g.map(([i,title,body])=>'<div class="gest"><i data-i="'+i+'"></i><div><b>'+title+'</b><p>'+body+'</p></div></div>').join('')
- $('hint').textContent='Bekletmek ve sürdürmek için tek açık avucunu ortada 1,1 sn tut. Kamerayı tamamen kapatmak için sağ üstte 2,2 sn tut. F8 hareketleri durdurur.'
+ $('hint').textContent=uiText('Bekletmek ve sürdürmek için tek açık avucunu ortada 1,1 sn tut. Kamerayı tamamen kapatmak için sağ üstte 2,2 sn tut. F8 hareketleri durdurur.')
  $('benchOpen').disabled=!desktop||locked
  $('calibrate').hidden=!desktop
  refresh()
@@ -166,8 +171,8 @@ function refresh(){
  $('activate').disabled=(!ready&&!!tracker)||!!cal||locked
  $('calibrate').hidden=mode!=='desktop'||!tracker
  $('calibrate').disabled=!ready||live||arming||locked
- $('calibrate').textContent=cal?'Ayarlamayı iptal et':'Hareket alanını ayarla'
- $('status').textContent=locked?'Bağlantı kapalı':standby?'Beklemede · Kamera açık':live?'Kontrol açık':arming?(opening?'Bağlanıyor':'El bekleniyor'):ready?'Güvenli önizleme':tracker?'Hazırlanıyor':'Kamera kapalı'
+ $('calibrate').textContent=cal?uiText('Ayarlamayı iptal et'):uiText('Hareket alanını ayarla')
+ $('status').textContent=locked?uiText('Bağlantı kapalı'):standby?uiText('Beklemede · Kamera açık'):live?uiText('Kontrol açık'):arming?(opening?uiText('Bağlanıyor'):uiText('El bekleniyor')):ready?uiText('Güvenli önizleme'):tracker?uiText('Hazırlanıyor'):uiText('Kamera kapalı')
  $('status').className=live?'active':ready||tracker?'wait':''
  $('welcome').hidden=!!tracker
  $('loading').hidden=!tracker||ready
@@ -182,7 +187,7 @@ function disarm(notify=true){
  const wasOn=live||arming
  live=arming=opening=relocking=false;cal=null;session++;gate.reset();engine.reset();pair.reset();nav.reset()
  $('action').hidden=true;$('hold').hidden=true
- if(!locked&&ready)$('pose').textContent='El bekleniyor'
+ if(!locked&&ready)$('pose').textContent=uiText('El bekleniyor')
  if(wasOn&&notify)bridge.call('pause')
  refresh()
 }
@@ -193,8 +198,8 @@ function closeCamera(){
  disarm()
  tracker?.stop();tracker=null;ready=false;detected=false;stats.reset();
  $('hold').hidden=true;$('action').hidden=true;
- ctx.clearRect(0,0,c.width,c.height);$('tech').textContent='';$('pose').textContent='El bekleniyor'
- if(benchmark==='hand'){benchmark='';$('target').hidden=true;$('virtual').hidden=true;$('useHand').disabled=true;$('benchHint').textContent='Kamera kapandı. Testi kapatıp yeniden başlat.'}
+ ctx.clearRect(0,0,c.width,c.height);$('tech').textContent='';$('pose').textContent=uiText('El bekleniyor')
+ if(benchmark==='hand'){benchmark='';$('target').hidden=true;$('virtual').hidden=true;$('useHand').disabled=true;$('benchHint').textContent=uiText('Kamera kapandı. Testi kapatıp yeniden başlat.')}
  refresh()
 }
 function finish(text){
@@ -204,10 +209,10 @@ function finish(text){
 }
 async function openCamera(requestControl=false){
  if(locked)return
- message();$('loadText').textContent='Kamera izni bekleniyor…'
+ message();$('loadText').textContent=uiText('Kamera izni bekleniyor…')
  const tr=tracker=new Tracker(result,text=>{closeCamera();message(text)},text=>{
   if(ready||live||arming)disarm()
-  studio.pause();stats.reset();ready=false;$('loadText').textContent=text;refresh()
+  studio.pause();stats.reset();ready=false;$('loadText').textContent=uiText(text);refresh()
  })
  if(requestControl===true)pendingCamera=tr
  refresh()
@@ -273,7 +278,14 @@ $('documents').onclick=async()=>{
  await bridge.call('pause')
  location.reload()
 }
-addEventListener('pagehide',()=>{personal.cancel();tracker?.stop();if(!switching)bridge.quit()})
+addEventListener('pagehide',()=>{
+ personal.cancel();tracker?.stop()
+ if(!switching&&bridge.open){
+  try{sessionStorage.setItem('panel',shelf?'classic':mode)}catch{}
+  bridge.detach()
+ }
+})
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 addEventListener('error',()=>{theatre.pause();if(live||arming||standby)disarm()})
 addEventListener('unhandledrejection',()=>{theatre.pause();if(live||arming||standby)disarm()})
 addEventListener('keydown',e=>{
@@ -322,23 +334,23 @@ setInterval(()=>{
  const freshAt=stats.recent.at(-1)?.now
  if(!ready||freshAt==null||performance.now()-freshAt<=900)return
  stats.reset()
- for(const el of gauges){el.textContent='Sonuç bekleniyor…';el.title=''}
+ for(const el of gauges){el.textContent=uiText('Sonuç bekleniyor…');el.title=''}
  if(live)loseControl()
 },400)
 function measure(r,tr,now){
  const last=stats.current,s=stats.add(r,now)
  if(!s||s===last)return
- const source={worker:'Ayrı kamera iş parçacığı',processor:'Kare okuyucu',video:'Video yedeği'}[tr.captureMode]||'Kamera'
- const label=pipelineName(r.pipeline)+(pref.zoom?' 2×':'')+' · '+telemetry(s)
+ const source={worker:uiText('Ayrı kamera iş parçacığı'),processor:uiText('Kare okuyucu'),video:uiText('Video yedeği')}[tr.captureMode]||uiText('Kamera')
+ const label=uiText(pipelineName(r.pipeline))+(pref.zoom?' 2×':'')+' · '+telemetry(s,lang)
  for(const el of gauges){
   el.textContent=label
-  el.title=describePipeline(r,tr.video)+' · '+backend+' · '+source+' · Kare okuma ve sonuç arasındaki sürenin 95. yüzdeliği '+s.p95Ms+' ms'
+  el.title=describePipeline(r,tr.video,lang)+' · '+backend+' · '+source+' '+uiText('· Kare okuma ve sonuç arasındaki sürenin 95. yüzdeliği')+' '+s.p95Ms+' ms'
  }
 }
 function result(r,tr){
  if(tr!==tracker||locked)return
  const now=performance.now()
- if(!ready){ready=true;refresh();stats.reset();backend=tr.backend+(tr.withBody?' + Gövde':'')}
+ if(!ready){ready=true;refresh();stats.reset();backend=tr.backend+(tr.withBody?' '+uiText('+ Gövde'):'')}
  if(pendingCamera===tr){
    pendingCamera=null
    if(bridge.open&&!cal&&!document.querySelector('dialog[open]'))awaitHand(false,true)
@@ -366,7 +378,7 @@ function result(r,tr){
   }
   if(!document.hidden){
    draw(r,{visible:false},z)
-   $('pose').textContent=sw.zone==='off'?'Kamera kapanacak':sw.latched?'Avucunu indir':standby?'Sürdürmek için tut':'Bekletmek için tut'
+   $('pose').textContent=sw.zone==='off'?uiText('Kamera kapanacak'):sw.latched?uiText('Avucunu indir'):standby?uiText('Sürdürmek için tut'):uiText('Bekletmek için tut')
    $('hold').hidden=!sw.progress;$('hold').value=sw.progress||0
   }
   return
@@ -386,7 +398,7 @@ function result(r,tr){
    if(opening&&!check.active)return
    if(!document.hidden){
     draw(r,{visible:false},z)
-    $('pose').textContent='El bekleniyor'
+    $('pose').textContent=uiText('El bekleniyor')
     $('hold').hidden=!check.progress;$('hold').value=check.progress||0
     if(!opening)signal(check.pose||'Bağlanıyor…')
    }
@@ -431,7 +443,7 @@ function result(r,tr){
  }
  if(!document.hidden&&!$('settings').open&&!$('bench').open){
   draw(r,out,z,mode==='desktop'&&!route&&!pairOut&&detected?a.guide:null)
-  $('pose').textContent=fresh?out.pose:'Takip bekleniyor'
+  $('pose').textContent=fresh?uiText(out.pose):uiText('Takip bekleniyor')
   $('hold').hidden=!(out.progress>0)
   $('hold').value=out.progress
  }
@@ -439,12 +451,12 @@ function result(r,tr){
  if($('bench').open){if(benchmark==='hand')practice(out);return}
  // Standby and physical camera stop share the same timing in every live view.
  out.events=out.events.filter(e=>e.type!=='pause')
- if(out.pose.startsWith('Duraklat')&&live){$('pose').textContent='Açık avuç';$('hold').hidden=true}
+ if(out.pose.startsWith('Duraklat')&&live){$('pose').textContent=uiText('Açık avuç');$('hold').hidden=true}
  // PairEngine may briefly suppress commands when the second hand
  // leaves. ActivationGate already verified that the original hand remains.
  if(live)bridge.frame(mode,true,detected?out.events:out.events.filter(e=>e.type==='up'))
  for(const e of out.events){
-  const label={forward:'İleri',back:'Geri',maximize:'Pencere boyutu',minimize:'Küçült',taskview:'Görev görünümü',zoom:e.delta>0?'Yakınlaştır':'Uzaklaştır',click:'Sol tık',right:'Sağ tık',down:'Sürükle',up:'Bırak',next:'İleri',prev:'Geri',wheel:e.delta>0?'Yukarı':'Aşağı'}[e.type]
+  const label={forward:uiText('İleri'),back:uiText('Geri'),maximize:uiText('Pencere boyutu'),minimize:uiText('Küçült'),taskview:uiText('Görev görünümü'),zoom:e.delta>0?uiText('Yakınlaştır'):uiText('Uzaklaştır'),click:uiText('Sol tık'),right:uiText('Sağ tık'),down:uiText('Sürükle'),up:uiText('Bırak'),next:uiText('İleri'),prev:uiText('Geri'),wheel:e.delta>0?uiText('Yukarı'):uiText('Aşağı')}[e.type]
   if(label&&!document.hidden)action(label)
  }
 }
@@ -458,7 +470,7 @@ $('calibrate').onclick=()=>{
 }
 function calibrate(a,t){
  const m=cal.first
- const tip=m?'2 / 2   ·   Sağ alt sınırını gösterip sabit tut':'1 / 2   ·   Sol üst sınırını gösterip sabit tut'
+ const tip=m?uiText('2 / 2   ·   Sağ alt sınırını gösterip sabit tut'):uiText('1 / 2   ·   Sol üst sınırını gösterip sabit tut')
  const {progress,done}=cal.update(detected?a:null,t,pref)
  $('hold').hidden=progress===null
  if(progress===null){signal(tip);return}
@@ -481,7 +493,7 @@ function fill(p){
 $('choose').onclick=()=> $('settingsOpen').click()
 const picker=cameraPicker({
  select:$('device'),button:$('refreshDevices'),hint:$('deviceHint'),initial:pref.device,
- copy:()=>({device:'Kamera',defaultCamera:'Varsayılan kamera',refreshDevices:'Kameraları yenile',savedCamera:'Kayıtlı kamera',
+ copy:()=>lang==='en'?{...languages.en,device:'Camera'}:({device:'Kamera',defaultCamera:'Varsayılan kamera',refreshDevices:'Kameraları yenile',savedCamera:'Kayıtlı kamera',
   missingCamera:'Seçilen kamera görünmüyor. Yeniden bağla veya başka bir kamera seç.',
   grantCamera:'Aygıt adları için kamerayı başlatıp erişime izin ver. Ardından listeyi yenile.',
   listError:'Kameralar listelenemedi. Erişim iznini kontrol edip listeyi yenile.'}),
@@ -490,17 +502,17 @@ const picker=cameraPicker({
 })
 $('settingsOpen').onclick=()=>{
  disarm();clearZone=false
- $('screen').replaceChildren(...screens.map((s,i)=>new Option(s.name+' · '+s.width+'×'+s.height,i)))
+ $('screen').replaceChildren(...screens.map((s,i)=>new Option((lang==='tr'?s.name:s.combined?'All displays':s.primary?'Primary display':'Display '+(i+1))+' · '+s.width+'×'+s.height,i)))
  picker.choose(pref.device)
  fill(pref);presetStatus('');showAreaPresets();$('settings').showModal();void picker.refresh()
 }
 function showAreaPresets(selected=''){
  $('areaPresets').hidden=mode!=='desktop'
- $('presetSelect').replaceChildren(new Option('Bir alan seç',''),...areaPresets.list().map(p=>new Option(p.name,p.name)))
+ $('presetSelect').replaceChildren(new Option(uiText('Bir alan seç'),''),...areaPresets.list().map(p=>new Option(p.name,p.name)))
  $('presetSelect').value=selected
  $('presetSelect').onchange()
 }
-function presetStatus(text){$('presetStatus').textContent=text}
+function presetStatus(text){$('presetStatus').textContent=uiText(text)}
 $('presetSelect').onchange=()=>{
  const selected=$('presetSelect').value
  $('presetName').value=selected
@@ -551,7 +563,7 @@ $('prefs').onsubmit=()=>{
   pref[id]=el.type==='checkbox'?el.checked:typeof defaults[id]==='number'?Number(el.value):el.value
  }
  $('navigation').checked=pref.navigation!==false
- pref.allDisplays=screens[pref.screen]?.name==='Tüm ekranlar'
+ pref.allDisplays=screens[pref.screen]?.combined
  rememberCamera(pref.device)
  if(clearZone||old.device!==pref.device){pref.zone=defaults.zone;delete pref.zoomZone}
  for(const update of previews)update()
@@ -565,21 +577,21 @@ function locate(el,x,y){el.style.left=(x*100)+'%';el.style.top=(y*100)+'%'}
 function begin(method){
  benchmark=method;hits=miss=0;engine.reset();pair.reset();nav.reset()
  $('hits').textContent='0 / 8';$('bStart').hidden=true;$('target').hidden=false;$('virtual').hidden=true
- $('benchHint').textContent=method==='mouse'?'Halkaya fareyle tıkla.':'İşaret parmağınla halkayı hedefle. Başparmağınla kıstırıp aç.'
+ $('benchHint').textContent=method==='mouse'?uiText('Halkaya fareyle tıkla.'):uiText('İşaret parmağınla halkayı hedefle. Başparmağınla kıstırıp aç.')
  locate($('target'),...points[0])
 }
 function pick(x,y){
  if(!benchmark)return
  const w=$('field').clientWidth,h=$('field').clientHeight
  const t=points[hits]
- if(Math.hypot((x-t[0])*w,(y-t[1])*h)>23){miss++;$('benchHint').textContent='Hedef dışı tık · '+miss;return}
+ if(Math.hypot((x-t[0])*w,(y-t[1])*h)>23){miss++;$('benchHint').textContent=uiText('Hedef dışı tık ·')+' '+miss;return}
  if(!hits)startAt=performance.now()
  hits++;$('hits').textContent=hits+' / 8'
  if(hits===8){
-  const seconds=((performance.now()-startAt)/1000).toLocaleString('tr-TR',{maximumFractionDigits:2})
-  $(benchmark+'Result').textContent=seconds+' sn · '+miss+' hata'
-  $('target').hidden=$('virtual').hidden=true;$('bStart').hidden=false;$('bStart').textContent='8 hedef tamamlandı'
-  $('benchHint').textContent='Her iki yöntemi birkaç kez dene. Süreyi ve hataları birlikte karşılaştır.'
+  const seconds=((performance.now()-startAt)/1000).toLocaleString(lang,{maximumFractionDigits:2})
+  $(benchmark+'Result').textContent=seconds+(lang==='en'?' s · ':' sn · ')+miss+(lang==='en'?' misses':' hata')
+  $('target').hidden=$('virtual').hidden=true;$('bStart').hidden=false;$('bStart').textContent=uiText('8 hedef tamamlandı')
+  $('benchHint').textContent=uiText('Her iki yöntemi birkaç kez dene. Süreyi ve hataları birlikte karşılaştır.')
   benchmark='';return
  }
  locate($('target'),...points[hits])
@@ -596,8 +608,8 @@ $('field').onclick=e=>{
 }
 $('benchOpen').onclick=()=>{
  disarm();benchmark='';$('useHand').disabled=!ready
- $('bStart').hidden=false;$('bStart').textContent='Bir yöntem seç';$('target').hidden=$('virtual').hidden=true
- $('benchHint').textContent=ready?'İlk hedef ortada.':'Elle denemek için önce ana ekrandan kamerayı aç.'
+ $('bStart').hidden=false;$('bStart').textContent=uiText('Bir yöntem seç');$('target').hidden=$('virtual').hidden=true
+ $('benchHint').textContent=ready?uiText('İlk hedef ortada.'):uiText('Elle denemek için önce ana ekrandan kamerayı aç.')
  $('hits').textContent='0 / 8';$('bench').showModal()
 }
 $('bench').onclose=()=>{benchmark='';engine.reset();pair.reset();nav.reset()}
@@ -615,18 +627,18 @@ function enterWorkspace(){
  }
 }
 function dwellInstructions(){
- const seconds=(pref.dwellDelay/1000).toLocaleString('tr-TR')
+ const seconds=(pref.dwellDelay/1000).toLocaleString(lang)
  $('dwellDelay').value=String(pref.dwellDelay)
- $('dwellText').textContent='Sabit tutarak tıkla · '+seconds+' sn'
- const tip='Aynı noktayı '+seconds+' saniye gösterince sol tık gider. Yeni bir tık için imleci uzaklaştır.'
+ $('dwellText').textContent=lang==='en'?'Dwell click · '+seconds+' s':'Sabit tutarak tıkla · '+seconds+' sn'
+ const tip=lang==='en'?'Point at the same spot for '+seconds+' seconds to click. Move away before clicking again.':'Aynı noktayı '+seconds+' saniye gösterince sol tık gider. Yeni bir tık için imleci uzaklaştır.'
  $('dwellLabel').title=tip
  return tip
 }
 dwellInstructions()
-$('dwell').onchange=()=>{disarm();message($('dwell').checked?'Sabit tıklama açık. '+dwellInstructions():'')}
+$('dwell').onchange=()=>{disarm();message($('dwell').checked?uiText('Sabit tıklama açık.')+' '+dwellInstructions():'')}
 $('dwellDelay').onchange=()=>{
  disarm();pref.dwellDelay=dwellDelay(Number($('dwellDelay').value));save()
- const tip=dwellInstructions();message($('dwell').checked?'Sabit tıklama açık. '+tip:'')
+ const tip=dwellInstructions();message($('dwell').checked?uiText('Sabit tıklama açık.')+' '+tip:'')
 }
 for(const id of ['profile','trainOpen'])$(id).onclick=()=>{
  if(locked)return
@@ -656,5 +668,7 @@ host?.addEventListener('message',e=>{
  }
 })
 mind=installMind({personal,disarm,notify:text=>{if(theatre.active())theatre.notify(text)}})
+translateControls(document.querySelector('.mindbar'))
+$('mind').lang='tr'
 layout()
 bridge.start()

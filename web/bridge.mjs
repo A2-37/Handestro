@@ -1,3 +1,6 @@
+// Session decisions must not depend on translated status messages.
+export const operatorPaused=state=>['hotkey','tray'].includes(state.reasonCode)
+
 // Single-flight loopback transport. Never replay an input after a disconnect.
 export class Bridge{
  constructor(update,fail){
@@ -10,15 +13,16 @@ export class Bridge{
  clearPending(){this.pending=[];this.waiting=false}
  async call(op,data={}){
   if(!this.open)return;
-  if(op==='pause'||op==='quit'){this.pending=[];this.waiting=false}
+  const final=op==='pause'||op==='quit'||op==='detach'
+  if(final){this.pending=[];this.waiting=false}
   const seq=++this.seq;
   try{
-   const r=await fetch('/api',{method:'POST',headers:{'X-ElPilot':this.token,'Content-Type':'application/json'},body:JSON.stringify({op,seq,rev:this.rev,ticket:this.ticket,...data}),signal:AbortSignal.timeout(2600),keepalive:op==='pause'||op==='quit'});
+   const r=await fetch('/api',{method:'POST',headers:{'X-ElPilot':this.token,'Content-Type':'application/json'},body:JSON.stringify({op,seq,rev:this.rev,ticket:this.ticket,...data}),signal:AbortSignal.timeout(2600),keepalive:final});
    if(!r.ok)throw Error(String(r.status));
    const s=await r.json();
    if(s.rev<this.rev||!this.open)return;
    const changed=this.rev!==s.rev;
-   this.rev=s.rev;this.mode=s.mode;this.ticket=Math.max(this.ticket,s.ticket);
+   this.session=s.session;this.rev=s.rev;this.mode=s.mode;this.ticket=Math.max(this.ticket,s.ticket);
    if(changed){this.pending=[];this.waiting=false;this.update(s)}
    return s;
   }catch{
@@ -65,6 +69,12 @@ export class Bridge{
    if(performance.now()-now>165||next.length>5){this.call('pause');return}
    this.frame(mode,this.tracking,next)
   })
+ }
+ // Keep the loopback server briefly, but drop all input and stop polling now.
+ detach(){
+  if(!this.open)return
+  this.call('detach',{session:this.session})
+  this.open=false;clearInterval(this.poll)
  }
  quit(){
   if(!this.open)return;

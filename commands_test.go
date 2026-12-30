@@ -51,7 +51,7 @@ func TestExtrasRequireDesktopArm(t *testing.T) {
 func TestExtrasReleaseAndRevision(t *testing.T) {
 	h, d := newExtra("desktop", true)
 	stale := cmd(h, 0, "minimize")
-	h.pause("test")
+	h.pause("paused")
 	armExtra(h, "desktop", 0, false)
 	h.dispatch(stale, h.started)
 	if h.extras || len(d.log) != 0 || h.s.Mode != "desktop" {

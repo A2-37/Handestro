@@ -354,7 +354,7 @@ export function createTheatre({beforeOpen,onClose,token,settings,host,error,pers
   const items=await deckData('',AbortSignal.timeout(5000))
   if(!Array.isArray(items))return
   for(const entry of items.slice(0,2)){
-   if(!entry||!['mbg','endo'].includes(entry.id)||title[entry.id]||
+   if(!entry||!['deck-1','deck-2'].includes(entry.id)||title[entry.id]||
       ![entry.title,entry.label,entry.detail].every(s=>typeof s==='string'&&s.length>0&&s.length<100))continue
    const card=book.content.firstElementChild.cloneNode(true)
    card.classList.add(entry.id)

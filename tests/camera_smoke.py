@@ -17,7 +17,7 @@ WEB = Path(__file__).resolve().parents[1] / "web"
 
 # Chromium still handles video playback, stream attachment and track shutdown.
 # Only the devices and analysis workers are simulated. No real permission prompt.
-MOCKS = r"""
+DEVICES = r"""
 (() => {
   const labels = {builtin:'Built-in webcam', usb:'USB CAMERA', spare:'Another webcam'};
   class Cameras extends EventTarget {
@@ -77,6 +77,11 @@ MOCKS = r"""
   }
   window.cameras = new Cameras();
   Object.defineProperty(navigator, 'mediaDevices', {value:window.cameras});
+})();
+"""
+
+MOCKS = DEVICES + r"""
+(() => {
   window.MediaStreamTrackProcessor = class { readable = {} };
   window.Worker = class {
     send(data) {
@@ -239,12 +244,30 @@ def late_permission(page):
     assert page.evaluate("cameras.requested") == [""]
 
 
+def missing_model(page):
+    probes = []
+
+    def absent(route):
+        probes.append(route.request.method)
+        route.fulfill(status=404, body="")
+
+    page.route("**/models/hand_landmarker.task", absent)
+    page.locator("#camera").click()
+    expect(page.locator("#alert")).to_contain_text("node scripts/setup.mjs")
+    assert probes == ["HEAD"]
+    assert page.evaluate("cameras.calls.length") == 0
+    page.locator("#language").select_option("tr")
+    expect(page.locator("#alert")).to_contain_text("El takibi dosyaları eksik")
+
+
 def exercise(browser, origin, case):
     page = browser.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_default_timeout(8000)
     page.add_init_script(MOCKS)
+    page.route("**/models/hand_landmarker.task", lambda route: route.fulfill(
+        status=200, headers={"content-length": "12345"}))
     try:
         page.goto(origin)
         expect(page.locator("#device")).to_be_visible()
@@ -252,6 +275,9 @@ def exercise(browser, origin, case):
         expect(page.locator("#device")).to_have_value("")
         assert page.evaluate("cameras.calls.length") == 0
         case(page)
+        # A language change replaces the pose icons. Finish their reads before
+        # closing the tab, and catch a missing illustration as a test failure.
+        page.evaluate("Promise.all([...document.images].map(image => image.decode()))")
         assert page.evaluate("cameras.calls.every(c => c.audio === false)")
         assert not errors, errors
         print("PASS", case.__name__)
@@ -272,7 +298,7 @@ if __name__ == "__main__":
         browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
         try:
             for case in (discovery_and_switch, saved_selection, consent_reveals_devices,
-                         busy_default, denied, unplug, late_permission):
+                         busy_default, denied, unplug, late_permission, missing_model):
                 exercise(browser, origin, case)
         finally:
             browser.close()

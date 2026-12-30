@@ -179,11 +179,113 @@
   },
   {
     "title": "Document a clean build of the optional WebView2 desktop shell",
-    "body": "The Windows build instructions in `README.md` cover the Go browser edition. Contributors who want to work on `Masaustu/Panel.cs` still need to determine the correct .NET target, WebView2 references and folder layout themselves.\n\n### Scope\n\nWrite a focused Windows x64 guide under `docs/` and link it from the build section. Use `launch_windows.go` to explain shell discovery and how the browser fallback works. Keep SDK binaries and build products out of Git.\n\n### Acceptance criteria\n\n- [ ] List the tested compiler, SDK and runtime prerequisites with upstream links and reproducible build commands or a minimal project file.\n- [ ] Show the expected location of `Panel/Handestro.Panel.exe` and required assemblies relative to `Handestro.exe`. Refer to `Lisanslar/WebView2/` for redistribution notices.\n- [ ] Include a first-launch check from the parent program, a separate `--browser` check and a recovery step for a missing runtime.\n\n### Verification\n\nTest the instructions from a clean Windows directory. Record tool versions, the startup path that was used and any untested steps. Never include a live loopback session URL in logs or screenshots.\n\n<!-- elpilot-task EP-20 -->",
+    "body": "The Windows build instructions in `docs/BUILDING.md` cover the Go browser edition. Contributors who want to work on `Masaustu/Panel.cs` still need to determine the correct .NET target, WebView2 references and folder layout themselves.\n\n### Scope\n\nWrite a focused Windows x64 guide under `docs/` and link it from the build section. Use `launch_windows.go` to explain shell discovery and how the browser fallback works. Keep SDK binaries and build products out of Git.\n\n### Acceptance criteria\n\n- [ ] List the tested compiler, SDK and runtime prerequisites with upstream links and reproducible build commands or a minimal project file.\n- [ ] Show the expected location of `Panel/Handestro.Panel.exe` and required assemblies relative to `Handestro.exe`. Refer to `Lisanslar/WebView2/` for redistribution notices.\n- [ ] Include a first-launch check from the parent program, a separate `--browser` check and a recovery step for a missing runtime.\n\n### Verification\n\nTest the instructions from a clean Windows directory. Record tool versions, the startup path that was used and any untested steps. Never include a live loopback session URL in logs or screenshots.\n\n<!-- elpilot-task EP-20 -->",
     "labels": [
       "help wanted",
       "documentation"
     ],
     "id": "EP-20"
+  },
+  {
+    "id": "EP-21",
+    "title": "Add machine-readable results to the offline asset check",
+    "labels": [
+      "enhancement",
+      "good first issue",
+      "help wanted"
+    ],
+    "body": "The reader archives and both tracking models can be checked before building. `node scripts/check-offline.mjs <folder>` prints one line per file. A JSON option would let an offline build tool show exactly which file to replace without parsing English text.\n\n### Acceptance criteria\n\n- [ ] Add an optional `--json` argument. Report the four filenames and existing status values in manifest order. Exclude absolute paths and file contents.\n- [ ] Keep the default output, exit codes and read-only behavior. An invalid input must still cause a nonzero exit code.\n- [ ] Document a valid and a failing example in `docs/BUILDING.md`.\n\n### Verification\n\nUse temporary fixtures and the existing `tests/check-offline.test.mjs` harness. Cover a directory containing spaces, missing and mismatched files and the default text mode. Run `node --test tests/check-offline.test.mjs`.\n\n<!-- handestro-task EP-21 -->"
+  },
+  {
+    "id": "EP-22",
+    "title": "Test closing the last browser window after a reload",
+    "labels": [
+      "enhancement",
+      "help wanted"
+    ],
+    "body": "`TestBrowserSession` exercises reload and explicit Exit. Add a separate browser case for closing a page without pressing Exit. `reload_test.go` covers the Go deadline with a controlled clock, while this case should exercise the browser’s final request.\n\n### Acceptance criteria\n\n- [ ] Use an isolated loopback test server, Playwright and the recording driver. Reload once and observe a new session before closing the last page.\n- [ ] Check that the close request reaches the server, the input mode stays off and the session ends within a bounded interval. Keep explicit Exit and reload checks separate.\n- [ ] No real camera, desktop events, session URLs or recording files are needed. Keep the default Go tests independent of Playwright.\n\n### Verification\n\nRun the normal Go suite and repeat the opt-in browser test on Chromium. Include the command and the bounds you chose for an overloaded runner.\n\n<!-- handestro-task EP-22 -->"
+  },
+  {
+    "title": "Serve web files from disk in a development mode",
+    "labels": [
+      "enhancement",
+      "help wanted"
+    ],
+    "body": "The site files in `web/` are embedded with `go:embed`. Changing one line of CSS or JavaScript means stopping the process, rebuilding and opening a new URL.\n\n### Scope\n\nAdd an explicit development option, such as `go run . --dev`, that reads `web/` from the checkout. `serveFile()` in `main.go` already accepts any `fs.FS`. Keep the Windows browser launch option working.\n\n### Acceptance criteria\n\n- [ ] With the option, an edited `.css` or `.mjs` file is served on the next request without rebuilding. Without it, behavior is unchanged.\n- [ ] The host check, session token, response headers and list of allowed file types apply in both modes. Paths outside `web/` stay unreachable, including through symbolic links.\n- [ ] Starting the option outside a checkout gives a clear error.\n- [ ] CONTRIBUTING.md documents the command.\n\n### Verification\n\nAdd Go tests with a temporary directory. Run `go test -buildvcs=false -count=1 ./...`.\n\n<!-- handestro-task EP-23 -->",
+    "id": "EP-23"
+  },
+  {
+    "id": "EP-24",
+    "title": "Document how the browser session pauses and reconnects",
+    "labels": [
+      "documentation",
+      "good first issue",
+      "help wanted"
+    ],
+    "body": "Handestro uses `reasonCode` for state transitions across the Go server and the browser. The implementation is spread across `main.go`, `web/bridge.mjs`, `web/documents.mjs` and `web/app.mjs`. A short guide would help a contributor change one side without guessing how the other reacts.\n\n### Acceptance criteria\n\n- [ ] Add a short sequence diagram or table for hello, arm, frame, pause, detach and quit. Describe the purpose of the session number, revision and ticket.\n- [ ] Trace an F8 pause, loss of tracking and an F5 reload. Show why a later frame cannot resume a stopped drag. Use invented fields only.\n- [ ] Link the guide from `CONTRIBUTING.md` and point to the relevant Go and JavaScript tests. Keep runtime behavior unchanged.\n\n### Verification\n\nCheck the examples against `reload_test.go`, `tests/bridge.test.mjs` and `tests/classic-language.test.mjs`. Run the focused tests and check the Markdown links.\n\n<!-- handestro-task EP-24 -->"
+  },
+  {
+    "id": "EP-25",
+    "title": "Offer English for the 3D Studio practice controls",
+    "labels": [
+      "enhancement",
+      "help wanted"
+    ],
+    "body": "Desktop and Slides follow the language chosen in Documents, with English as the fallback. The standalone 3D Studio practice dialog still has Turkish-only hints and button labels. Limit this change to Studio in `web/studio.mjs`.\n\n### Acceptance criteria\n\n- [ ] Localize the static controls, changing status text, keyboard hints and accessible names in English and Turkish. Follow `web/classic-language.mjs` for the fallback.\n- [ ] Keep the camera off on entry. Keyboard controls, scene transforms and the existing gesture thresholds must stay unchanged.\n- [ ] Update the language coverage note and add a browser check for both languages at a short laptop viewport.\n\n### Verification\n\nRun `node --test tests/studio.test.mjs tests/classic-language.test.mjs`. Verify opening Studio from Documents and returning with the camera off. Use only the built-in practice model.\n\n<!-- handestro-task EP-25 -->"
+  },
+  {
+    "title": "Add a Linux desktop input driver",
+    "labels": [
+      "enhancement",
+      "help wanted"
+    ],
+    "body": "Linux builds use `mock.go`, which simulates input. Hand control works in the document viewer but cannot move the real pointer.\n\n### Scope\n\nThe `driver` interface in `main.go` exposes `Monitors`, `Apply`, `Release` and `Hotkey`. `win_windows.go` is the reference implementation. Please comment with your approach first (X11 with XTEST, `uinput` or a Wayland portal), its permissions and what it cannot do. A first version may support pointer, click, drag, scroll and slide keys on one display server.\n\n### Acceptance criteria\n\n- [ ] The driver accepts only the fixed command list. It adds no general key or text input.\n- [ ] A held button is released when tracking is lost, control is paused or the process exits.\n- [ ] Unsupported commands and missing permissions produce a clear message. The simulated driver remains available for tests and contributors.\n- [ ] Windows behavior and the CI cross-checks are unchanged.\n\n### Verification\n\nUnit-test the command mapping without a display. List the distribution, desktop and display server used for the manual check.\n\n<!-- handestro-task EP-26 -->",
+    "id": "EP-26"
+  },
+  {
+    "title": "Add a macOS desktop input driver",
+    "labels": [
+      "enhancement",
+      "help wanted"
+    ],
+    "body": "macOS builds use the simulated driver in `mock.go`. The document viewer works, but the desktop and slides modes cannot control other apps.\n\n### Scope\n\nImplement the `driver` interface from `main.go` using `win_windows.go` as the reference. Please comment with your approach first, including whether it needs cgo and how the Accessibility permission is requested. A first version may support pointer, click, drag, scroll and slide keys.\n\n### Acceptance criteria\n\n- [ ] The driver accepts only the fixed command list. It adds no general key or text input.\n- [ ] A held button is released when tracking is lost, control is paused or the process exits.\n- [ ] Without the Accessibility permission, the app explains what to enable and leaves control off.\n- [ ] Retina and multi-monitor coordinates are handled or listed as a known limit. Windows and Linux builds are unchanged.\n\n### Verification\n\nUnit-test the command mapping. List the macOS version and hardware used for the manual check.\n\n<!-- handestro-task EP-27 -->",
+    "id": "EP-27"
+  },
+  {
+    "title": "Compress embedded assets in release builds",
+    "labels": [
+      "enhancement",
+      "help wanted"
+    ],
+    "body": "The server can read an asset stored as a single gzip member with the `.epz` suffix, and `asset_test.go` covers this. The repository has no script that creates those files, so builds embed everything uncompressed.\n\n### Scope\n\nAdd a Node script that creates a packed copy of the source in a temporary build directory and builds from there. Update the Windows package job and the embedded-file checks in `scripts/package_windows.py` to verify decoded bytes. Keep license notices in the ZIP. See `serveFile()` in `main.go` for the expected format.\n\n### Acceptance criteria\n\n- [ ] The checkout is never modified, and a normal `go run` keeps using plain files.\n- [ ] Every packed asset is served with the same bytes, length and content type as the original, with GET. For model files the HEAD response preserves the metadata without a body.\n- [ ] Test modules such as `web/signs/signs.test.mjs`, Python scripts and README files under `web/` are left out of the executable.\n- [ ] The pull request reports the executable size and start time before and after.\n\n### Verification\n\nRun the Go suite against the packed tree and open a PDF, a PPTX and the camera preview once.\n\n<!-- handestro-task EP-28 -->",
+    "id": "EP-28"
+  },
+  {
+    "title": "Measure gesture accuracy by replaying numeric hand recordings",
+    "labels": [
+      "enhancement",
+      "help wanted"
+    ],
+    "body": "Gesture tests use generated hand shapes. They protect the logic, but they cannot show whether a threshold change helps or hurts with real hands. A small replay tool would let contributors compare two versions on the same recordings.\n\n### Scope\n\nDefine a compact file format for timestamped hand landmarks and expected commands. Add a Node command that replays files through `SwipeEngine`, `GestureEngine` and `SignController` and prints a report. Start with files generated from `tests/fixtures.mjs`. Collecting real recordings is a separate step and needs consent.\n\n### Acceptance criteria\n\n- [ ] The report lists detected, missed and wrong commands per gesture, delay, and unintended commands per minute.\n- [ ] The same input always gives the same report. Results can be compared between two checkouts.\n- [ ] The format holds numeric data only and omits images, names, device identifiers and camera labels. The documentation explains consent and how to delete a recording.\n- [ ] CI runs the tool on generated files and does not depend on private data.\n\n### Verification\n\nInclude one generated sequence with a missed gesture and one with an unintended command, and show that both are counted.\n\n<!-- handestro-task EP-29 -->",
+    "id": "EP-29"
+  },
+  {
+    "title": "Document hand, frame and command shapes with JSDoc types",
+    "labels": [
+      "documentation",
+      "good first issue",
+      "help wanted"
+    ],
+    "body": "The modules pass around a detected hand (`lm`, `world`, `score`, `handed`), the result of `inspectHand()`, a tracker frame and a command event. Their fields are only visible by reading the code, which makes the gesture modules hard to approach.\n\n### Scope\n\nAdd shared JSDoc typedefs and use them in the exported functions of `web/gestures.mjs`, `web/swipe.mjs`, `web/tracking.mjs` and `web/bridge.mjs`. State units and coordinate direction, including which values are mirrored. Do not change runtime behavior.\n\n### Acceptance criteria\n\n- [ ] Each typedef lists its fields, units, ranges and optional values. `docs/BUILDING.md` links to them.\n- [ ] Editors show the parameter and return types of the exported functions in these four modules.\n- [ ] The diff contains only documentation, comments and type-only files. There is no bundler or build step.\n\n### Verification\n\nRun `node --test tests/gestures.test.mjs tests/swipe.test.mjs tests/tracking.test.mjs tests/bridge.test.mjs`. Include an example of a type hint without personal paths.\n\n<!-- handestro-task EP-30 -->",
+    "id": "EP-30"
+  },
+  {
+    "title": "Split GestureEngine.update() into smaller steps",
+    "labels": [
+      "enhancement",
+      "help wanted"
+    ],
+    "body": "`GestureEngine.update()` in `web/gestures.mjs` handles slide navigation, pause, click, right click, drag, scroll, pointing and dwell click. A change to one gesture is hard to review because all of them share the same function.\n\n### Scope\n\nExtract one method per gesture in small commits. Keep the public API, state fields used by other modules, thresholds and returned text. This is a refactoring only.\n\n### Acceptance criteria\n\n- [ ] `update()` reads as a short list of steps in a documented order. Each step has a name and a comment saying when it ends the frame.\n- [ ] No threshold, timing or event order changes. Existing tests pass without edits.\n- [ ] A new test replays one long mixed sequence and compares every event with the output of the original version.\n\n### Verification\n\nRun the full JavaScript suite. Please coordinate with open pull requests that touch `web/gestures.mjs`.\n\n<!-- handestro-task EP-31 -->",
+    "id": "EP-31"
   }
 ]

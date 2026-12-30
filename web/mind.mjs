@@ -1,3 +1,4 @@
+import {localize} from './classic-language.mjs'
 import {ready} from './personal.mjs'
 import {names} from './sequence.mjs'
 
@@ -9,7 +10,7 @@ const reason={
  'missing-class':'Önceki modeldeki hareketlerden biri için örnek eksik.',error:'Eğitim tamamlanamadı. Tekrar dene.'
 }
 const $=id=>document.getElementById(id)
-const text=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value}
+const text=(id,value)=>{if(id==='mindHint'||id==='mindCount')value=localize(value);if($(id).textContent!==value)$(id).textContent=value}
 const score=m=>m?m.correct+' / '+m.count+' doğru · '+m.falseCommands+' yanlış komut':''
 const label=x=>names[x?.label]||'Belirsiz'
 const wave='<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="M3 11v2m4-7v12m5-15v18m5-14v10m4-7v4"/></svg>'
@@ -122,7 +123,7 @@ export function installMind({personal,disarm,notify}){
   text('eraseModel','Verileri sil');show(personal.saved?'Örnekler ve kişisel modeller silindi.':'Silme doğrulanamadı.')
  }
  $('modelReport').onclick=()=>{
-  const data=JSON.stringify({version:'15.0.4',kind:'TCN',...personal.summary()},null,2)
+  const data=JSON.stringify({version:'15.1.0',kind:'TCN',...personal.summary()},null,2)
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='Handestro_TCN_Ozet.json'
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)

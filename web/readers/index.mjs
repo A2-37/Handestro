@@ -106,7 +106,20 @@ export async function openDocument(file,mount,options={}) {
   shadow.append(sheet,scroller);
   let page=1,total=1,zoomLevel=100,source,observer,unwatch,content,stops=[];
   let disposed=false,revision=0,frame=0,lastState='',opening=true;
-  let textPanel,textBody;
+  let textPanel,textBody,textStatus='pdfLoading';
+  const textDefaults={pdfText:'Page text',pdfLoading:'Loading page text…',
+    pdfEmpty:'No extractable text on this page.',pdfError:'Page text could not be extracted.'};
+  function refreshTextLabels(){
+    if(!textPanel)return;
+    const labels=options.labels?.()||textDefaults;
+    textPanel.querySelector('summary').textContent=labels.pdfText;
+    if(textStatus)textBody.textContent=labels[textStatus];
+  }
+  function setPageText(status,value){
+    textStatus=status;
+    if(!status)textBody.textContent=value;
+    refreshTextLabels();
+  }
   const urls=[];
   const notify=()=>{
     const key=[page,total,zoomLevel].join('/');
@@ -165,7 +178,7 @@ export async function openDocument(file,mount,options={}) {
     if(disposed) return;
     const request=++revision;
     const requestedPage=page;
-    if(textBody)textBody.textContent='Loading page text…';
+    if(textBody)setPageText('pdfLoading');
     const x=(scroller.scrollLeft+scroller.clientWidth/2)/Math.max(1,scroller.scrollWidth);
     const y=(scroller.scrollTop+scroller.clientHeight/2)/Math.max(1,scroller.scrollHeight);
     source.cancel?.();
@@ -192,18 +205,17 @@ export async function openDocument(file,mount,options={}) {
           textPanel=document.createElement('details');
           textPanel.className='pdf-text';
           const summary=document.createElement('summary');
-          summary.textContent='Page text';
           textBody=document.createElement('pre');
           textBody.tabIndex=0;
           textBody.setAttribute('aria-live','polite');
           textPanel.append(summary,textBody);
         }
         if(!textPanel.isConnected)content.append(textPanel);
-        textBody.textContent='Loading page text…';
+        setPageText('pdfLoading');
         Promise.resolve().then(()=>source.text(requestedPage)).then(text=>{
-          if(!disposed&&request===revision)textBody.textContent=text||'No extractable text on this page.';
+          if(!disposed&&request===revision)setPageText(text?'':'pdfEmpty',text);
         },()=>{
-          if(!disposed&&request===revision)textBody.textContent='Page text could not be extracted.';
+          if(!disposed&&request===revision)setPageText('pdfError');
         });
       }
       if(reset) scroller.scrollTo(0,0);
@@ -276,7 +288,7 @@ export async function openDocument(file,mount,options={}) {
       get page(){return page}, get total(){return total}, get zoomLevel(){return zoomLevel},
       next:()=>go(page+1), previous:()=>go(page-1),home:()=>go(1),end:()=>go(total),
       goTo:go, zoom:delta=>setZoom(zoomLevel+10*Math.sign(delta)),
-      resetZoom:()=>setZoom(100), destroy,
+      resetZoom:()=>setZoom(100), refreshTextLabels, destroy,
     };
   } catch(e) {
     destroy();

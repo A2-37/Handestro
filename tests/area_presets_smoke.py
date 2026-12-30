@@ -16,6 +16,7 @@ def exercise(browser, origin):
     errors, ops = [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.add_init_script(MOCKS)
+    page.add_init_script("localStorage.setItem('ep15.language', JSON.stringify('tr'))")
 
     def api(route):
         request = route.request.post_data_json
