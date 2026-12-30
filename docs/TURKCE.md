@@ -5,7 +5,7 @@
 Paket imzasız olduğu için Windows SmartScreen açılışta uyarı gösterebilir. Bilgisayarında Microsoft Edge veya Google Chrome kurulu olmalı. Kamera modelleri ve belge okuyucuları pakete dahildir. GitHub’daki **Code → Download ZIP** ve **Source code** bağlantıları yalnızca kaynak kodunu içerir.
 
 1. Eski sürüm açıksa **F10** ile kapat. Yukarıdaki Windows ZIP’inin tamamını yeni bir klasöre çıkar. **Handestro.exe** dosyasını normal kullanıcı olarak çalıştır.
-2. İlk açılış İngilizcedir. Sağ üstteki sekiz dil arasından **Türkçe** seç. Masaüstü ve Sunum da Türkçe açılır. Diğer dillerde bu iki panel İngilizcedir. 3B araçlarının, Eğitim ve Öğrenme bölümlerinin bazı ekranları yalnızca Türkçedir. İlk üç slaytta kamerayı açmadan düğmeleri ve ok tuşlarını dene.
+2. İlk açılış İngilizcedir. Sağ üstteki sekiz dil arasından **Türkçe** seç. [Güncel kaynak koddan derlenen uygulamada](BUILDING.md) Masaüstü, Sunum, 3B Sunumlar, 3B Stüdyo, Eğitim ve Öğrenme de Türkçe açılır. Diğer dil seçimlerinde bu ekranlar İngilizce açılır. v15.1.0 indirme paketindeki 3B araçları, Eğitim ve Öğrenme hâlâ Türkçedir. İlk üç slaytta kamerayı açmadan düğmeleri ve ok tuşlarını dene.
 3. **Dosya aç** ile HTML, HTM, PDF, PPTX, DOCX veya DOC seç. Dosyayı sürükleyip bırakabilirsin. **Etkileşimli HTML** yalnızca güvendiğin, kodu ve görselleri kendi içinde bulunan HTML sunumları içindir. Geçişler sunumun desteklediği tuş ve düğmelere bağlıdır.
 4. **Hareket rehberi** ile her modun hareketlerini gör. **Kamerayı başlat** kamerayı başlatır. F8 belge kamerasını kapatır, klasik modda kontrolü durdurur. F10 Windows’ta uygulamayı kapatır.
 5. Üstteki düğmelerden çalışma modunu seç. Klasik panelde **Belgelere dön** ile ana ekrana gelirsin. Panel değiştirince açık belge kapanır. **F5** ile yenilediğinde uygulama açık kalır. Kamera ve dış kontrol durur. Belgeni tekrar açman gerekir. Bu sürüm mikrofon kullanmaz.
@@ -64,7 +64,7 @@ Kendi sağına ve soluna göre hareket et. İki yönü de aynı elle veya el de�
 
 ## Eğitim
 
-- Üstte **Eğitim** düğmesine bas. Kişisel eğitim penceresi Türkçedir. Örneğin 150 cm ve Harici USB seçebilir, hazır olduğunda **Kamerayı aç ve başla** diyebilirsin.
+- Üstte **Eğitim** düğmesine bas. Örneğin 150 cm ve Harici USB seçebilir, hazır olduğunda **Kamerayı aç ve başla** diyebilirsin.
 - Dokuz adımın ilk iki turunda beş komut ve dört doğal hareket gösterilir. Üçüncü tur sınamadır. TCN seçeneğini açarsan hareket örnekleri bu cihazda tutulabilir. Eğitimden sonra **Öğrenme** bölümünde model durumunu, örnekleri ve düzeltme seçeneklerini görebilirsin.
 - Klasik paneldeki profil ve TCN, Belgeler ekranındaki bağımsız hareket denetiminden ayrıdır. Özel işaretler için Belgeler ekranında **Onaylı el hareketleri → Hareketleri kişiselleştir** yolunu kullan.
 - İki denemenin sonuç JSON dosyalarını karşılaştırmak için paketteki **Kamera_Karsilastirma.html** (kaynak sürümünde **tools** klasöründe) dosyasını tarayıcıda aç.

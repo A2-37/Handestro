@@ -52,6 +52,7 @@ jobs:
       - run: python tests/documents_layout.py
       - run: python tests/area_presets_smoke.py
       - run: python tests/locale_smoke.py
+      - run: python tests/workspaces_smoke.py
       - run: python -m unittest discover -s tests
       - name: Test the embedded viewer, real model and reload with synthetic video
         env:

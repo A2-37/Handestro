@@ -66,7 +66,7 @@ function coachRig(t,options={}){
  let stamp=0
  replace('performance',{now:()=>stamp})
  t.after(()=>{for(const [key,d] of old)d?Object.defineProperty(globalThis,key,d):delete globalThis[key]})
- const coach=createCoach({camera:()=>true,start:()=>{},hand:()=>'any',info:()=>{},...options})
+ const coach=createCoach({language:'tr',camera:()=>true,start:()=>{},hand:()=>'any',info:()=>{},...options})
  coach.open();get('autoNext').checked=true
  get('distanceCm').valueAsNumber=150
  get('goLearn').onclick()
@@ -238,4 +238,70 @@ test('All 27 clips receive independent camera summaries and only the validation 
  }
  const pinch=r.details.find(d=>d.step==='pinch')
  assert.equal(pinch.diagnostics.nearTipsFrames,pinch.count)
+})
+
+test('English lesson, repair and saved-profile reports translate the UI without changing recorded data',t=>{
+ const notices=[]
+ const {get,coach,feed,play,memory}=coachRig(t,{language:'en',info:msg=>notices.push(msg)})
+ const text=node=>[node.textContent,...node.children.map(text)].join(' ')
+ function checkReport(){
+  const visible=['outcome','summary','metrics','results','confusions','modelInfo'].map(id=>text(get(id))).join('\n')
+  assert.doesNotMatch(visible,/[çğıİöşüÇĞÖŞÜ]|\{\w+\}|\b(?:undefined|null|NaN)\b/)
+  assert.match(visible,/No input was sent to Windows/)
+  assert.match(visible,/Forward and back measurements/)
+  assert.match(visible,/Pinch measurements/)
+  assert.match(visible,/Raw matches/)
+  assert.match(visible,/Natural movement/)
+  return visible
+ }
+ assert.match(get('instruction').textContent,/index finger/)
+ const prompts=new Map()
+ for(let i=0;i<1000&&get('lesson').dataset.step!=='talk';i++){
+  const {step}=get('lesson').dataset
+  prompts.set(step,get('prompt').textContent)
+  feed(step)
+ }
+ assert.equal(prompts.get('next'),'Forward · Right to left')
+ assert.equal(prompts.get('prev'),'Back · Left to right')
+ assert.equal(get('prompt').textContent,'Talking')
+ for(let i=0;i<170;i++)feed('pinch')
+ assert.match(get('coachText').textContent,/Release the pinch/)
+ for(let i=0;i<10;i++)feed('fist')
+ for(let i=0;i<8;i++)feed(null)
+ const seen=new Set()
+ play(true,step=>{
+  seen.add(step)
+  const copy=['prompt','round','instruction','captureStatus','coachText'].map(id=>get(id).textContent).join(' ')
+  assert.doesNotMatch(copy,/[çğıİöşüÇĞÖŞÜ]|\{\w+\}|\bundefined\b/)
+ })
+ assert.equal(seen.size,9)
+ const failed=checkReport()
+ assert.match(failed,/7 \/ 9 · Profile unchanged/)
+ assert.match(failed,/Practice missed gestures to replace 4 training recordings/)
+ assert.match(failed,/Round 1 · Talking.*Lost sight of your hand/)
+ assert.equal(get('repairTraining').textContent,'Practice missed gestures')
+ const [saved]=JSON.parse(memory.get(historyKey))
+ assert.equal(saved.details.find(d=>d.step==='talk').title,'Konuşma')
+ assert.ok(saved.session.retryReasons.some(r=>r.reason.includes('kayboldu')))
+ get('repairTraining').onclick()
+ assert.equal(get('round').textContent,'Round 1 · Practice missed gestures')
+ play()
+ assert.match(checkReport(),/9 \/ 9 · Profile ready/)
+ get('keep').onclick()
+ assert.match(notices.at(-1),/Personal filter on/)
+ const before=memory.get('elpilot.personal.12.2')
+ coach.open()
+ get('testSaved').onclick()
+ play()
+ assert.match(checkReport(),/Saved profile tested/)
+ assert.equal(memory.get('elpilot.personal.12.2'),before)
+})
+
+test('English guidance covers uncertain frames and reversed or incomplete swipes',()=>{
+ const pinch={step:'pinch',count:12,diagnostics:{unknownReasons:{pinchGap:11}}}
+ assert.match(guidance({...pinch,abstained:1},null,'en'),/^1 unclear frame\. The gap/)
+ assert.match(guidance({...pinch,abstained:10},null,'en'),/^10 unclear frames\./)
+ const swipe={step:'prev',swipe:true,transitions:[]}
+ assert.match(guidance(swipe,{oppositeFrames:8,expectedFrames:1},'en'),/Swipe from left to right\./)
+ assert.match(guidance(swipe,{oppositeFrames:0,expectedFrames:1,readyPairs:0},'en'),/Starting pose missed/)
 })

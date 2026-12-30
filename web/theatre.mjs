@@ -1,3 +1,4 @@
+import {lang,localize,percentage} from './classic-language.mjs'
 import {describePipeline,pipelineName} from './camera-plan.mjs'
 import {Tracker,explain} from './tracking.mjs'
 import {SceneHands,TargetHold} from './scene-hands.mjs'
@@ -8,9 +9,10 @@ import {initIcons,icon} from './pictograms.mjs'
 const $=s=>document.getElementById(s)
 const title=Object.create(null)
 const write=(el,value)=>{if(el.textContent!==value)el.textContent=value}
+const showText=(el,value)=>write(el,localize(value))
 const pct=v=>Math.round(v*100)+'%'
 const pressed=(el,b)=>el.setAttribute('aria-pressed',String(b))
-const label=(el,text)=>{el.title=text;el.setAttribute('aria-label',text)}
+const label=(el,text)=>{text=localize(text);el.title=text;el.setAttribute('aria-label',text)}
 const keys={ArrowRight:'next',ArrowLeft:'prev',' ':'play',r:'reset',t:'tags','+':'in','-':'out'}
 
 // The theatre has its own camera owner. It has no way to arm the Windows
@@ -30,7 +32,7 @@ export function createTheatre({beforeOpen,onClose,token,settings,host,error,pers
  function post(s){host?.postMessage(s)}
  function toast(msg='',ms=3000){
   clearTimeout(toastTimer)
-  write(notice,msg);notice.hidden=!msg
+  showText(notice,msg);notice.hidden=!msg
   if(msg&&ms)toastTimer=setTimeout(()=>{notice.hidden=true},ms)
  }
  function send(command){
@@ -58,18 +60,18 @@ export function createTheatre({beforeOpen,onClose,token,settings,host,error,pers
  function sync(){
   const state=!stream?'off':!hasResult||hands.paused?'wait':'on'
   $('epStrip').dataset.state=state
-  write(status,!stream?'Kamera kapalı':!hasResult?'Hazırlanıyor':hands.hard?'Kontrol durdu':hands.paused?'Beklemede · Kamera açık':'El kontrolü açık')
-  if(!stream)write(pose,fallback?'3B için grafik hızlandırma gerekiyor':'Fare veya klavye ile yönet')
-  else if(!hasResult)write(pose,waiting)
+  showText(status,!stream?'Kamera kapalı':!hasResult?'Hazırlanıyor':hands.hard?'Kontrol durdu':hands.paused?'Beklemede · Kamera açık':'El kontrolü açık')
+  if(!stream)showText(pose,fallback?'3B için grafik hızlandırma gerekiyor':'Fare veya klavye ile yönet')
+  else if(!hasResult)showText(pose,waiting)
   $('epPower').classList.toggle('running',!!stream)
-  $('epPower').querySelector('span').textContent=stream?'Kamerayı kapat':'Kamerayı aç'
+  $('epPower').querySelector('span').textContent=localize(stream?'Kamerayı kapat':'Kamerayı aç')
   label($('epPower'),stream?'Kamerayı tamamen kapat':'El kontrolünü başlat')
   icon($('epPower').querySelector('i'),stream?'off':'camera')
   $('epTurn').hidden=!stream||fallback
   $('epView').disabled=!stream
   $('epSelect').disabled=!stream
   $('epPause').disabled=!stream
-  $('epPause').querySelector('span').textContent=hands.paused?'Sürdür':'Beklet'
+  $('epPause').querySelector('span').textContent=localize(hands.paused?'Sürdür':'Beklet')
   icon($('epPause').querySelector('i'),hands.paused?'play':'pause')
   const next=!stream?'off':hands.paused?'scene-wait':'scene'
   if(next!==lastState){lastState=next;post(next)}
@@ -106,7 +108,7 @@ export function createTheatre({beforeOpen,onClose,token,settings,host,error,pers
   if(!stream||!active())return
   if(hands.hard&&hard)return
   hands.setPaused(true,hard);clearMotion();sync()
-  write(pose,hard?'Sürdür düğmesiyle devam et':'Sürdürmek için avucunu ortada tut')
+  showText(pose,hard?'Sürdür düğmesiyle devam et':'Sürdürmek için avucunu ortada tut')
  }
  async function start(){
   if(!active()||stream||!ready)return
@@ -132,7 +134,7 @@ export function createTheatre({beforeOpen,onClose,token,settings,host,error,pers
    if(!pointChild){dwell.reset();lastPoint=t;laser.style.setProperty('--pct','0%')}
    pointChild=true;mark(null)
    send({type:'point',x:(x-rect.left)/rect.width,y:(y-rect.top)/rect.height,t,select:selection,rotate:pointTurn})
-   if(!lastTarget)write(pose,selection?'İşaretçi · Seçmek için düğmede bekle':'İşaretçi')
+   if(!lastTarget)showText(pose,selection?'İşaretçi · Seçmek için düğmede bekle':'İşaretçi')
   }else{
    if(pointChild)send({type:'clear'})
    pointChild=false;lastTarget=null;lastPoint=-1
@@ -140,7 +142,7 @@ export function createTheatre({beforeOpen,onClose,token,settings,host,error,pers
    const held=dwell.step(selection&&b?(b.dataset.cmd||'full'):null,q.x,q.y,t)
    laser.style.setProperty('--pct',pct(held.progress))
    if(held.click){const text=b.title;command(b.dataset.cmd||'full');if(b!==$('epTurn'))toast(text,850)}
-   write(pose,b?.title||'İşaretçi')
+   showText(pose,b?.title||'İşaretçi')
   }
  }
  function drawPreview(r,h){
@@ -169,15 +171,15 @@ export function createTheatre({beforeOpen,onClose,token,settings,host,error,pers
   // A loaded but overloaded inference worker should never look like a frozen
   // download. Leave the elapsed-time gate intact and keep controls manual.
   if(!hasResult&&!fresh&&tr.frames>=3){
-   write(status,'Güncel kare bekleniyor')
+   showText(status,'Güncel kare bekleniyor')
    waiting='İşleme yavaş · Ayarlarda Klasik çözünürlük veya Standart modu dene'
-   write(pose,waiting)
+   showText(pose,waiting)
   }
   const s=stats.add(r,now)
-  if(s?.fps){write(speed,(r.pipeline?.active==='fallback'?'Yedek':pipelineName(r.pipeline))+' · '+s.fps+' FPS');speed.title=describePipeline(r,video)+' · '+tr.backend+' · '+telemetry(s)}
+  if(s?.fps){write(speed,localize(r.pipeline?.active==='fallback'?'Yedek':pipelineName(r.pipeline))+' · '+s.fps+' FPS');speed.title=describePipeline(r,video,lang)+' · '+tr.backend+' · '+telemetry(s,lang)}
   if(!fresh||!ready||!guide.hidden||document.hidden){
    personal?.reset();clearMotion();hands.switch.update([],now);drawPreview(r,[])
-   if(!fresh&&hasResult)write(pose,'Güncel görüntü bekleniyor')
+   if(!fresh&&hasResult)showText(pose,'Güncel görüntü bekleniyor')
    return
   }
   if(r.ts<=lastFrame)return
@@ -189,7 +191,7 @@ export function createTheatre({beforeOpen,onClose,token,settings,host,error,pers
   if(o.toggled){clearMotion();sync();toast(hands.paused?'El kontrolü beklemede · Kamera açık':'El kontrolü açık',1600)}
   $('epHold').style.width=pct(o.progress)
   if(o.pointer)point(o.pointer,r.ts)
-  else {clearLaser();write(pose,o.pose)}
+  else {clearLaser();showText(pose,o.pose)}
   for(let j=0;j<grips.length;j++){
    const el=grips[j],q=o.points[j]
    el.hidden=!q||hands.paused||!o.pose.includes('Döndür')
@@ -211,13 +213,13 @@ export function createTheatre({beforeOpen,onClose,token,settings,host,error,pers
  }
  const watch=setInterval(()=>{
   if(stream&&hasResult&&lastFrame>=0&&performance.now()-lastFrame>600){
-   clearMotion();lastFrame=-1;write(pose,'Görüntü bekleniyor')
+   clearMotion();lastFrame=-1;showText(pose,'Görüntü bekleniyor')
   }
  },360)
  function updateState(m){
   const known=Number.isInteger(m.page)&&m.page>=1&&m.page<=m.total&&Number.isInteger(m.total)&&m.total<10000
   write($('epStep'),known?m.page+' / '+m.total:'—')
-  write($('epZoom'),Number.isFinite(m.zoom)&&m.zoom>0&&m.zoom<100?'%'+Math.round(m.zoom*100):'—')
+  write($('epZoom'),Number.isFinite(m.zoom)&&m.zoom>0&&m.zoom<100?percentage(Math.round(m.zoom*100)):'—')
   modelOnly=m.focus===true
   $('epScroll').hidden=!m.canUp&&!m.canDown
   for(const el of commands){
@@ -253,13 +255,16 @@ export function createTheatre({beforeOpen,onClose,token,settings,host,error,pers
    if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})
    full=!!document.fullscreenElement
   }
+  syncFull()
+ }
+ function syncFull(){
   icon($('epFull').querySelector('i'),full?'fit':'full')
   label($('epFull'),full?'Tam ekrandan çık':'Tam ekran')
  }
  function help(on){
   guide.hidden=!on;$('epHelp').setAttribute('aria-expanded',String(on))
   clearMotion()
-  if(on)write(pose,'Rehber açık · Hareketler bekletiliyor')
+  if(on)showText(pose,'Rehber açık · Hareketler bekletiliyor')
   else if(!stream)sync()
  }
  function close(){
@@ -272,9 +277,9 @@ export function createTheatre({beforeOpen,onClose,token,settings,host,error,pers
   if((!file&&!title[id])||active()||!beforeOpen())return
   const serial=++show
   ready=false;fallback=false;modelOnly=false;selection=true;lastState='';lastFrame=-1
-  pressed($('epSelect'),true);write($('epSelect').querySelector('span'),'Seçim açık')
-  $('epWait').hidden=false;write($('epWait').querySelector('b'),'Sunum açılıyor…')
-  write($('epName'),title[id]||file?.name||'HTML sunumu')
+  pressed($('epSelect'),true);showText($('epSelect').querySelector('span'),'Seçim açık')
+  $('epWait').hidden=false;showText($('epWait').querySelector('b'),'Sunum açılıyor…')
+  write($('epName'),title[id]||file?.name||localize('HTML sunumu'))
   dialog.showModal();help(false);sync();$('epBack').focus()
   $('epPower').disabled=true
   for(const el of commands)el.disabled=true
@@ -322,7 +327,8 @@ export function createTheatre({beforeOpen,onClose,token,settings,host,error,pers
    }else if(m?.type==='ep-hover'&&pointChild&&m.t>=lastPoint&&m.t>=delivered&&m.t<=lastFrame){
     delivered=m.t
     if(Number.isFinite(m.progress))laser.style.setProperty('--pct',pct(Math.min(1,Math.max(0,m.progress))))
-    lastTarget=typeof m.label==='string'?m.label.slice(0,56):''
+    lastTarget=m.hint==='rotate'?localize('İşaretle döndür · Bırakmak için parmağını indir'):
+     m.hint==='inspect'?localize('İncele'):typeof m.label==='string'?m.label.slice(0,56):''
     if(lastTarget)write(pose,lastTarget)
    }else if(m?.type==='ep-stop'&&m.key==='F8'){pause()}
    else if(m?.type==='ep-full'&&id!=='file')fullMode(!full)
@@ -332,7 +338,7 @@ export function createTheatre({beforeOpen,onClose,token,settings,host,error,pers
   dialog.addEventListener('close',()=>window.removeEventListener('message',messages),{once:true})
   loadTimer=setTimeout(()=>{
    if(!ready&&serial===show){
-    write($('epWait').querySelector('b'),'Sunum başlatılamadı. Geri dönerek başka bir dosya seçebilirsin.')
+    showText($('epWait').querySelector('b'),'Sunum başlatılamadı. Geri dönerek başka bir dosya seçebilirsin.')
    }
   },12000)
   viewport.prepend(next)
@@ -389,13 +395,13 @@ export function createTheatre({beforeOpen,onClose,token,settings,host,error,pers
   selection=!selection;clearMotion()
   if(!selection)setTurn(false)
   pressed($('epSelect'),selection)
-  write($('epSelect').querySelector('span'),selection?'Seçim açık':'Yalnızca işaretçi')
+  showText($('epSelect').querySelector('span'),selection?'Seçim açık':'Yalnızca işaretçi')
  }
  $('epFull').onclick=()=>fullMode(!full)
  $('epHelp').onclick=()=>help(guide.hidden)
  $('epDismiss').onclick=()=>help(false)
  document.addEventListener('fullscreenchange',()=>{
-  if(!host&&active()){full=!!document.fullscreenElement;icon($('epFull').querySelector('i'),full?'fit':'full')}
+  if(!host&&active()){full=!!document.fullscreenElement;syncFull()}
  })
  dialog.addEventListener('cancel',e=>{
   e.preventDefault();if(!guide.hidden)help(false);else if(modelOnly)command('focus');else if(full)fullMode(false);else close()

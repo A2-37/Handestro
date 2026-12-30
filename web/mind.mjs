@@ -1,4 +1,4 @@
-import {localize} from './classic-language.mjs'
+import {lang,localize,formatText,translateControls} from './classic-language.mjs'
 import {ready} from './personal.mjs'
 import {names} from './sequence.mjs'
 
@@ -10,8 +10,9 @@ const reason={
  'missing-class':'Önceki modeldeki hareketlerden biri için örnek eksik.',error:'Eğitim tamamlanamadı. Tekrar dene.'
 }
 const $=id=>document.getElementById(id)
-const text=(id,value)=>{if(id==='mindHint'||id==='mindCount')value=localize(value);if($(id).textContent!==value)$(id).textContent=value}
-const score=m=>m?m.correct+' / '+m.count+' doğru · '+m.falseCommands+' yanlış komut':''
+const text=(id,value)=>{value=localize(value);if($(id).textContent!==value)$(id).textContent=value}
+const score=m=>m.correct+' / '+m.count+' '+localize('doğru')+' · '+
+ (m.falseCommands===1?localize('1 yanlış komut'):m.falseCommands+' '+localize('yanlış komut'))
 const label=x=>names[x?.label]||'Belirsiz'
 const wave='<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="M3 11v2m4-7v12m5-15v18m5-14v10m4-7v4"/></svg>'
 const labels=Object.keys(names)
@@ -45,6 +46,8 @@ export function installMind({personal,disarm,notify}){
  </dialog>`)
  let frozen=null,confirmUntil=0,notice='',until=0
  const dialog=$('mind')
+ translateControls(document.querySelector('.mindbar'))
+ translateControls(dialog)
  function show(msg,ms=3200){
   notice=msg;until=performance.now()+ms;text('mindHint',msg);notify(msg)
   if(dialog.open)text('fixResult',msg)
@@ -76,12 +79,15 @@ export function installMind({personal,disarm,notify}){
   text('mindCount',!s.saved?'Kayıt sorunu':s.busy?'Sınanıyor':using?'TCN '+s.number:!s.collect?'Kapalı':s.total+' örnek')
   quick()
   $('coachLearn').checked=s.collect;$('coachLearn').disabled=!!personal.readError
-  text('learningNote','9 adım temel profili sınar. TCN ayrı değerlendirilir. '+(!s.saved?'Yerel kayıt sorunu var.':s.busy?'Yeni model sınanıyor.':(s.collect?s.total+' örnek var.':'Öğrenme kapalı.')+' Ayrıntılar için Öğrenme’yi aç.'))
+  const note=!s.saved?localize('Yerel kayıt sorunu var.'):s.busy?localize('Yeni model sınanıyor.'):
+   (s.collect?formatText(s.total===1?'1 örnek var.':'{count} örnek var.',{count:s.total}):localize('Öğrenme kapalı.'))+
+   ' '+localize('Ayrıntılar için Öğrenme’yi aç.')
+  text('learningNote',localize('9 adım temel profili sınar. TCN ayrı değerlendirilir.')+' '+note)
   if(!dialog.open)return
-  const active=s.number?'TCN '+s.number+' · '+(s.apply?'Etkin':'Devre dışı'):'Temel denetim etkin'
+  const active=s.number?'TCN '+s.number+' · '+localize(s.apply?'Etkin':'Devre dışı'):'Temel denetim etkin'
   text('mindState',active+(s.score?'   /   '+score(s.score):''))
   text('mindNote',s.busy?'Yeni model ayrı örneklerle sınanıyor…':reason[s.last?.reason]||'Eğitimde veya kontrol sırasında örnek topla.')
-  text('mindStats',s.last?.after&&s.last.reason!=='accepted'?'Son aday · '+score(s.last.after):s.labels.length?'Öğrenilenler · '+s.labels.map(k=>names[k]).join(', '):'')
+  text('mindStats',s.last?.after&&s.last.reason!=='accepted'?'Son aday · '+score(s.last.after):s.labels.length?'Öğrenilenler · '+s.labels.map(k=>localize(names[k])).join(', '):'')
   $('autoLearn').checked=s.collect;$('useModel').checked=s.apply
   $('autoLearn').disabled=$('useModel').disabled=!!personal.readError
   $('mindWarn').hidden=s.saved
@@ -91,7 +97,7 @@ export function installMind({personal,disarm,notify}){
   $('fixPose').disabled=$('realPose').disabled=!s.collect||!frozen
   for(const k of labels){
    const row=$('count-'+k),c=s.counts[k]
-   const cells=[c.auto,c.train-c.auto,c.test,ready(c)?'Hazır':'Eksik']
+   const cells=[c.auto,c.train-c.auto,c.test,localize(ready(c)?'Hazır':'Eksik')]
    cells.forEach((v,i)=>row.cells[i+1].textContent=v)
    row.classList.toggle('met',ready(c))
   }
@@ -125,7 +131,7 @@ export function installMind({personal,disarm,notify}){
  $('modelReport').onclick=()=>{
   const data=JSON.stringify({version:'15.1.0',kind:'TCN',...personal.summary()},null,2)
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='Handestro_TCN_Ozet.json'
+  a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=lang==='tr'?'Handestro_TCN_Ozet.json':'Handestro_TCN_Summary.json'
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }
  const timer=setInterval(quick,350)

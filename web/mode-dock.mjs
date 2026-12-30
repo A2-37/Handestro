@@ -125,8 +125,6 @@ export function installDock({changePanel,local,signs}){
   for(const button of buttons){
    const id=button.dataset.panel
    if(id!=='training')button.querySelector('span').textContent=t(id)
-   const secondary=button.querySelector('small')
-   if(secondary)secondary.hidden=language==='tr'||id==='desktop'||id==='slides'
   }
   dock.setAttribute('aria-label',t('title'))
   book.querySelector('span').textContent=t('book')

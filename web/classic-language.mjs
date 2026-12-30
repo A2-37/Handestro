@@ -1,6 +1,9 @@
 // Turkish is the source language of the classic controls. Only interface
 // strings go through this catalogue. Never translate names typed by the user.
+import {viewer,studio,learning,training,reports} from './workspace-text.mjs'
+
 export const english={
+  ...viewer,...studio,...learning,...training,...reports,
   "Gövde takibi dosyaları eksik. Ayarlar’dan gövde takibini kapat veya yeniden derlemeden önce node scripts/setup.mjs komutunu çalıştır.": "Body tracking files are missing. Turn off body tracking in Settings or run node scripts/setup.mjs before rebuilding.",
   "Kişisel filtre açık": "Personal filter on",
   "Kişisel filtre kapalı": "Personal filter off",
@@ -323,9 +326,19 @@ export function localize(text,language=lang){
  if(text.includes(' · '))return text.split(' · ').map(part=>localize(part.trim(),language)).join(' · ')
  const sample=text.match(/^(.+) örneği (zaten )?kaydedildi\.$/)
  if(sample)return localize(sample[1],language)+(sample[2]?' sample already saved.':' sample saved.')
+ if(text==='1 örnek')return '1 sample'
  if(/^\d+ örnek$/.test(text))return text.replace(' örnek',' samples')
  return text
 }
+// Translate the complete sentence before inserting values. A value can be a
+// user-supplied name, so it must never be looked up in the catalogue.
+export function formatText(template,values,language=lang){
+ return localize(template,language).replace(/\{(\w+)\}/g,(_,key)=>values[key])
+}
+export function percentage(value,language=lang){
+ return language==='tr'?'%'+value:value+'%'
+}
+// Only visit UI templates, before inserting deck titles, filenames or saved names.
 export function translateControls(root){
  if(!root||lang==='tr')return
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
@@ -333,8 +346,8 @@ export function translateControls(root){
   const label=n.data.trim()
   if(Object.hasOwn(english,label))n.data=n.data.replace(label,english[label])
  }
- for(const el of [root,...root.querySelectorAll('[title],[aria-label]')]){
-  for(const attr of ['title','aria-label']){
+ for(const el of [root,...root.querySelectorAll('[title],[aria-label],[placeholder],[alt]')]){
+  for(const attr of ['title','aria-label','placeholder','alt']){
    if(el.hasAttribute(attr))el.setAttribute(attr,localize(el.getAttribute(attr)))
   }
  }

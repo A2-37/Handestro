@@ -1,3 +1,5 @@
+import {lang,localize,formatText} from './classic-language.mjs'
+import {cameraTypeName} from './report.mjs'
 // Only publicResult() reports belong here. This store never reads or changes
 // the separate profile, even when a training run fails or old reports age out.
 export const historyKey='elpilot.results.v1'
@@ -92,25 +94,27 @@ function action(text,label,click){
  b.type='button';b.className='link';b.ariaLabel=label;b.onclick=click
  return b
 }
-function download(r){
+function download(r,language){
  const a=el('a')
  const cm=Number(r.session.distanceCm)
  const date=new Date(r.session.finishedAt).toISOString().replace(/[-:.]/g,'')
- a.download='Handestro_Sonuc'+(cm>0?'_'+cm+'cm':'')+'_'+date+'.json'
+ a.download=(language==='tr'?'Handestro_Sonuc':'Handestro_Result')+(cm>0?'_'+cm+'cm':'')+'_'+date+'.json'
  const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}))
  a.href=url;a.click()
  setTimeout(()=>URL.revokeObjectURL(url),4000)
 }
 
-export function installHistory(){
+export function installHistory(language=lang){
+ const t=text=>localize(text,language)
+ const format=(template,values)=>formatText(template,values,language)
  const store=createArchive()
  const box=el('details','resultHistory'),summary=el('summary','historyTitle')
- const note=el('p','historyInfo','Son 10 sonuç bu panelde saklanır. Geçmişi silmek kişisel profilini etkilemez.')
+ const note=el('p','historyInfo',t('Son 10 sonuç bu panelde saklanır. Geçmişi silmek kişisel profilini etkilemez.'))
  const rows=el('div','historyRows'),message=el('p','historyError')
  const notice=el('p','historyNotice')
  notice.role=message.role='status'
- const clear=action('Geçmişi sil','Tüm sonuç geçmişini sil',()=>{
-  if(confirm('Bu paneldeki tüm sonuç kayıtları silinsin mi?'))refresh(!store.clear())
+ const clear=action(t('Geçmişi sil'),t('Tüm sonuç geçmişini sil'),()=>{
+  if(confirm(t('Bu paneldeki tüm sonuç kayıtları silinsin mi?')))refresh(!store.clear())
  })
  clear.id='clearHistory'
  box.append(summary,note,rows,message,clear)
@@ -120,25 +124,25 @@ export function installHistory(){
   const data=store.list()
   rows.replaceChildren()
   const n=data.rows.length
-  summary.textContent='Sonuç geçmişi · '+(n?n+' kayıt':'Son 10 sonuç otomatik saklanır')
+  summary.textContent=t('Sonuç geçmişi')+' · '+(n?format(n===1?'1 kayıt':'{count} kayıt',{count:n}):t('Son 10 sonuç otomatik saklanır'))
   clear.hidden=!n&&!data.readError
-  message.textContent=failed?'Silme işlemi tamamlanamadı.':
+  message.textContent=t(failed?'Silme işlemi tamamlanamadı.':
     data.readError?'Geçmiş okunamadı. Sonuçlarını pencereyi kapatmadan indir.':
-    data.temporary.length?'Geçici kayıtları pencereyi kapatmadan indir.':''
+    data.temporary.length?'Geçici kayıtları pencereyi kapatmadan indir.':'')
   message.hidden=!message.textContent
   for(const r of data.rows){
    const s=r.session,temporary=data.temporary.includes(id(r))
-   const stamp=new Date(s.finishedAt).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'medium'})
+   const stamp=new Date(s.finishedAt).toLocaleString(language==='tr'?'tr-TR':'en',{dateStyle:'short',timeStyle:'medium'})
    const score=el('b','',r.correct+' / '+r.total)
    score.className=r.passed?'pass':'retry'
    const description=el('div')
    const kind=r.checkOnly?'Profil sınaması':s.repairs?.length?'Düzeltme':'Eğitim'
-   const label=[stamp,kind,s.distanceCm&&s.distanceCm+' cm',s.cameraTypeName,temporary&&'Geçici'].filter(Boolean).join(' · ')
+   const label=[stamp,t(kind),s.distanceCm&&s.distanceCm+' cm',cameraTypeName(s,language),temporary&&t('Geçici')].filter(Boolean).join(' · ')
    description.append(el('span','',label))
-   const get=action('JSON indir',stamp+' tarihli sonucu indir',()=>download(r))
+   const get=action(t('JSON indir'),format('{stamp} tarihli sonucu indir',{stamp}),()=>download(r,language))
    get.dataset.download=''
-   const del=action('Sil',stamp+' tarihli sonucu sil',()=>{
-    if(confirm(stamp+' tarihli sonuç silinsin mi?'))refresh(!store.remove(r))
+   const del=action(t('Sil'),format('{stamp} tarihli sonucu sil',{stamp}),()=>{
+    if(confirm(format('{stamp} tarihli sonuç silinsin mi?',{stamp})))refresh(!store.remove(r))
    })
    del.dataset.remove=''
    const row=el('div')
@@ -149,8 +153,8 @@ export function installHistory(){
  function save(report){
   const ok=store.save(report)
   notice.className=ok?'stored':'temporary'
-  notice.textContent=ok?'Sonuç bu panelde kaydedildi. Eğitim sekmesindeki “Sonuç geçmişi” bölümünden indirebilirsin.':
-   'Otomatik kayıt yapılamadı. Bu pencereyi kapatmadan “Sonucu indir”i seç.'
+  notice.textContent=t(ok?'Sonuç bu panelde kaydedildi. Eğitim sekmesindeki “Sonuç geçmişi” bölümünden indirebilirsin.':
+   'Otomatik kayıt yapılamadı. Bu pencereyi kapatmadan “Sonucu indir”i seç.')
   return ok
  }
  return {save,refresh}

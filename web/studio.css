@@ -42,3 +42,11 @@
  #studio #studioTech{order:3;font-size:.7rem}
  #studio .gyro-info span{padding:5px 8px;font-size:.75rem}
 }
+/* Leave room for both lines of keyboard help on short laptop displays. */
+@media(min-width:760px) and (max-height:700px){
+ #studio .gyro-top{padding:10px 18px}
+ #studio canvas{height:clamp(230px,50vh,350px)}
+ #studio .gyro-guide{margin:10px 18px;gap:18px}
+ #studio .gyro-tools{padding:8px 18px}
+ #studio #gyro-keys{flex:1 1 250px;line-height:1.35}
+}

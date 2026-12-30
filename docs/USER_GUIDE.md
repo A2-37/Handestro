@@ -16,6 +16,12 @@ Compare the entire hash with the ZIP entry in the downloaded list. If they diffe
 
 Close a running copy with **F10**. Extract the entire archive to a new folder and open **Handestro.exe** as a standard user. The optional WebView2 shell is built separately. If you installed it, use `.\Handestro.exe --browser` in PowerShell to open the browser edition.
 
+## Choose a language
+
+Use the language menu in Documents. In [builds from main](BUILDING.md), **Türkçe** opens Desktop, Slides, the 3D viewer, 3D Studio, Training and Learning in Turkish. All other choices open these tools in English. Use **Back to Documents** to change the language. Presentation text, filenames, personal profiles and saved results stay unchanged.
+
+The v15.1.0 Windows download still shows the 3D tools, Training and Learning in Turkish.
+
 ## Read or present
 
 ![Practice slides, navigation and camera controls](preview.png)
@@ -65,6 +71,13 @@ Use **Slides** for a presentation that accepts arrow keys. Start control, bring 
 In Desktop, choose **Set movement area** and point steadily at the upper-left and then the lower-right corner for one second each. After a tracking gap or a hand switch, hold still again at the current corner. Escape cancels and keeps the previous area. Adjust **Dwell time** in the Desktop gesture guide if you use dwell clicking.
 
 An explicit camera selection is remembered when browser storage is available. Use **Settings → Camera → Save** in the classic panels. Changing cameras resets the movement area. Save normal and 2× areas under **Movement area presets**. After changing cameras, save settings, reopen them and select **Apply** while control is paused. A missing 2× area uses the default. Presets stay local and are excluded from profile exports. The camera type in Training describes a test for its report.
+
+## Practice and train
+
+- Open **3D Studio** to practice with the gyroscope. Focus the model with Tab. Use the arrow keys to rotate, Q and E to roll, and + and − to zoom. Select **Separate parts** to see the pieces or **Reset** to start over. The camera starts off.
+- In **3D viewer**, select **Open HTML** to load a trusted, self-contained presentation. Use **Gesture guide** for controls. Support for scene changes and rotation depends on the file.
+- Open **Training** for nine steps per round. The first two rounds teach the profile and the third tests it. Select **Practice missed gestures** if available, or **Use profile** to save a passing profile. Use **Result history** for reports and **Profile backup** to transfer a profile. Imported profiles start with the filter off.
+- In **Learning**, review local samples, correct a recent gesture or test a personal model. **Delete data** requires confirmation and keeps your training profile. Personalizing Deliberate gestures in Documents is a separate setting.
 
 ## Privacy and limits
 

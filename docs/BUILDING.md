@@ -63,6 +63,7 @@ python tests/camera_smoke.py
 python tests/documents_layout.py
 python tests/area_presets_smoke.py
 python tests/locale_smoke.py
+python tests/workspaces_smoke.py
 ```
 
 Set `HANDESTRO_BROWSER_TEST=1` in the environment (PowerShell uses `$env:HANDESTRO_BROWSER_TEST='1'`). Then run `go test -buildvcs=false -count=1 -v -run '^TestBrowserSession$' .` to exercise the embedded site, real hand model, simulated video and panel reloads. A recording driver prevents real desktop input.

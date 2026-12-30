@@ -8,7 +8,8 @@ if(Object.hasOwn(panels,destination)){
  const response=await fetch('/classic.html',{cache:'no-store'})
  if(!response.ok) throw Error('Classic mode unavailable')
  const panel=new DOMParser().parseFromString(await response.text(),'text/html')
- document.documentElement.lang='tr'
+ const {lang}=await import('./classic-language.mjs')
+ document.documentElement.lang=lang
  document.querySelector('link[rel=stylesheet]').remove()
  for(const link of panel.querySelectorAll('link[rel=stylesheet]'))document.head.append(link)
  document.body.replaceWith(panel.body)

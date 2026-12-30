@@ -21,8 +21,8 @@ import {Bridge,operatorPaused} from './bridge.mjs'
 import {createAreaPresets,restoreAreas} from './area-presets.mjs'
 const $=id=>document.getElementById(id), $all=q=>document.querySelectorAll(q);
 document.documentElement.lang=lang
-for(const el of document.querySelectorAll('header,#consolePage,footer,#settings,#bench,#documents'))translateControls(el)
-for(const id of ['library','theatre','studio','coach'])$(id).lang='tr'
+for(const el of document.querySelectorAll('header,#library,#theatre,#consolePage,footer,#settings,#bench,#coach'))translateControls(el)
+translateControls($('epBook').content.firstElementChild)
 const host=window.chrome?.webview
 const post=command=>host?.postMessage(command)
 $('background').hidden=!host
@@ -114,7 +114,11 @@ function indicateMode(){
  $('consolePage').hidden=shelf
  for(const m of ['desktop','slides','studioOpen','libraryOpen'])$(m).setAttribute('aria-pressed',m===(inStudio?'studioOpen':shelf?'libraryOpen':mode))
  $('modeBadge').textContent=mode==='desktop'?uiText('Masaüstü'):uiText('Sunum')
- document.title='Handestro · '+(inStudio?uiText('3B Stüdyo'):shelf?uiText('3B Sunumlar'):$('modeBadge').textContent)
+ updateTitle()
+}
+function updateTitle(){
+ const dialog=document.querySelector('#studio[open] h2,#coach[open] h2,#mind[open] h2')
+ document.title='Handestro · '+(dialog?.textContent||(shelf?uiText('3B Sunumlar'):$('modeBadge').textContent))
 }
 function layout(){
  const desktop=mode==='desktop'
@@ -642,7 +646,7 @@ $('dwellDelay').onchange=()=>{
 }
 for(const id of ['profile','trainOpen'])$(id).onclick=()=>{
  if(locked)return
- enterWorkspace();personal.reset(true);coach.open()
+ enterWorkspace();personal.reset(true);coach.open();updateTitle()
 }
 $('studioOpen').onclick=()=>{
  if(locked)return
@@ -668,7 +672,7 @@ host?.addEventListener('message',e=>{
  }
 })
 mind=installMind({personal,disarm,notify:text=>{if(theatre.active())theatre.notify(text)}})
-translateControls(document.querySelector('.mindbar'))
-$('mind').lang='tr'
+$('mindOpen').addEventListener('click',updateTitle)
+$('mind').addEventListener('close',updateTitle)
 layout()
 bridge.start()

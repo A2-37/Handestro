@@ -141,10 +141,8 @@ body.focus{background:#101b19}
 #pose-next .sweepHint{flex-direction:row-reverse}
 .sweepHint img{width:25px;height:32px}
 
-/* The Turkish captions match the labels inside each classic workspace. */
 #modeDock{gap:6px;min-width:0}
 #modeDock [data-panel]{flex-direction:column;line-height:1.2;gap:3px;min-width:80px;min-height:49px;padding:6px 12px;white-space:nowrap}
-#modeDock small{font-size:.735rem;font-weight:400;color:var(--muted)}
 #gestureBook{background:var(--ink);color:white;min-height:49px;padding:7px 15px;line-height:1.23;max-width:158px}
 #gestureBook:hover{background:#235c4f}
 #gestureBook svg{width:21px;height:21px;color:var(--lime)}
@@ -182,7 +180,6 @@ body.focus{background:#101b19}
  #guideCards{grid-template-columns:1fr;padding:9px;gap:8px}
  .bookHead{padding:9px 12px;gap:4px}
  .bookHead h2{font-size:1rem}
- #modeDock small{font-size:.7rem}
 }
 @media(min-width:1081px) and (max-height:820px){
  #gestureDialog{max-height:96dvh}

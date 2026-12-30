@@ -174,15 +174,14 @@ function connectDeck(createCamera,Hold){
     }
    }
    hold.reset();lastMarker=null
-   send({type:'ep-hover',t:e.t,progress:0,label:'İşaretle döndür · Bırakmak için parmağını indir'})
+   send({type:'ep-hover',t:e.t,progress:0,hint:'rotate'})
    return
   }
   rotation=null
   if(marker!==lastMarker){markedKey++;lastMarker=marker}
   const r=e.type==='press'?{click:true}:hold.step(marker?markedKey:null,e.x,e.y,e.t)
-  const name=marker?.tagName==='CANVAS'?'İncele':
-    marker?.getAttribute('aria-label')||marker?.title||marker?.textContent?.trim().slice(0,40)||''
-  if(e.type!=='press')send({type:'ep-hover',t:e.t,progress:r.progress,click:r.click,label:name.slice(0,54)})
+  const name=marker?.getAttribute('aria-label')||marker?.title||marker?.textContent?.trim().slice(0,40)||''
+  if(e.type!=='press')send({type:'ep-hover',t:e.t,progress:r.progress,click:r.click,hint:marker?.tagName==='CANVAS'?'inspect':null,label:name.slice(0,54)})
   if(r.click&&marker){
    if(marker.tagName==='CANVAS')camera.hit(x,y)
    else if(marker.type==='range'){

@@ -1,4 +1,5 @@
 // Local 3D practice scene. This module has no access to the OS input bridge.
+import {localize as uiText,translateControls,percentage} from './classic-language.mjs'
 import {ActivationGate,PalmSwitch} from './activation.mjs'
 import {inspectHand} from './gestures.mjs'
 const {sin,cos,hypot,PI}=Math, tau=2*PI
@@ -250,6 +251,7 @@ export function createStudio(dialog,camera={}){
       <button type="button" data-parts aria-pressed="false">Parçaları ayır</button>
       <button type="button" data-reset>Sıfırla</button>
     </div>`
+  translateControls(dialog)
   const $=q=>dialog.querySelector(q)
   const canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:true})
   const cursors=Array.from(dialog.querySelectorAll('.gyro-points i'))
@@ -281,14 +283,14 @@ export function createStudio(dialog,camera={}){
     }
     dirty=false
     scene(ctx,parts,view,canvas.clientWidth,canvas.clientHeight)
-    const val='%'+Math.round(view.zoom*100)
+    const val=percentage(Math.round(view.zoom*100))
     if($('[data-zoom]').textContent!==val)$('[data-zoom]').textContent=val
     if(more)animate()
   }
   function status(n,text){
     const el=$('[data-state]')
-    el.textContent=modeText[n];el.classList.toggle('on',n>0)
-    $('[data-note]').textContent=text
+    el.textContent=uiText(modeText[n]);el.classList.toggle('on',n>0)
+    $('[data-note]').textContent=uiText(text)
   }
   function release(){
     grip.drop();guard.reset();holding=0
@@ -304,7 +306,7 @@ export function createStudio(dialog,camera={}){
   }
   $('[data-camera]').onclick=()=>{
     if(camera.on?.())camera.off()
-    else{camera.start?.();$('[data-camera]').textContent='Kamerayı kapat'}
+    else{camera.start?.();$('[data-camera]').textContent=uiText('Kamerayı kapat')}
   }
   $('[data-resume]').onclick=()=>{
     paused=false;softPause=false;power.reset();activation.reset();release()
@@ -313,7 +315,7 @@ export function createStudio(dialog,camera={}){
   }
   function separate(open){
     grip.pose.spread=open?1:0
-    $('[data-parts]').textContent=open?'Birleştir':'Parçaları ayır'
+    $('[data-parts]').textContent=uiText(open?'Birleştir':'Parçaları ayır')
     $('[data-parts]').setAttribute('aria-pressed',String(open))
     animate()
   }
@@ -341,7 +343,7 @@ export function createStudio(dialog,camera={}){
       if(!check.active){
         for(const cursor of cursors)cursor.hidden=true
         status(0,check.pose)
-        $('[data-state]').textContent='El bekleniyor'
+        $('[data-state]').textContent=uiText('El bekleniyor')
       }else status(0,hint)
       return
     }
@@ -405,7 +407,7 @@ export function createStudio(dialog,camera={}){
   dialog.addEventListener('close',()=>{if(!dialog.open)cleanup()})
   function open(cameraOn=false){
     seen=cameraOn;suppressedUntil=0;activation.reset();paused=false;softPause=false;power.reset()
-    $('[data-camera]').textContent=cameraOn?'Kamerayı kapat':'Kamerayı aç'
+    $('[data-camera]').textContent=uiText(cameraOn?'Kamerayı kapat':'Kamerayı aç')
     $('[data-resume]').hidden=true
     $('#studioTech').hidden=!cameraOn
     if(!dialog.open)dialog.showModal()

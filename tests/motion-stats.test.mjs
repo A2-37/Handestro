@@ -101,6 +101,9 @@ test('Pipeline signal is based on observations, handles mixed clips and omits ra
  assert.match(pipelineLabel([row('opencv'),row('fallback',35)]),/Karma.*35 karede/)
  assert.match(pipelineLabel([row('fallback',1)]),/Standart işleme geçildi/)
  assert.equal(pipelineLabel([{round:3}]),'')
+ assert.equal(pipelineLabel([{round:3,pipeline:p.summary()}],'en'),
+  'Mixed processing · Fallback on 1 frame · Incomplete measurement')
+ assert.equal(pipelineLabel([row('fallback',35)],'en'),'Switched to standard processing · Fallback on 35 frames')
 })
 
 test('Swipe coaching breaks travel and ready pairs at missing or rejected samples',()=>{

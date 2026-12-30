@@ -1,4 +1,4 @@
-import {localize} from './classic-language.mjs'
+import {localize,formatText,lang} from './classic-language.mjs'
 import {SwipeEngine,isSwipe} from './swipe.mjs'
 import {LessonClip} from './sequence.mjs'
 import {inspectHand,navigationHands} from './gestures.mjs'
@@ -8,7 +8,7 @@ import {motionStats,measureContact,contactStats,pipelineStats} from './motion-st
 import {clipStats} from './performance.mjs'
 import {accept,sample,fit,predict,validModel,safeNegative,validateProfile,pinchGeometry,recommendedPinchGap} from './learn.mjs'
 import {steps,variants,names} from './assessment.mjs'
-import {renderReport,publicResult,captureSettings} from './report.mjs'
+import {renderReport,publicResult,captureSettings,cameraTypeName} from './report.mjs'
 const key='elpilot.personal.12.2',oldKey='elpilot.personal.12.1'
 const prompts={
  point:['☝️','İşaret et','İşaret parmağın hafif bükülü kalabilir. Diğer üç parmağını kıvır, başparmağını işaretten ayır.'],
@@ -29,19 +29,17 @@ const cues={
  lower:'<path d="M4 4v6l3 3V5m3-2v8m3-8v8m3-6v7l-3 4v3H8v-3l-3-4M20 8v12m-3-3 3 3 3-3"/>'
 }
 const $=id=>document.getElementById(id)
-function line(id,x){if($(id).textContent!==x)$(id).textContent=x}
 function pane(id){
  for(const p of ['prep','lesson','report'])$(p).hidden=p!==id
  $('coach').scrollTop=0
 }
-const msg=t=>line('coachText',t)
 function illustration(k){
  if(cues[k])return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">'+cues[k]+'</svg>'
  const id=prompts[k][0].codePointAt(0).toString(16)
  return '<img src="examples/'+id+'.svg" alt="">'
 }
-function setList(){
- $('poseList').innerHTML=steps.map((k,i)=>'<div class="'+(variants.includes(k)?'natural':'')+'"><i aria-hidden="true">'+illustration(k)+'</i><b>'+(i+1)+' · '+names[k]+'</b></div>').join('')
+function setList(language){
+ $('poseList').innerHTML=steps.map((k,i)=>'<div class="'+(variants.includes(k)?'natural':'')+'"><i aria-hidden="true">'+illustration(k)+'</i><b>'+(i+1)+' · '+localize(names[k],language)+'</b></div>').join('')
 }
 function skeleton(el,r){
  const w=el.clientWidth,h=el.clientHeight
@@ -89,7 +87,14 @@ function trainingTip(key,f){
  return pinchGeometry(f)==='contact'?'Kıstırmayı bırak. Başparmak ve işaret parmağını ayır.':
    'Elini rahat bırak. Bir şeyi işaret etmeden avucunu hafifçe yana çevir.'
 }
-export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()=>({}),onLesson}){
+export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()=>({}),onLesson,language=lang}){
+ const t=text=>localize(text,language)
+ const format=(template,values)=>formatText(template,values,language)
+ function line(id,value){
+  const text=t(value)
+  if($(id).textContent!==text)$(id).textContent=text
+ }
+ const msg=text=>line('coachText',text)
  let saved=null,stage='intro',records=[],clip=[],timings=[],times=[],breaks=[],idx=0,round=1,label,step,paused=false,
      last=-Infinity,stable=null,since=0,goAt=0,match=0,report=null,side=null,checkOnly=false,auto=false,
      missed=0,interrupted=false,session=null,plan=[],redo=[],readiness=null
@@ -99,10 +104,10 @@ export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()
  const episodes=new WeakMap()
  let transitions=[],contact=[],motion,pipeline,trace,lessonId
  const dialog=$('coach')
- const archive=installHistory()
+ const archive=installHistory(language)
  const repair=document.createElement('button')
  repair.type='button';repair.id='repairTraining';repair.className='solid'
- repair.hidden=true;repair.textContent='Eksikleri çalış'
+ repair.hidden=true;repair.textContent=t('Eksikleri çalış')
  $('retry').after(repair)
  // The old key remains compatible with the old program. New profiles
  // are stored separately and replace nothing until explicitly accepted.
@@ -116,7 +121,7 @@ export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()
   if(!dialog.open||stage!=='intro'||!persist(candidate))return false
   saved=candidate;profile()
   return true
- })
+ },language)
  function persist(value=saved){
   try{
     if(value)localStorage.setItem(key,JSON.stringify(value))
@@ -127,12 +132,12 @@ export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()
  function profile(){
   transfer.refresh()
   $('profile').hidden=!saved
-  line('profile',localize(saved?.use?'Kişisel filtre açık':'Kişisel filtre kapalı'))
+  line('profile',saved?.use?'Kişisel filtre açık':'Kişisel filtre kapalı')
   $('savedBlock').hidden=$('testSaved').hidden=!saved
   $('useProfile').checked=!!saved?.use
   line('goLearn',saved?'Yeni profil eğit':camera()?'Eğitime başla':'Kamerayı aç ve başla')
-  line('prepNote',saved?(saved.model.version==='ElPilot-personal-1'?'Önceki sürümün profili var. ':'')+
-    'Kayıtlı profili 9 adımda, değiştirmeden sınayabilirsin.':'Kişisel profil yalnızca onayınla saklanır.')
+  line('prepNote',saved?(saved.model.version==='ElPilot-personal-1'?t('Önceki sürümün profili var.')+' ':'')+
+    t('Kayıtlı profili 9 adımda, değiştirmeden sınayabilirsin.'):'Kişisel profil yalnızca onayınla saklanır.')
  }
  function reset(){
   swipe.reset();transitions=[];contact=[];pipeline=pipelineStats();motion=null;trace=null
@@ -143,7 +148,7 @@ export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()
   $('mirror').srcObject=null;records=[];report=null;session=null;plan=[];redo=[];repair.hidden=true;reset();stage='intro';side=null;paused=false
   const c=$('marks');c.getContext('2d').clearRect(0,0,c.width,c.height)
  }
- function prep(){release();profile();archive.refresh();setList();pane('prep')}
+ function prep(){release();profile();archive.refresh();setList(language);pane('prep')}
  function open(){
   if(dialog.open)return
   prep();dialog.showModal()
@@ -159,15 +164,18 @@ export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()
   $('lesson').dataset.label=label
   $('lesson').dataset.step=step
   const title=checkOnly?'Kayıtlı profili sına':round===3?'3. tur · Bağımsız sınama':round===1?'1. tur · Rahat duruş':'2. tur · Elinin konumunu biraz değiştir'
-  line('round',session.repairs.length&&round<3?round+'. tur · Eksikleri çalış':title)
+  line('round',session.repairs.length&&round<3?format('{round}. tur · Eksikleri çalış',{round}):title)
   $('lesson').dataset.round=round
   $('lesson').dataset.phase='ready'
   line('step',(index+1)+' / '+$('course').max)
   $('course').value=index
   $('poseExample').innerHTML=illustration(step);line('prompt',prompts[step][1])
-  const note=step==='talk'?(side==='Right'?' Sağ eline dön.':side==='Left'?' Sol eline dön.':'')+
-    (round<3?' Başparmağını ve işaret parmağını ayır.':''):''
-  line('instruction',prompts[step][2]+note)
+  const instructions=[prompts[step][2]]
+  if(step==='talk'){
+   if(side==='Right'||side==='Left')instructions.push(side==='Right'?'Sağ eline dön.':'Sol eline dön.')
+   if(round<3)instructions.push('Başparmağını ve işaret parmağını ayır.')
+  }
+  line('instruction',instructions.map(t).join(' '))
   $('backStep').disabled=!index||round===3
   $('take').hidden=stage!=='test'
   if(stage==='test'){
@@ -188,7 +196,7 @@ export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()
    resolution:['hd','full','classic'].includes(mode.resolution)?mode.resolution:null
   }
   session={digitalZoom:zoom()?2:1,cameraMode:requested,distanceCm:$('distanceCm').valueAsNumber||null,cameraType:kind.value||null,
-   cameraTypeName:kind.value?kind.selectedOptions[0].text:null,mode:only?'test-saved':'train-and-test',
+   cameraTypeName:cameraTypeName({cameraType:kind.value}),mode:only?'test-saved':'train-and-test',
    startedAt:new Date().toISOString(),retries:{},retryReasons:[],repairs:[],autoCountdown:auto}
   plan=trainingPlan(only)
   $('course').max=plan.length
@@ -225,7 +233,7 @@ export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()
  }
  async function notifyLesson(items){
   try{await onLesson(items)}
-  catch{info('Kişisel öğrenme örnekleri aktarılamadı. Sınama sonucunu inceleyebilirsin.')}
+  catch{info(t('Kişisel öğrenme örnekleri aktarılamadı. Sınama sonucunu inceleyebilirsin.'))}
  }
  function complete(){
   report=checkOnly?validateProfile(saved.model,records):fit(records)
@@ -250,7 +258,7 @@ export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()
   report.repairSteps=redo
   archive.save(publicResult(report))
   stage='done';reset();$('mirror').srcObject=null
-  renderReport(report);pane('report')
+  renderReport(report,language);pane('report')
   if(!checkOnly&&items.length)notifyLesson(items)
  }
  repair.onclick=()=>{
@@ -305,7 +313,7 @@ export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()
   if(stage==='auto'&&now>=goAt)countdown(3500)
   if(stage==='count'){
    const left=goAt-now
-   if(left>0){line('captureStatus',Math.ceil(left/1000)+' sn · Hazırlan');return}
+   if(left>0){line('captureStatus',format('{seconds} sn · Hazırlan',{seconds:Math.ceil(left/1000)}));return}
    // In the first two rounds, wait until the previous command is gone.
    // The held-out third round always starts on time without reading a label.
    stage=round<3&&step==='talk'?'relax':'capture'
@@ -392,7 +400,7 @@ export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()
   clip.push(f);times.push(time);if(ok)match++
   const duration=label==='idle'?1800:1150
   $('clip').value=.18+.82*Math.min(1,time/duration,clip.length/8)
-  line('captureStatus','Ölçülüyor · '+clip.length+' kare')
+  line('captureStatus',format(clip.length===1?'Ölçülüyor · 1 kare':'Ölçülüyor · {count} kare',{count:clip.length}))
   const adjust=round<3&&((step==='talk'&&!safeNegative(f))||(step==='pinch'&&!ok))
   $('lesson').dataset.phase=adjust?'retry':'record'
   msg(adjust?trainingTip(step,f):label==='idle'?'Şimdi hareketi yap. Elin kadrajda kalsın.':
@@ -424,19 +432,19 @@ export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()
  $('keep').onclick=()=>{
   if(!report?.passed||checkOnly||!validModel(report.model))return
   saved={use:true,passed:true,model:report.model}
-  info(persist()?'Kişisel filtre açık. Önce önizlemede ve hız testinde dene.':'Profil yalnızca bu oturumda kullanılabiliyor.')
+  info(t(persist()?'Kişisel filtre açık. Önce önizlemede ve hız testinde dene.':'Profil yalnızca bu oturumda kullanılabiliyor.'))
   profile();dialog.close()
  }
  $('useProfile').onchange=()=>{if(saved){saved.use=$('useProfile').checked;persist();profile()}}
  $('clearProfile').onclick=()=>{
-  if(saved&&confirm('Bu panelde kayıtlı yeni ve eski Handestro profillerini silmek istiyor musun?')){
-    saved=null;if(!persist())info('Tarayıcıdaki profil silinemedi.');profile()
+  if(saved&&confirm(t('Bu panelde kayıtlı yeni ve eski Handestro profillerini silmek istiyor musun?'))){
+    saved=null;if(!persist())info(t('Tarayıcıdaki profil silinemedi.'));profile()
   }
  }
  $('statsFile').onclick=()=>{
   if(!report)return
   const url=URL.createObjectURL(new Blob([JSON.stringify(publicResult(report),null,2)],{type:'application/json'}))
-  const a=document.createElement('a');a.href=url;a.download='Handestro_Sonuc'+(session.distanceCm?'_'+session.distanceCm+'cm':'')+'.json'
+  const a=document.createElement('a');a.href=url;a.download=(language==='tr'?'Handestro_Sonuc':'Handestro_Result')+(session.distanceCm?'_'+session.distanceCm+'cm':'')+'.json'
   a.click();setTimeout(()=>URL.revokeObjectURL(url),4000)
  }
  dialog.addEventListener('close',release)
