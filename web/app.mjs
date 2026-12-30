@@ -15,6 +15,7 @@ import {Personal} from './personal.mjs'
 import {chooseIntent,veto} from './sequence.mjs'
 import {installMind} from './mind.mjs'
 import {Bridge} from './bridge.mjs'
+import {createAreaPresets,restoreAreas} from './area-presets.mjs'
 const $=id=>document.getElementById(id), $all=q=>document.querySelectorAll(q);
 const host=window.chrome?.webview
 const post=command=>host?.postMessage(command)
@@ -38,6 +39,7 @@ function icons(){for(const i of $all('[data-i]'))i.innerHTML='<svg viewBox="0 0 
 $('dots').innerHTML='188 213,149 178,120 151,102 129,84 119,150 124,147 92,143 70,141 50,181 111,180 72,179 44,179 22,208 121,212 85,213 60,214 38,230 140,237 112,244 91,249 73'.split(',').map(p=>'<circle cx="'+p.split(' ')[0]+'" cy="'+p.split(' ')[1]+'" r="4.9"/>').join('')
 const defaults={pipeline:'hybrid',resolution:'hd',zoom:false,navigation:true,device:'',screen:0,hand:'any',processor:'auto',gain:100,smoothing:42,pinch:32,right:true,drag:true,body:true,zone:{x0:.24,y0:.14,x1:.76,y1:.70}}
 const key='settings.v14'
+const areaPresets=createAreaPresets(()=>localStorage)
 let pref={...defaults}
 try{Object.assign(pref,JSON.parse(localStorage.getItem(key)||localStorage.getItem('settings.v13.1')||localStorage.getItem('settings.v12')||'{}'))}catch{}
 if(!['hybrid','standard'].includes(pref.pipeline))pref.pipeline='hybrid'
@@ -493,7 +495,56 @@ $('settingsOpen').onclick=()=>{
  disarm();clearZone=false
  $('screen').replaceChildren(...screens.map((s,i)=>new Option(s.name+' · '+s.width+'×'+s.height,i)))
  picker.choose(pref.device)
- fill(pref);$('settings').showModal();void picker.refresh()
+ fill(pref);presetStatus('');showAreaPresets();$('settings').showModal();void picker.refresh()
+}
+function showAreaPresets(selected=''){
+ $('areaPresets').hidden=mode!=='desktop'
+ $('presetSelect').replaceChildren(new Option('Bir alan seç',''),...areaPresets.list().map(p=>new Option(p.name,p.name)))
+ $('presetSelect').value=selected
+ $('presetSelect').onchange()
+}
+function presetStatus(text){$('presetStatus').textContent=text}
+$('presetSelect').onchange=()=>{
+ const selected=$('presetSelect').value
+ $('presetName').value=selected
+ for(const id of ['presetApply','presetRename','presetDelete'])$(id).disabled=!selected
+}
+$('presetName').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()}
+function presetAllowed(){
+ if(mode!=='desktop'||live||arming||standby||cal||locked||opening||relocking){
+  presetStatus('Önce masaüstü kontrolünü duraklat.');return false
+ }
+ if(clearZone||$('device').value!==pref.device){
+  presetStatus('Önce kamera ayarlarını kaydet ve ayarları yeniden aç.');return false
+ }
+ return true
+}
+$('presetSave').onclick=()=>{
+ if(!presetAllowed())return
+ const name=$('presetName').value.trim()
+ if(areaPresets.save(name,pref)){showAreaPresets(name);presetStatus('Hareket alanı kaydedildi.')}
+ else presetStatus('Kaydedilemedi. Farklı bir ad ve geçerli bir alan kullan; depolamayı kontrol et.')
+}
+$('presetRename').onclick=()=>{
+ const name=$('presetName').value.trim()
+ if(areaPresets.rename($('presetSelect').value,name)){showAreaPresets(name);presetStatus('Ad değiştirildi.')}
+ else presetStatus('Ad değiştirilemedi.')
+}
+$('presetDelete').onclick=()=>{
+ if(areaPresets.remove($('presetSelect').value)){showAreaPresets();presetStatus('Kayıt silindi.')}
+ else presetStatus('Kayıt silinemedi.')
+}
+$('presetApply').onclick=()=>{
+ if(!presetAllowed())return
+ const record=areaPresets.get($('presetSelect').value)
+ if(!record)return
+ const next=restoreAreas(pref,record)
+ try{localStorage.setItem(key,JSON.stringify(next))}catch{presetStatus('Hareket alanı uygulanamadı.');return}
+ pref=next
+ // No bridge request or camera start. Drop queued input and invalidate the
+ // inactive gesture session before the next tracking callback.
+ bridge.clearPending();disarm(false);lastNav=-Infinity
+ presetStatus('Hareket alanı uygulandı.')
 }
 $('defaults').onclick=()=>{clearZone=true;picker.choose('');fill(defaults)}
 $('prefs').onsubmit=()=>{

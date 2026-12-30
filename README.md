@@ -31,7 +31,7 @@ The default viewer can open PDF, PPTX, DOCX, DOC, HTML and HTM. PowerPoint anima
 
 Use **Refresh cameras** after connecting a webcam. If a camera is busy, close the other app using it or select another device. Selecting a device while stopped leaves capture off. Switching during capture releases the previous stream. Unplugging the active camera stops capture. Reconnect, refresh and start again.
 
-An explicit camera choice is stored on this local origin when browser storage is available. The classic tools share it through **Ayarlar → Kamera → Kaydet**. Switching cameras resets the desktop movement area. The camera type field in Training describes the test for the report. It does not select hardware.
+An explicit camera choice is stored on this local origin when browser storage is available. The classic tools share it through **Ayarlar → Kamera → Kaydet**. Switching cameras resets the desktop movement area. In classic desktop settings, use **Hareket alanı kayıtları** to save the current normal and 2× calibrated areas under a name. After saving camera settings, reopen the dialog and explicitly select **Uygula** to restore an area while control is paused. A missing 2× area uses the default. Rename or delete saved areas locally; these are not included in profile exports. The camera type field in Training describes the test for the report. It does not select hardware.
 
 ## Sign language mode
 

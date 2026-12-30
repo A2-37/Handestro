@@ -86,6 +86,11 @@ output{color:var(--teal);float:right;font-size:.88rem}
 small{font-size:.85rem;color:var(--gray);line-height:1.51;align-self:center}
 .check{display:flex;align-items:center}
 .wide{grid-column:1/-1}
+#areaPresets{min-width:0;border:1px solid #cadad2;border-radius:10px;padding:12px}
+#areaPresets legend{font-weight:600}
+#areaPresets label{display:block;margin-top:9px}
+#presetName{display:block;width:100%;margin-top:8px;border:1px solid #cadad2;border-radius:8px;padding:10px;font:inherit}
+.presetActions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 #bench{width:min(820px,94%)}#scores{margin:14px 0;gap:20px;font-size:.88rem;color:var(--gray)}
 #scores b{color:var(--ink);margin-left:3px}
 #field{height:min(46vh,430px);min-height:175px;background:var(--dark);position:relative;isolation:isolate;border-radius:14px;overflow:hidden;display:grid;place-items:center;color:#fff;user-select:none}

@@ -28,3 +28,15 @@ test('Manual stop clears the pending gesture queue even before the response arri
  await pause
  assert.equal(b.mode,'off')
 })
+test('Clearing pending input locally does not send a command or replay a queued event',async()=>{
+ const b=Object.assign(Object.create(Bridge.prototype),{mode:'desktop',open:true,rev:2,pending:[]})
+ const {promise,resolve}=Promise.withResolvers(),sent=[]
+ b.call=(op,data)=>{sent.push({op,data});return promise}
+ b.frame('desktop',true,[{type:'move'}])
+ b.frame('desktop',true,[{type:'click'}])
+ b.clearPending()
+ assert.deepEqual(b.pending,[])
+ assert.equal(b.waiting,false)
+ resolve();await promise
+ assert.equal(sent.length,1)
+})

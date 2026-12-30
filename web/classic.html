@@ -176,6 +176,14 @@
 <label class="check"><input type="checkbox" id="right"> Sağ tık</label><label class="check"><input type="checkbox" id="drag"> Sürükle ve bırak</label>
 <label class="check wide"><input type="checkbox" id="body"> Sunumda gövde ve bilek takibi</label>
 <small class="wide">Kontrol eli seçimi masaüstü ve stüdyo için geçerlidir. Sunumlarda sağ ve sol elini serbestçe kullan. Gövde takibinde omuz ve bileklerin kadrajda olsun. Ayarları değiştirdiğinde kontrol duraklar.</small>
+<fieldset id="areaPresets" class="wide">
+<legend>Hareket alanı kayıtları</legend>
+<small>Normal ve 2× alanları bu cihazda sakla. Kamera değiştirip ayarları kaydettikten sonra bir kayıt uygula.</small>
+<label>Alan<select id="presetSelect"></select></label>
+<label>Ad<input id="presetName" type="text" maxlength="60" autocomplete="off"></label>
+<div class="presetActions"><button type="button" id="presetSave">Yeni kaydet</button><button type="button" id="presetApply">Uygula</button><button type="button" id="presetRename">Ad değiştir</button><button type="button" id="presetDelete">Sil</button></div>
+<small id="presetStatus" role="status"></small>
+</fieldset>
 <div class="bottom wide"><button type="button" id="defaults" class="link">Varsayılanlara dön</button><button class="solid" value="save">Kaydet</button></div>
 </form></dialog>
 <dialog id="bench">
