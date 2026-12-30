@@ -473,10 +473,12 @@ func run() error {
 	var site fs.FS = assets
 	args, dev := takeDev(os.Args[1:])
 	if dev {
-		var err error
-		if site, err = openDevSite("."); err != nil {
+		web, err := openDevSite(".")
+		if err != nil {
 			return err
 		}
+		defer web.Close()
+		site = web
 		os.Args = append(os.Args[:1], args...)
 	}
 	d := new(native)

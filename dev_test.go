@@ -36,6 +36,7 @@ func TestDevServesEditedFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(func() { site.Close() }) // Windows cannot delete a folder that is still open
 	h, _ := start("slides")
 	embedded, _ := start("slides")
 	h.site = site
@@ -102,6 +103,7 @@ func TestDevStaysInsideWeb(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(func() { site.Close() }) // Windows cannot delete a folder that is still open
 	for name, code := range map[string]int{"relative.css": 404, "absolute.css": 404, "folder/file.css": 404, "inside.css": 200} {
 		w := httptest.NewRecorder()
 		serveAsset(w, site, name)
