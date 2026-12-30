@@ -43,7 +43,7 @@ This is an experimental shortcut system. It does not translate signed languages.
 
 ### Use the recognizer in your own viewer
 
-The [gesture module](web/signs) is pure JavaScript, with no camera, UI or network dependency. Import it as a local module or build a tarball with `npm pack ./web/signs`. No public package registry is required.
+The [gesture module](web/signs) is pure JavaScript, with no camera, UI or network dependency. Import it as a local module or build a tarball with `npm pack ./web/signs`. No public package registry is required. Run `node --test tests/sign-package.test.mjs` from the repository root to verify the packed archive in a temporary offline consumer project, including its public import and documented illustrations.
 
 ```js
 import {SignController} from './web/signs/index.mjs'
