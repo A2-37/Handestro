@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {SignController, ACTIONS, DEFAULTS} from './index.mjs';
+import {runExample, EXPECTED_ACTIONS} from './example.mjs';
 
 // Synthetic wrist, knuckles and fingertips in palm-size units. No camera needed.
 function fixture(pose, {left=false, scale=0.11, cx=0.5, cy=0.55, aspect=16/9, legacy=false} = {}) {
@@ -251,6 +252,19 @@ test('recording requires continuous observations and never leaks an action', () 
   assert.equal(hold('horns',300).state,'saved');
   hold('horns',2500);
   assert.deepEqual(events,[]);
+});
+
+test('runnable example emits one action per successful sequence and keeps the counter in step', () => {
+  const result = runExample();
+  assert.deepEqual(result.actions, EXPECTED_ACTIONS);
+  assert.deepEqual(result.actions, ['next', 'next', 'next']);
+  assert.equal(result.counter, 3);
+  assert.ok(result.transitions.includes('waiting -> arming'));
+  assert.ok(result.transitions.includes('arming -> armed'));
+  assert.ok(result.lines.includes('action: next -> counter=1'));
+  assert.ok(result.lines.includes('second hand during hold: counter=1'));
+  assert.ok(result.lines.includes('actions: next, next, next'));
+  assert.ok(result.lines.includes('counter: 3'));
 });
 
 test('familiar tuple arrays without depth and flattened low-quality inputs behave predictably', () => {

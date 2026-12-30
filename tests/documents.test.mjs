@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {languages} from '../web/languages.mjs'
+import {labels} from '../web/reader-controls.mjs'
 import {PageGestures} from '../web/page-gestures.mjs'
 import {fixture} from './fixture.mjs'
 function rig(){
@@ -17,13 +18,15 @@ function rig(){
  }
  return {trace,feed}
 }
-test('All seven document locales cover static and dynamic keys',()=>{
- assert.deepEqual(Object.keys(languages),['en','de','fr','it','zh','es','ru'])
+test('All eight document locales cover static and dynamic keys',()=>{
+ assert.deepEqual(Object.keys(languages),['en','de','fr','it','zh','es','ru','tr'])
  const html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8')
  const required=Array.from(html.matchAll(/data-(?:label|hint)="([^"]+)"/g),m=>m[1])
  for(const [code,map] of Object.entries(languages)){
   assert.ok(html.includes('value="'+code+'"'))
   assert.deepEqual(Object.keys(map),Object.keys(languages.en))
+  assert.deepEqual(Object.keys(labels(code)),Object.keys(labels('en')))
+  for(const value of Object.values(labels(code)))assert.ok(value?.trim())
   for(const key of [...required,...Object.keys(languages.en)])assert.ok(map[key]?.trim(),code+' '+key)
  }
 })
@@ -48,4 +51,25 @@ test('One open palm swipe advances once',()=>{
  const {trace,feed}=rig()
  for(let i=0;i<9;i++)feed([fixture('open',.77-i*.038)])
  assert.deepEqual(trace,['next'])
+})
+
+import {parsePage,pageJump} from '../web/page-jump.mjs'
+test('page entry rejects blank, fractional, out-of-range and unsafe values',()=>{
+ for(const value of ['',' ','0','-1','1.5','1e2','4','999999999999999999999'])assert.equal(parsePage(value,3),null)
+ for(const value of ['1','2','3'])assert.equal(parsePage(value,3),Number(value))
+ assert.equal(parsePage('1',0),null)
+})
+test('page entry uses current total, cancels and resets pending drafts',()=>{
+ const el=()=>({hidden:false,value:'',focus(){this.focused=true},select(){},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}})
+ const button=el(),form=el(),input=el(),cancel=el(),error=el(),pages=[]
+ const jump=pageJump({button,form,input,cancel,error,invalid:n=>'1–'+n,go:n=>pages.push(n)})
+ jump.update(1,3)
+ button.onclick()
+ input.value='4';form.onsubmit({preventDefault(){}})
+ assert.equal(error.hidden,false);assert.deepEqual(pages,[])
+ jump.update(1,4);form.onsubmit({preventDefault(){}})
+ assert.deepEqual(pages,[4]);assert.equal(form.hidden,true);assert.equal(button.focused,true)
+ button.onclick();input.value='2';cancel.onclick();assert.deepEqual(pages,[4])
+ button.onclick();jump.reset();assert.equal(input.value,'')
+ jump.update(1,0);assert.equal(button.disabled,true)
 })

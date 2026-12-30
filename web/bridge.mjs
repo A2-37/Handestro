@@ -7,6 +7,7 @@ export class Bridge{
   this.token=id||sessionStorage.getItem('elp');
   this.open=true;
  }
+ clearPending(){this.pending=[];this.waiting=false}
  async call(op,data={}){
   if(!this.open)return;
   if(op==='pause'||op==='quit'){this.pending=[];this.waiting=false}

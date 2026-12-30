@@ -2,6 +2,7 @@
 // document URLs are accepted. PDF.js and pptx-wasm load only pinned local assets.
 import {limit,openZip} from './containers.mjs';
 import {readTextPages} from './text.mjs';
+import {pdfText} from './pdf-text.mjs';
 
 const style = `
   :host {display:block; inline-size:100%; block-size:100%; min-width:0; min-height:0; contain:layout paint; color-scheme:light}
@@ -10,6 +11,9 @@ const style = `
   .scroll:focus-visible {outline:3px solid #4aa5ff;outline-offset:-3px}
   .frame {min-height:100%;min-width:100%;width:max-content;display:grid;place-content:center;}
   canvas {display:block;background:white;box-shadow:0 4px 16px #07132830;}
+  .pdf-text {max-width:min(80vw,900px);width:100%;padding:12px;background:white;color:#182637;overflow-wrap:anywhere}
+  .pdf-text summary {cursor:pointer;font-weight:600}
+  .pdf-text pre {max-height:40vh;overflow:auto;font-size:1rem}
   main {display:grid;gap:14px;color:#182637;font:400 18px/1.55 'Segoe UI',system-ui,sans-serif;}
   article {min-width:0;width:100%;max-width:920px;margin:0 auto;min-height:var(--height);padding:clamp(18px,4.5%,50px) clamp(20px,6%,68px);background:white;overflow-wrap:anywhere;}
   p {margin:.55em 0;white-space:pre-wrap}
@@ -50,6 +54,7 @@ async function pdfSource(bytes,signal) {
     const doc=await job.promise;
     return {
       total:doc.numPages, destroy, cancel:()=>render?.cancel(),
+      async text(page){return pdfText((await (await doc.getPage(page)).getTextContent()).items)},
       async draw(page,canvas,fit) {
         const sheet=await doc.getPage(page);
         const base=sheet.getViewport({scale:1});
@@ -101,6 +106,7 @@ export async function openDocument(file,mount,options={}) {
   shadow.append(sheet,scroller);
   let page=1,total=1,zoomLevel=100,source,observer,unwatch,content,stops=[];
   let disposed=false,revision=0,frame=0,lastState='',opening=true;
+  let textPanel,textBody;
   const urls=[];
   const notify=()=>{
     const key=[page,total,zoomLevel].join('/');
@@ -158,6 +164,8 @@ export async function openDocument(file,mount,options={}) {
   async function draw(reset=false) {
     if(disposed) return;
     const request=++revision;
+    const requestedPage=page;
+    if(textBody)textBody.textContent='Loading page text…';
     const x=(scroller.scrollLeft+scroller.clientWidth/2)/Math.max(1,scroller.scrollWidth);
     const y=(scroller.scrollTop+scroller.clientHeight/2)/Math.max(1,scroller.scrollHeight);
     source.cancel?.();
@@ -176,7 +184,28 @@ export async function openDocument(file,mount,options={}) {
     try {
       await source.draw(page,canvas,fit);
       if(request!==revision)return;
-      content.replaceChildren(canvas);
+      const prior=content.querySelector('canvas');
+      if(prior)prior.replaceWith(canvas);
+      else content.prepend(canvas);
+      if(source.text){
+        if(!textPanel){
+          textPanel=document.createElement('details');
+          textPanel.className='pdf-text';
+          const summary=document.createElement('summary');
+          summary.textContent='Page text';
+          textBody=document.createElement('pre');
+          textBody.tabIndex=0;
+          textBody.setAttribute('aria-live','polite');
+          textPanel.append(summary,textBody);
+        }
+        if(!textPanel.isConnected)content.append(textPanel);
+        textBody.textContent='Loading page text…';
+        Promise.resolve().then(()=>source.text(requestedPage)).then(text=>{
+          if(!disposed&&request===revision)textBody.textContent=text||'No extractable text on this page.';
+        },()=>{
+          if(!disposed&&request===revision)textBody.textContent='Page text could not be extracted.';
+        });
+      }
       if(reset) scroller.scrollTo(0,0);
       else scroller.scrollTo(scroller.scrollWidth*x-scroller.clientWidth/2,scroller.scrollHeight*y-scroller.clientHeight/2);
     } catch(e) {

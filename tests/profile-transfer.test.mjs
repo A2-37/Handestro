@@ -19,7 +19,7 @@ test('Profiles of all supported versions transfer in disabled state, with only k
  for(const v of [1,2,3]){
    const profile=saved(v)
    assert.ok(validModel(profile.model))
-   profile.video='private';profile.model.metadata='private';profile.model.classes[0].raw='private'
+   profile.areaPresets=[{name:'private',zone:{x0:.1,y0:.1,x1:.8,y1:.8}}];profile.video='private';profile.model.metadata='private';profile.model.classes[0].raw='private'
    const backup=exportProfile(profile)
    assert.ok(!backup.includes('private')&&!backup.includes('"use"'))
    const data=JSON.parse(backup)

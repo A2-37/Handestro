@@ -9,6 +9,7 @@ import {ReaderHands} from './reader-hands.mjs'
 import {readerControls,labels} from './reader-controls.mjs'
 import {installIcons,art} from './art.mjs'
 import {languages} from './languages.mjs'
+import {pageJump} from './page-jump.mjs'
 
 const $=id=>document.getElementById(id)
 const all=selector=>document.querySelectorAll(selector)
@@ -137,8 +138,18 @@ $('record').onclick=()=>{
  indicate('recording',0,$('target').value)
  $('monitor').scrollIntoView({block:'nearest'})
 }
+const jump=pageJump({
+ button:$('pages'),form:$('jumpForm'),input:$('jumpInput'),cancel:$('jumpCancel'),error:$('jumpError'),
+ invalid:total=>t.jumpInvalid.replace('{total}',total),
+ go:async page=>{
+  if(!$('busy').hidden)return
+  if(reader)await reader.goTo?.(page)
+  else if(!filename){step=page;demo()}
+ }
+})
 function update({page,total,zoomLevel}){
  $('pages').textContent=total?page+' / '+total:'HTML'
+ jump.update(page,total,(!filename||!!reader?.goTo)&&$('busy').hidden)
  $('scale').textContent=zoomLevel+'%'
  const limits={previous:!!total&&page<=1,next:!!total&&page>=total,zoomIn:zoomLevel>=300,zoomOut:zoomLevel<=50}
  all('[data-action]').forEach(el=>el.disabled=limits[el.dataset.action])
@@ -155,6 +166,7 @@ function demo(){
  update({page:step,total:3,zoomLevel:level})
 }
 function closeFile(){
+ jump.reset()
  job?.abort();job=null;reader?.destroy();reader=null
  filename='';step=1;level=100;$('play').hidden=true
  $('mount').replaceChildren();$('busy').hidden=true
@@ -167,13 +179,14 @@ async function load(file,live=false){
  filename=file.name
  $('filename').textContent=filename
  $('mount').hidden=false;$('demo').hidden=true;$('close').hidden=false;$('busy').hidden=false
+ jump.update(0,0,false)
  try{
   const r=await (live?interactive:openDocument)(file,$('mount'),{onStop:stop,
    signal:controller.signal,onChange:s=>{if(job===controller)update(s)},
    onError:key=>{if(job===controller)showError(key)}
   })
   if(job!==controller){r.destroy();return}
-  reader=r;$('play').hidden=!live;update(reader);$('busy').hidden=true;guide()
+  reader=r;$('play').hidden=!live;$('busy').hidden=true;update(reader);guide()
   $('stage').focus({preventScroll:true})
  }catch(e){
   if(job!==controller)return
@@ -239,6 +252,7 @@ async function fullscreen(active){
 $('full').onclick=()=>fullscreen(!focus)
 document.addEventListener('fullscreenchange',()=>setFocus(!!document.fullscreenElement))
 addEventListener('keydown',e=>{
+ if(e.defaultPrevented)return
  if(e.key==='F8'){stop();e.preventDefault();return}
  if(e.key==='Escape'&&focus){fullscreen(false);return}
  if(e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('select,input:not([type=checkbox]),textarea'))return

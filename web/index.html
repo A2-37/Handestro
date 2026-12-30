@@ -23,7 +23,7 @@
  </nav>
  <label class="language"><i data-icon="world"></i><select id="language" data-hint="language">
   <option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option>
-  <option value="it">Italiano</option><option value="zh">简体中文</option><option value="es">Español</option><option value="ru">Русский</option>
+  <option value="it">Italiano</option><option value="zh">简体中文</option><option value="es">Español</option><option value="ru">Русский</option><option value="tr">Türkçe</option>
  </select></label>
 </header>
 <dialog id="gestureDialog" aria-labelledby="gestureHeading">
@@ -56,7 +56,7 @@
     <div id="busy" hidden data-label="loading" role="status"></div>
   </div>
   <div class="toolbar">
-   <div class="group"><button data-action="previous" data-hint="previous"><i data-icon="left"></i></button><output id="pages"></output><button data-action="next" data-hint="next"><i data-icon="right"></i></button></div>
+   <div class="group"><button data-action="previous" data-hint="previous"><i data-icon="left"></i></button><button id="pages" type="button" data-hint="jumpPage"></button><form id="jumpForm" hidden novalidate><input id="jumpInput" type="text" inputmode="numeric" data-hint="jumpPage" aria-describedby="jumpError" autocomplete="off"><button type="submit" data-label="jumpGo"></button><button id="jumpCancel" type="button" data-label="jumpCancel"></button><span id="jumpError" role="alert" hidden></span></form><button data-action="next" data-hint="next"><i data-icon="right"></i></button></div>
    <div class="group"><button data-action="zoomOut" data-hint="zoomOut"><i data-icon="minus"></i></button><button id="scale" data-hint="fit"></button><button data-action="zoomIn" data-hint="zoomIn"><i data-icon="plus"></i></button></div>
    <button id="play" data-hint="play" hidden>▷ Ⅱ</button><button id="full" data-hint="full"><i data-icon="full"></i></button>
   </div>

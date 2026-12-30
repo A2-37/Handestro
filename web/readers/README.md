@@ -8,11 +8,13 @@ Open a local file in the Documents workspace. The arrow controls step through sl
 | --- | --- | --- |
 | HTML, HTM | Static headings, text, lists, tables and inline raster images. Recognizes common slide containers and sections. | External resources, scripts, stylesheets, links, forms, canvases and embedded web apps are omitted. For trusted, self-contained presentations that need scripts, select **Interactive HTML** instead of the default viewer. |
 | PPTX | Local slide rendering to canvas using pptx-wasm. Text is available in the canvas label. | Fonts, charts and complex layouts can differ. Embedded fonts, animation, media playback and macros are disabled. |
-| PDF | Page-by-page PDF.js canvas rendering. | No form editing, scripts, active links, passwords, selectable text layer or OCR. |
-| DOCX | Reflowed headings, paragraphs, basic emphasis, tables, explicit page breaks and common embedded raster images. | Reading positions depend on zoom and viewport. Complex fields, equations, headers and floating elements may be absent or differ. |
+| PDF | Page-by-page PDF.js canvas rendering with an expandable, keyboard-accessible page-text panel. | No form editing, scripts, active links, passwords, selectable overlay text layer or OCR. The panel follows each page and uses the PDF’s extraction order; image-only pages have no extractable text. |
+| DOCX | Reflowed headings, paragraphs, basic emphasis, single-level explicitly numbered decimal/bullet lists, tables, explicit page breaks and common embedded raster images. | Reading positions depend on zoom and viewport. Nested or custom list formats use a readable fallback. Complex fields, equations, headers and floating elements may be absent or differ. |
 | DOC | Main text from supported Word 97–2003 compound documents. | Plain text. Page breaks, field results, legacy encodings and revision markup may differ. Convert older or unsupported files to DOCX or PDF. |
 
 For accurate print layout, export to a PDF in the original application. Check important content before presenting. Use an up-to-date Chromium browser or Edge WebView2. The reader works locally and leaves the original file unchanged.
+
+Static HTML tables retain header scope (`row`, `col`, `rowgroup` or `colgroup`). Cells can span up to 20 rows and 20 columns. A missing, zero or invalid row span uses one row.
 
 ## Setup for developers
 
@@ -50,13 +52,19 @@ The file-size ceiling is 128 MiB, with lower caps for HTML (24 MiB) and DOC (32 
 
 ### Optional browser smoke test
 
+Use Python 3.12 with a fresh virtual environment from the repository root.
+
 ```sh
-python -m pip install playwright python-pptx python-docx reportlab Pillow
+python -m venv .venv-reader
+# Activate .venv-reader (Windows: .venv-reader\Scripts\activate; POSIX: source .venv-reader/bin/activate)
+python -m pip install -r tests/requirements-reader.txt
 python -m playwright install chromium
 python web/readers/smoke.py
 ```
 
-The test makes its own disposable fixtures. With LibreOffice's `soffice` available on PATH it also generates and tests a binary DOC. To use an existing Chromium executable, set the `CHROMIUM_PATH` environment variable. The test verifies navigation, raster output, zoom, cleanup and lack of off-origin requests for these fixtures.
+To refresh the pinned versions, install the proposed versions in a fresh Python 3.12 environment, install Chromium using that environment’s Playwright, run the reader and camera smoke tests, and record the versions and format results in the pull request.
+
+The test makes its own disposable fixtures. With LibreOffice's `soffice` available on PATH it also generates and tests a binary DOC. To use an existing Chromium executable, set the `CHROMIUM_PATH` environment variable. The test verifies navigation, raster output, zoom, cleanup and lack of off-origin requests for these fixtures. The same command tests the Documents workspace with a controllably delayed file read, a rejected superseded read and closing during a pending load.
 
 ### Third-party software and specifications
 

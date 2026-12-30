@@ -9,6 +9,7 @@
 #studio .gyro-stage:before{content:"";inset:0;position:absolute;pointer-events:none;background:radial-gradient(circle,#9be7d833 .85px,transparent 1.1px) center / 23px 23px;z-index:-1}
 #studio canvas{display:block;width:100%;height:clamp(278px,54vh,580px);touch-action:none;cursor:grab;user-select:none}
 #studio canvas:active{cursor:grabbing}
+#studio canvas:focus-visible{outline:3px solid #74fff4;outline-offset:-4px}
 #studio .gyro-info,#studio .gyro-bottom,#studio .gyro-points{position:absolute;pointer-events:none}
 #studio .gyro-info{top:14px;left:18px;right:18px;color:#ceefe7;font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums}
 #studio .gyro-info span,#studio .gyro-bottom span{display:inline-flex;align-items:center;gap:8px;background:#051c24dc;padding:8px 13px;border:1px solid #bdd7e328;border-radius:20px}

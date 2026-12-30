@@ -2,14 +2,11 @@
 import {mkdir, readFile, writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {resolve} from 'node:path'
+import {modelHashes} from './asset-manifest.mjs'
 const out=new URL('../web/models/',import.meta.url)
 await mkdir(out,{recursive:true})
-const hashes={
- hand_landmarker:'fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1',
- pose_landmarker_lite:'59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a'
-}
 const sha=b=>createHash('sha256').update(b).digest('hex')
-for(const [name,want] of Object.entries(hashes)){
+for(const [name,want] of Object.entries(modelHashes)){
  const file=name+'.task',dest=new URL(file,out)
  const prior=await readFile(dest).catch(e=>{if(e.code!=='ENOENT')throw e})
  if(prior&&sha(prior)===want){console.log('Verified',name);continue}

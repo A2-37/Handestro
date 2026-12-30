@@ -51,9 +51,9 @@ export function motionStats(step){
  }
  function add(count,h,a,ts,aspect){
   if(count>1){stats.multipleFrames++;clear();return}
-  if(!count){stats.noHandFrames++;return}
+  if(!count){stats.noHandFrames++;clear();return}
   const q=observe(h,a,ts,aspect)
-  if(!q){stats.lowQualityFrames++;return}
+  if(!q){stats.lowQualityFrames++;clear();return}
   // The requested axis is the same for both hands. Never compare two
   // different hands or carry a sample across a tracking interruption.
   if(previous&&(q.side!==previous.side||ts<=previous.t||ts-previous.t>swipeGapMs||

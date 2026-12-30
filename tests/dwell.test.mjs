@@ -39,3 +39,31 @@ test('Dwell discards elapsed time if pointing stops or the stream stalls',()=>{
    assert.deepEqual(clicks,[],pose)
  }
 })
+
+test('each delay preset uses the same threshold for progress and click',()=>{
+ for(const delay of [1200,1800,2400,9999]){
+  const g=new GestureEngine(),threshold=delay===9999?1200:delay
+  let t=0,started=null,clicked=0
+  for(let i=0;i<120;i++){
+   const out=g.update([fixture('point',.5)],t+=40,{mode:'desktop',dwell:true,dwellDelay:delay})
+   if(g.dwell&&started===null)started=g.dwell.t
+   if(g.dwell)assert.equal(out.progress,(t-started)/threshold)
+   if(out.events.some(e=>e.type==='click')){
+    assert.equal(t-started,threshold)
+    clicked++
+   }
+  }
+  assert.equal(clicked,1)
+ }
+})
+
+test('changing delay mid-hold resets elapsed time',()=>{
+ const g=new GestureEngine()
+ let t=0
+ function tick(delay){return g.update([fixture('point',.5)],t+=40,{mode:'desktop',dwell:true,dwellDelay:delay})}
+ for(let i=0;i<25;i++)tick(2400)
+ const first=tick(1200)
+ assert.equal(first.progress,0)
+ for(let i=0;i<29;i++)assert.ok(!tick(1200).events.some(e=>e.type==='click'))
+ assert.ok(tick(1200).events.some(e=>e.type==='click'))
+})

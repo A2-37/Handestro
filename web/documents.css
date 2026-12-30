@@ -24,7 +24,9 @@ button:enabled:hover,.language:hover{background:#e7f1e9}
 .primary,.solid{background:var(--ink);color:white;padding:11px 18px}
 .primary:enabled:hover,.solid:enabled:hover{background:#235c4f}
 .primary i,.solid i{color:var(--lime)}
-main{width:100%;max-width:1960px;display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26%,385px);grid-template-rows:minmax(0,1fr);padding:23px clamp(16px,3vw,58px) 0;margin:auto;gap:21px;height:max(610px,calc(100dvh - 125px));min-height:0;flex:1 0 auto}
+/* Let the header and footer take their actual height. Keep room for both
+   toolbars and a small preview even when the window is very short. */
+main{width:100%;max-width:1960px;display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26%,385px);grid-template-rows:minmax(0,1fr);padding:23px clamp(16px,3vw,58px) 0;margin:auto;gap:21px;min-height:0;flex:1 0 16rem}
 .workspace,aside{background:white;border-radius:20px;border:1px solid var(--line);box-shadow:0 5px 19px #25403105;min-width:0}
 .workspace{display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 .strip,.toolbar{padding:15px 20px}
@@ -93,7 +95,7 @@ footer{justify-content:space-between;color:var(--muted);padding:0 clamp(16px,3vw
 footer svg{width:15px}
 body.focus{background:#101b19}
 .focus header,.focus footer,.focus aside,.focus .strip{display:none}
-.focus main{display:flex;max-width:none;width:100%;height:100dvh;min-height:0;padding:0}
+.focus main{display:flex;max-width:none;width:100%;height:100dvh;flex-basis:auto;min-height:0;padding:0}
 .focus .workspace{flex:1;grid-template-rows:minmax(0,1fr) auto;border:0;border-radius:0}
 .focus #stage{background:#182420}
 .focus #demo{width:min(100%,calc((100dvh - 64px) * 1.55))}
@@ -102,7 +104,7 @@ body.focus{background:#101b19}
  header{gap:8px;flex-wrap:wrap;padding:13px}
  header .line,.title,#keys{display:none}
  .actions{gap:4px}
- main{display:flex;height:auto;min-height:auto;flex-direction:column;padding-top:15px;gap:14px}
+ main{display:flex;flex-basis:auto;min-height:auto;flex-direction:column;padding-top:15px;gap:14px}
  .workspace{height:66dvh;min-height:380px}
  .focus .workspace{height:100%;min-height:0}
  aside{overflow:visible}
@@ -172,9 +174,8 @@ body.focus{background:#101b19}
  #modeDock [data-panel],#gestureBook{padding:4px;min-width:0;max-width:none;white-space:normal;font-size:.8rem;min-height:46px;overflow-wrap:anywhere}
  #modeDock:has([data-panel][hidden]){display:flex;justify-content:center}
  #guideCards{grid-template-columns:repeat(2,minmax(0,1fr))}
- main{height:max(560px,calc(100dvh - 165px));padding-top:14px}
+ main{padding-top:14px}
 }
-@media(max-width:880px){main{height:auto}}
 @media(max-width:760px){
  #modeDock{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
  #gestureBook{grid-column:1/-1;min-height:36px;padding:7px 12px}
@@ -190,3 +191,7 @@ body.focus{background:#101b19}
  #guideCards dl{line-height:1.31}
  #guideCards dt:not(:first-child){margin-top:6px}
 }
+
+#jumpForm:not([hidden]){display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#jumpInput{width:4.5em;padding:6px;border:1px solid var(--line);border-radius:6px;font:inherit}
+#jumpError{font-size:.8rem;color:#a32b16;flex-basis:100%}

@@ -4,7 +4,7 @@
 
 Present slides and read documents using a webcam, keyboard or on-screen controls. A small one-handed gesture set is available for people who sign while presenting. Document viewing works with the camera off. Local processing requires no account.
 
-**Windows x64 · English by default · Deutsch · Français · Italiano · 简体中文 · Español · Русский**
+**Windows x64 · English by default · Deutsch · Français · Italiano · 简体中文 · Español · Русский · Türkçe**
 
 [Turkish quick start](docs/TURKCE.md) · [Gesture drawings and API](web/signs/README.md) · [File support](web/readers/README.md) · [Contribute](CONTRIBUTING.md)
 
@@ -34,7 +34,7 @@ Compare the hash with the ZIP entry in the downloaded list. If they differ, stop
 ## First minute
 
 1. Try the right arrow on the three-page practice deck with the camera off.
-2. Select **Open file** or drop a document into the workspace. The original stays unchanged.
+2. Select **Open file** or drop a document into the workspace. The original stays unchanged. In short windows, scroll inside the preview or the side panel to keep navigation in view.
 3. Pick a camera using the list above **Start camera**. If device names are hidden, start capture, allow camera access and refresh the list. You can switch cameras while tracking. Wait for tracking to start. With either hand, **swipe from your right to your left to advance** or **from your left to your right to go back**. Sweep your arm, turn your wrist in a short slap or flick your fingers while keeping your palm still. You can also hold a thumb up for about 0.4 seconds to advance or down to go back. Lower your hand between commands. Move two open hands apart to zoom in or together to zoom out.
 4. Select the percentage to reset zoom. Use the full-screen icon for presenting. Arrow keys or Page Up and Page Down navigate. Plus and minus change zoom. Home and End jump to the first and last static page. Escape exits full screen. F8 stops the document camera. F10 exits on Windows.
 
@@ -44,7 +44,9 @@ The default viewer can open PDF, PPTX, DOCX, DOC, HTML and HTM. The PPTX reader 
 
 Use **Refresh cameras** after connecting a webcam. If a camera is busy, close the other app using it or select another device. Selecting a device while stopped leaves capture off. Switching during capture releases the previous stream. Unplugging the active camera stops capture. Reconnect, refresh and start again.
 
-An explicit camera choice is stored on this local origin when browser storage is available. The classic tools share it through **Ayarlar → Kamera → Kaydet**. Switching cameras resets the desktop movement area. The camera type field in Training describes the test for the report. It does not select hardware.
+An explicit camera choice is stored on this local origin when browser storage is available. The classic tools share it through **Ayarlar → Kamera → Kaydet**. Switching cameras resets the desktop movement area. In classic desktop settings, use **Hareket alanı kayıtları** to save the current normal and 2× calibrated areas under a name. After saving camera settings, reopen the dialog and explicitly select **Uygula** to restore an area while control is paused. A missing 2× area uses the default. Rename or delete saved areas locally; these are not included in profile exports. The camera type field in Training describes the test for the report. It does not select hardware.
+
+In the desktop preview, select **Hareket alanını ayarla** and point steadily at the upper-left and then the lower-right corner for one second each. If tracking pauses or you switch hands, hold still again at the current corner. Press Escape to cancel and keep the previous area.
 
 ## Sign language mode
 
@@ -56,7 +58,7 @@ This is an experimental shortcut system. It does not translate signed languages.
 
 ### Use the recognizer in your own viewer
 
-The [gesture module](web/signs) is pure JavaScript, with no camera, UI or network dependency. Import it as a local module or build a tarball with `npm pack ./web/signs`. No public package registry is required.
+The [gesture module](web/signs) is pure JavaScript, with no camera, UI or network dependency. Import it as a local module or build a tarball with `npm pack ./web/signs`. No public package registry is required. Run `node --test tests/sign-package.test.mjs` from the repository root to verify the packed archive in a temporary offline consumer project, including its public import and documented illustrations.
 
 ```js
 import {SignController} from './web/signs/index.mjs'
@@ -94,6 +96,9 @@ go test -buildvcs=false -count=1 ./...
 go vet -buildvcs=false ./...
 ```
 
+The JavaScript suite includes `tests/release-version.test.mjs`: the current CHANGELOG release, both web footers, diagnostic exports and Windows resource/panel assembly versions must agree. The independently released `web/signs/package.json` version is not checked against the application release.
+
+
 **Windows PowerShell** with a 64-bit Go installation
 
 ```powershell
@@ -114,7 +119,7 @@ Open the printed loopback URL including its private fragment in Chromium. The dr
 
 For a distributable package, build with the icon and version resources from `node Masaustu/kaynak.mjs` (on Linux this needs `x86_64-w64-mingw32-windres`). Run `python scripts/package_windows.py` with Python 3.12 to create the ZIP and its checksum in `dist/`. See [the build workflow](.github/workflows/tests.yml) for the Windows build and startup checks.
 
-The setup command verifies two official MediaPipe models and the PDF and PowerPoint renderer archives before staging them locally. For an offline build supply a directory with hand_landmarker.task, pose_landmarker_lite.task, pdfjs-dist-6.5.438.tgz and pptx-wasm-1.0.0.tgz as the last argument. No model download is performed from the running viewer. Keep third-party notices with binaries as described in [NOTICE](NOTICE.md).
+The setup command verifies two official MediaPipe models and the PDF and PowerPoint renderer archives before staging them locally. For an offline build supply a directory with hand_landmarker.task, pose_landmarker_lite.task, pdfjs-dist-6.5.438.tgz and pptx-wasm-1.0.0.tgz as the last argument. Before staging offline assets, run `node scripts/check-offline.mjs "path/to/offline assets"` to report each file as valid, missing, unreadable or mismatched. The check is read-only and exits nonzero if any input is invalid. No model download is performed from the running viewer. Keep third-party notices with binaries as described in [NOTICE](NOTICE.md).
 
 ## Privacy and testing
 

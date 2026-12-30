@@ -71,3 +71,38 @@ test('Stable indication before grip, with loss, rejection, expiry and hand chang
   assert.equal(g.update([h],t+=40,16/9,{intent:'idle'}),false)
  }
 })
+
+
+test('Studio keyboard rotation, bounded zoom, modifiers and reset',()=>{
+ const g=new Grip(),before={...g.pose}
+ for(const [negative,positive,axis] of [
+  ['ArrowLeft','ArrowRight','yaw'],['ArrowUp','ArrowDown','pitch'],['q','E','roll']
+ ]){
+  assert.ok(g.key({key:negative}))
+  assert.ok(g.pose[axis]<before[axis])
+  assert.ok(g.key({key:positive}))
+  near(g.pose[axis],before[axis])
+ }
+ for(let i=0;i<50;i++)g.key({key:'+'})
+ assert.equal(g.pose.zoom,2.35)
+ for(let i=0;i<50;i++)g.key({key:'-'})
+ assert.equal(g.pose.zoom,.46)
+ for(const event of [{key:'Tab'},{key:'Escape'},{key:'F8'},{key:'ArrowLeft',altKey:true},{key:'+',ctrlKey:true},{key:'q',metaKey:true}]){
+  const pose={...g.pose}
+  assert.equal(g.key(event),false)
+  assert.deepEqual(g.pose,pose)
+ }
+ g.reset()
+ assert.deepEqual(g.pose,before)
+})
+
+test('a keyboard change drops the old pointer reference',()=>{
+ const g=new Grip()
+ g.step([point(.2)],0,1,true)
+ assert.ok(g.key({key:'ArrowRight'}))
+ const pose={...g.pose}
+ g.step([point(.8)],20,1,true)
+ assert.deepEqual(g.pose,pose)
+ g.step([point(.9)],30,1,true)
+ assert.ok(g.pose.yaw>pose.yaw)
+})

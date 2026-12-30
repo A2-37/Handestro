@@ -3,6 +3,7 @@ import {pipelineName,describePipeline} from './camera-plan.mjs'
 import {syncPreview} from './framing.mjs'
 import {DesktopNavigation} from './navigation.mjs'
 import {ActivationGate,PalmSwitch} from './activation.mjs'
+import {Calibration} from './calibration.mjs'
 import {SceneSweep} from './scene-hands.mjs'
 import {createTheatre} from './theatre.mjs'
 import {FrameStats,telemetry} from './performance.mjs'
@@ -10,11 +11,12 @@ import {createCoach} from './coach.mjs'
 import {PairEngine} from './pair.mjs'
 import {createStudio} from './studio.mjs'
 import {Tracker,explain} from './tracking.mjs'
-import {GestureEngine,inspectHand,navigationHands} from './gestures.mjs'
+import {GestureEngine,inspectHand,navigationHands,dwellDelay} from './gestures.mjs'
 import {Personal} from './personal.mjs'
 import {chooseIntent,veto} from './sequence.mjs'
 import {installMind} from './mind.mjs'
 import {Bridge} from './bridge.mjs'
+import {createAreaPresets,restoreAreas} from './area-presets.mjs'
 const $=id=>document.getElementById(id), $all=q=>document.querySelectorAll(q);
 const host=window.chrome?.webview
 const post=command=>host?.postMessage(command)
@@ -38,11 +40,13 @@ function icons(){for(const i of $all('[data-i]'))i.innerHTML='<svg viewBox="0 0 
 $('dots').innerHTML='188 213,149 178,120 151,102 129,84 119,150 124,147 92,143 70,141 50,181 111,180 72,179 44,179 22,208 121,212 85,213 60,214 38,230 140,237 112,244 91,249 73'.split(',').map(p=>'<circle cx="'+p.split(' ')[0]+'" cy="'+p.split(' ')[1]+'" r="4.9"/>').join('')
 const defaults={pipeline:'hybrid',resolution:'hd',zoom:false,navigation:true,device:'',screen:0,hand:'any',processor:'auto',gain:100,smoothing:42,pinch:32,right:true,drag:true,body:true,zone:{x0:.24,y0:.14,x1:.76,y1:.70}}
 const key='settings.v14'
+const areaPresets=createAreaPresets(()=>localStorage)
 let pref={...defaults}
 try{Object.assign(pref,JSON.parse(localStorage.getItem(key)||localStorage.getItem('settings.v13.1')||localStorage.getItem('settings.v12')||'{}'))}catch{}
 if(!['hybrid','standard'].includes(pref.pipeline))pref.pipeline='hybrid'
 if(!['classic','hd','full'].includes(pref.resolution))pref.resolution='hd'
 pref.zoom=pref.zoom===true
+pref.dwellDelay=dwellDelay(pref.dwellDelay)
 const sharedCamera=savedCamera(pref.device)
 if(sharedCamera!==pref.device){pref.device=sharedCamera;pref.zone=defaults.zone;delete pref.zoomZone}
 const previews=['feed','mirror','epVideo'].map(id=>syncPreview($(id),()=>pref.zoom))
@@ -154,6 +158,7 @@ function refresh(){
  $('navigation').disabled=locked||arming||live
  $('extras').disabled=locked||arming||live
  $('dwell').disabled=locked||arming||live
+ $('dwellDelay').disabled=locked||arming||live
  button('camera',tracker?'Kamerayı kapat':'Önizlemeyi aç','cam')
  $('camera').className='outline'
  button('activate',standby?'Sürdür':live?'Durdur':arming?'İptal et':'Kontrolü başlat',live||arming?'stop':'play')
@@ -399,7 +404,7 @@ function result(r,tr){
  const temporalBlock=['point','pinch','v'].filter(k=>veto(advice,k))
  const prior=mode==='desktop'&&detected?coach.intent(hands[0],aspect):null
  const intent=advice?chooseIntent(prior,advice,a,coach.profileInfo().limit??pref.pinch/100):prior
- const out=route||pairOut||engine.update(hands,r.ts,{mode,aspect,thumbSlides:mode==='slides',zone:z,hand:pref.hand,dwell:mode==='desktop'&&$('dwell').checked&&!cal,drag:pref.drag,right:pref.right,pinch:pref.pinch/100,smoothing:pref.smoothing/100,intent,temporalBlock})
+ const out=route||pairOut||engine.update(hands,r.ts,{mode,aspect,thumbSlides:mode==='slides',zone:z,hand:pref.hand,dwell:mode==='desktop'&&$('dwell').checked&&!cal,dwellDelay:pref.dwellDelay,drag:pref.drag,right:pref.right,pinch:pref.pinch/100,smoothing:pref.smoothing/100,intent,temporalBlock})
  if(mode==='slides'){
   // Single-hand commands already come from the shared directional recognizer.
   const sweep=hands.length===2?slideSweep.update(hands,r.ts,aspect):slideSweep.clear()
@@ -430,7 +435,7 @@ function result(r,tr){
   $('hold').hidden=!(out.progress>0)
   $('hold').value=out.progress
  }
- if(cal){calibrate(a,now);return}
+ if(cal){calibrate(a,r.ts);return}
  if($('bench').open){if(benchmark==='hand')practice(out);return}
  // Standby and physical camera stop share the same timing in every live view.
  out.events=out.events.filter(e=>e.type!=='pause')
@@ -447,25 +452,19 @@ function result(r,tr){
 $('calibrate').onclick=()=>{
  if(cal){disarm();return}
  if(!ready||live||arming||locked)return
- engine.reset();pair.reset();nav.reset();cal={first:null,anchor:null}
+ engine.reset();pair.reset();nav.reset();cal=new Calibration()
  signal('1 / 2   ·   Sol üst sınırını gösterip sabit tut')
  refresh()
 }
 function calibrate(a,t){
  const m=cal.first
  const tip=m?'2 / 2   ·   Sağ alt sınırını gösterip sabit tut':'1 / 2   ·   Sol üst sınırını gösterip sabit tut'
- const valid=detected&&a.aim&&a.gap>=pref.pinch/100+.14&&(m?a.x-m.x>=.19&&a.y-m.y>=.19:a.x<.7&&a.y<.7)
- if(!valid){
-   cal.anchor=null;$('hold').hidden=true;signal(tip);return
- }
- if(!cal.anchor||Math.hypot(a.x-cal.anchor.x,a.y-cal.anchor.y)>.026){cal.anchor={x:a.x,y:a.y,t}}
- const pct=(t-cal.anchor.t)/1000
- $('hold').hidden=false;$('hold').value=Math.min(1,pct)
- signal(tip+'   ·   %'+Math.round(Math.min(100,pct*100)))
- if(pct<1)return
- if(!m){cal.first=cal.anchor;cal.anchor=null;return}
- pref[pref.zoom?'zoomZone':'zone']={x0:Math.max(.01,m.x),x1:Math.min(.99,cal.anchor.x),y0:Math.max(.01,m.y),y1:Math.min(.99,cal.anchor.y)}
- pref.gain=100;save();disarm();action('Hareket alanı kaydedildi')
+ const {progress,done}=cal.update(detected?a:null,t,pref)
+ $('hold').hidden=progress===null
+ if(progress===null){signal(tip);return}
+ $('hold').value=progress
+ signal(tip+'   ·   %'+Math.round(progress*100))
+ if(done){save();disarm();action('Hareket alanı kaydedildi')}
 }
 for(const b of $all('[data-close]'))b.onclick=()=>b.closest('dialog').close()
 const fields=['pipeline','resolution','zoom','device','screen','hand','processor','gain','smoothing','pinch','right','drag','body']
@@ -493,7 +492,56 @@ $('settingsOpen').onclick=()=>{
  disarm();clearZone=false
  $('screen').replaceChildren(...screens.map((s,i)=>new Option(s.name+' · '+s.width+'×'+s.height,i)))
  picker.choose(pref.device)
- fill(pref);$('settings').showModal();void picker.refresh()
+ fill(pref);presetStatus('');showAreaPresets();$('settings').showModal();void picker.refresh()
+}
+function showAreaPresets(selected=''){
+ $('areaPresets').hidden=mode!=='desktop'
+ $('presetSelect').replaceChildren(new Option('Bir alan seç',''),...areaPresets.list().map(p=>new Option(p.name,p.name)))
+ $('presetSelect').value=selected
+ $('presetSelect').onchange()
+}
+function presetStatus(text){$('presetStatus').textContent=text}
+$('presetSelect').onchange=()=>{
+ const selected=$('presetSelect').value
+ $('presetName').value=selected
+ for(const id of ['presetApply','presetRename','presetDelete'])$(id).disabled=!selected
+}
+$('presetName').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()}
+function presetAllowed(){
+ if(mode!=='desktop'||live||arming||standby||cal||locked||opening||relocking){
+  presetStatus('Önce masaüstü kontrolünü duraklat.');return false
+ }
+ if(clearZone||$('device').value!==pref.device){
+  presetStatus('Önce kamera ayarlarını kaydet ve ayarları yeniden aç.');return false
+ }
+ return true
+}
+$('presetSave').onclick=()=>{
+ if(!presetAllowed())return
+ const name=$('presetName').value.trim()
+ if(areaPresets.save(name,pref)){showAreaPresets(name);presetStatus('Hareket alanı kaydedildi.')}
+ else presetStatus('Kaydedilemedi. Farklı bir ad ve geçerli bir alan kullan; depolamayı kontrol et.')
+}
+$('presetRename').onclick=()=>{
+ const name=$('presetName').value.trim()
+ if(areaPresets.rename($('presetSelect').value,name)){showAreaPresets(name);presetStatus('Ad değiştirildi.')}
+ else presetStatus('Ad değiştirilemedi.')
+}
+$('presetDelete').onclick=()=>{
+ if(areaPresets.remove($('presetSelect').value)){showAreaPresets();presetStatus('Kayıt silindi.')}
+ else presetStatus('Kayıt silinemedi.')
+}
+$('presetApply').onclick=()=>{
+ if(!presetAllowed())return
+ const record=areaPresets.get($('presetSelect').value)
+ if(!record)return
+ const next=restoreAreas(pref,record)
+ try{localStorage.setItem(key,JSON.stringify(next))}catch{presetStatus('Hareket alanı uygulanamadı.');return}
+ pref=next
+ // No bridge request or camera start. Drop queued input and invalidate the
+ // inactive gesture session before the next tracking callback.
+ bridge.clearPending();disarm(false);lastNav=-Infinity
+ presetStatus('Hareket alanı uygulandı.')
 }
 $('defaults').onclick=()=>{clearZone=true;picker.choose('');fill(defaults)}
 $('prefs').onsubmit=()=>{
@@ -566,7 +614,20 @@ function enterWorkspace(){
   closeCamera();mode='desktop';layout();if(restart)openCamera()
  }
 }
-$('dwell').onchange=()=>{disarm();message($('dwell').checked?'Sabit tıklama açık. Aynı noktayı 1,2 saniye gösterince sol tık gider. Yeni bir tık için imleci uzaklaştır.':'')}
+function dwellInstructions(){
+ const seconds=(pref.dwellDelay/1000).toLocaleString('tr-TR')
+ $('dwellDelay').value=String(pref.dwellDelay)
+ $('dwellText').textContent='Sabit tutarak tıkla · '+seconds+' sn'
+ const tip='Aynı noktayı '+seconds+' saniye gösterince sol tık gider. Yeni bir tık için imleci uzaklaştır.'
+ $('dwellLabel').title=tip
+ return tip
+}
+dwellInstructions()
+$('dwell').onchange=()=>{disarm();message($('dwell').checked?'Sabit tıklama açık. '+dwellInstructions():'')}
+$('dwellDelay').onchange=()=>{
+ disarm();pref.dwellDelay=dwellDelay(Number($('dwellDelay').value));save()
+ const tip=dwellInstructions();message($('dwell').checked?'Sabit tıklama açık. '+tip:'')
+}
 for(const id of ['profile','trainOpen'])$(id).onclick=()=>{
  if(locked)return
  enterWorkspace();personal.reset(true);coach.open()

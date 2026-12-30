@@ -2,8 +2,7 @@ import {icon} from './pictograms.mjs'
 import {languages} from './languages.mjs'
 import {ACTIONS,DEFAULTS} from './signs/index.mjs'
 
-// Turkish is available inside the guide to match the labels on the Windows tools.
-// It does not replace the document workspace's language selection.
+// The guide shares the workspace locales and can also switch to Turkish.
 const locales=['en','de','fr','it','zh','es','ru','tr']
 const copy={
  desktop:['Desktop','Desktop','Bureau','Desktop','桌面','Escritorio','Рабочий стол','Masaüstü'],
@@ -134,6 +133,7 @@ export function installDock({changePanel,local,signs}){
   const t=key=>label(key,lang)
   dialog.lang=lang
   $('gestureHeading').textContent=t('title')
+  toggle.hidden=language==='tr'
   toggle.lang=lang==='tr'?language:'tr'
   toggle.textContent=lang==='tr'?$('language').selectedOptions[0].textContent:'Türkçe'
   $('guideCards').replaceChildren(...cards.map(([heading,rows])=>{
@@ -144,10 +144,7 @@ export function installDock({changePanel,local,signs}){
     list.append(element('dt',action.split('+').map(t).join(' · ')),element('dd',moves.map(t).join(' ')))
    }
    if(heading[0]==='camera'){
-    const text=languages[lang]??{
-     signMode:'İşaret dili modu',signHint:'Açık avucunu 0,85 sn göster. 4 sn içinde komutu 0,55 sn tutup elini indir. Bu kısayollar sadece belgeleri yönetir.',
-     next:'İleri',previous:'Geri',zoomIn:'Yakınlaştır',zoomOut:'Uzaklaştır',custom:'Kişisel'
-    }
+    const text=languages[lang]
     const poses=document.createElement('dd')
     poses.className='guideSigns'
     for(const action of ACTIONS){
