@@ -50,13 +50,17 @@ The file-size ceiling is 128 MiB, with lower caps for HTML (24 MiB) and DOC (32 
 
 ### Optional browser smoke test
 
+Use Python 3.12 with a fresh virtual environment from the repository root.
+
 ```sh
-python -m pip install playwright python-pptx python-docx reportlab Pillow
+python -m venv .venv-reader
+# Activate .venv-reader (Windows: .venv-reader\Scripts\activate; POSIX: source .venv-reader/bin/activate)
+python -m pip install -r tests/requirements-reader.txt
 python -m playwright install chromium
 python web/readers/smoke.py
 ```
 
-The test makes its own disposable fixtures. With LibreOffice's `soffice` available on PATH it also generates and tests a binary DOC. To use an existing Chromium executable, set the `CHROMIUM_PATH` environment variable. The test verifies navigation, raster output, zoom, cleanup and lack of off-origin requests for these fixtures.
+To refresh the pinned versions, install the proposed versions in a fresh Python 3.12 environment, install Chromium using that environment’s Playwright, run the reader and camera smoke tests, and record the versions and format results in the pull request. The test makes its own disposable fixtures. With LibreOffice's `soffice` available on PATH it also generates and tests a binary DOC. To use an existing Chromium executable, set the `CHROMIUM_PATH` environment variable. The test verifies navigation, raster output, zoom, cleanup and lack of off-origin requests for these fixtures.
 
 ### Third-party software and specifications
 

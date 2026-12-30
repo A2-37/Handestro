@@ -49,7 +49,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: node web/readers/install.mjs
-      - run: python -m pip install playwright python-pptx python-docx reportlab Pillow
+      - run: python -m pip install -r tests/requirements-reader.txt
       - run: python -m playwright install --with-deps chromium
       - run: python web/readers/smoke.py
       - run: python tests/camera_smoke.py
