@@ -12,10 +12,10 @@ using Microsoft.Web.WebView2.WinForms;
 using System.Reflection;
 using System.Runtime.InteropServices;
 
-[assembly: AssemblyTitle("ElPilot Masaüstü")]
-[assembly: AssemblyProduct("ElPilot")]
-[assembly: AssemblyVersion("15.0.3.0")]
-[assembly: AssemblyFileVersion("15.0.3.0")]
+[assembly: AssemblyTitle("Handestro Masaüstü")]
+[assembly: AssemblyProduct("Handestro")]
+[assembly: AssemblyVersion("15.0.4.0")]
+[assembly: AssemblyFileVersion("15.0.4.0")]
 
 internal sealed class PanelForm : Form {
     const string Origin = "http://127.0.0.1:5187/";
@@ -48,17 +48,17 @@ internal sealed class PanelForm : Form {
                 string url = reader.ReadLine();
                 if (url == null || !url.StartsWith(Origin+"#", StringComparison.Ordinal) ||
                     url.Length != Origin.Length+65 || !System.Text.RegularExpressions.Regex.IsMatch(url.Substring(Origin.Length+1),"^[0-9a-f]{64}$")) {
-                    MessageBox.Show("Ana klasördeki ElPilot.exe dosyasını aç.", "ElPilot"); return;
+                    MessageBox.Show("Ana klasördeki Handestro.exe dosyasını aç.", "Handestro"); return;
                 }
                 using (var form = new PanelForm(url,reader,writer)) Application.Run(form);
             }
         } catch (Exception ex) {
-            MessageBox.Show("Masaüstü paneli açılamadı. ZIP dosyasını tamamen çıkar ve WebView2 Runtime kurulumunu kontrol et.\n"+ex.GetType().Name,"ElPilot");
+            MessageBox.Show("Masaüstü paneli açılamadı. ZIP dosyasını tamamen çıkar ve WebView2 Runtime kurulumunu kontrol et.\n"+ex.GetType().Name,"Handestro");
         }
     }
     PanelForm(string url, StreamReader reader, StreamWriter writer) {
         address=url; input=reader; output=writer;
-        Text="ElPilot · 3B Sunumlar";
+        Text="Handestro · 3B Sunumlar";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         BackColor=Color.FromArgb(245,247,244);
         StartPosition=FormStartPosition.CenterScreen;
@@ -70,7 +70,7 @@ internal sealed class PanelForm : Form {
         if(area.Width/scale<1230||area.Height/scale<760)WindowState=FormWindowState.Maximized;
         view.Dock=DockStyle.Fill;
         Controls.Add(view);
-        status=new ToolStripMenuItem("ElPilot hazırlanıyor") { Enabled=false };
+        status=new ToolStripMenuItem("Handestro hazırlanıyor") { Enabled=false };
         menu.Items.Add(status);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Paneli aç",null,(s,e)=>ShowPanel());
@@ -80,7 +80,7 @@ internal sealed class PanelForm : Form {
         menu.Items.Add("Kamerayı kapat",null,(s,e)=>{Send("pause");Post("camera-off");});
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Çıkış  ·  F10",null,(s,e)=>Close());
-        tray=new NotifyIcon {Icon=Icon, Text="ElPilot · Hazırlanıyor", ContextMenuStrip=menu, Visible=true};
+        tray=new NotifyIcon {Icon=Icon, Text="Handestro · Hazırlanıyor", ContextMenuStrip=menu, Visible=true};
         tray.MouseClick+=(s,e)=>{ if(e.Button==MouseButtons.Left)ShowPanel(); };
         notice.Tick+=(s,e)=>ShowStatus();
         Shown+=Start;
@@ -167,6 +167,7 @@ internal sealed class PanelForm : Form {
         }) {IsBackground=true};
         thread.Start();
         try {
+            // Keep the previous WebView2 profile across upgrades.
             var folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ElPilot","Masaustu");
             Directory.CreateDirectory(folder);
             var opt=new CoreWebView2EnvironmentOptions();
@@ -231,12 +232,12 @@ internal sealed class PanelForm : Form {
         } catch(Exception ex) {
             if(closing)return;
             Send("pause");
-            MessageBox.Show("ElPilot için Microsoft Edge WebView2 Runtime gerekiyor. ZIP'i tamamen çıkardığından emin ol.\n\nAlternatif olarak Klasik.cmd ile açabilirsin.\n"+ex.GetType().Name,"ElPilot");
+            MessageBox.Show("Handestro için Microsoft Edge WebView2 Runtime gerekiyor. ZIP'i tamamen çıkardığından emin ol.\n\nTarayıcı sürümü için Handestro.exe --browser komutunu çalıştır.\n"+ex.GetType().Name,"Handestro");
             Close();
         }
     }
     void SetStatus(string next,string label) {
-        status.Text=label; tray.Text="ElPilot · "+label;
+        status.Text=label; tray.Text="Handestro · "+label;
         if(next==state)return;
         bool wasLive=state=="live"||state=="slides";
         state=next;
@@ -261,7 +262,7 @@ internal sealed class PanelForm : Form {
             case "scene": text="El kontrolü yalnızca sunumda çalışır.";break;
             case "scene-wait": text="Sunumda el kontrolü beklemede. Kamera açık.";break;
             case "preview": text="Windows kontrolü kapalı. Simgeye sağ tıkla ve “Kontrolü hazırla” seçeneğini kullan.";break;
-            default: text="Kontrol kapalı. Panele dönmek için ElPilot simgesine tıkla.";break;
+            default: text="Kontrol kapalı. Panele dönmek için Handestro simgesine tıkla.";break;
         }
         tray.ShowBalloonTip(3000,tray.Text,text,ToolTipIcon.Info);
         notifiedAt=clock.ElapsedMilliseconds;

@@ -122,9 +122,9 @@ export function installMind({personal,disarm,notify}){
   text('eraseModel','Verileri sil');show(personal.saved?'Örnekler ve kişisel modeller silindi.':'Silme doğrulanamadı.')
  }
  $('modelReport').onclick=()=>{
-  const data=JSON.stringify({version:'15.0.3',kind:'TCN',...personal.summary()},null,2)
+  const data=JSON.stringify({version:'15.0.4',kind:'TCN',...personal.summary()},null,2)
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='ElPilot_TCN_Ozet.json'
+  a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='Handestro_TCN_Ozet.json'
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }
  const timer=setInterval(quick,350)

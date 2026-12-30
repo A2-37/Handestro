@@ -5,7 +5,7 @@ import {readFileSync,writeFileSync,mkdtempSync,unlinkSync,rmdirSync} from 'node:
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {execFileSync} from 'node:child_process'
-const icon=readFileSync(join(import.meta.dirname,'ElPilot.ico'))
+const icon=readFileSync(join(import.meta.dirname,'Handestro.ico'))
 const cat=(...chunks)=>Buffer.concat(chunks)
 function u16(...vals){const b=Buffer.alloc(vals.length*2);vals.forEach((v,i)=>b.writeUInt16LE(v,i*2));return b}
 function u32(...vals){const b=Buffer.alloc(vals.length*4);vals.forEach((v,i)=>b.writeUInt32LE(v,i*4));return b}
@@ -30,9 +30,9 @@ function block(name,value=empty,string=true,children=[]){
  b.writeUInt16LE(b.length,0)
  return b
 }
-const version=[15,0,3,0]
-const fields={FileDescription:'ElPilot · Documents',FileVersion:version.join('.'),
- InternalName:'ElPilot',OriginalFilename:'ElPilot.exe',ProductName:'ElPilot',ProductVersion:version.slice(0,3).join('.')}
+const version=[15,0,4,0]
+const fields={FileDescription:'Handestro · Documents',FileVersion:version.join('.'),
+ InternalName:'Handestro',OriginalFilename:'Handestro.exe',ProductName:'Handestro',ProductVersion:version.slice(0,3).join('.')}
 const table=block('041F04B0',empty,true,Object.entries(fields).map(([k,v])=>block(k,str(v))))
 const ms=version[0]*65536+version[1],ls=version[2]*65536+version[3]
 const fixed=u32(0xFEEF04BD,0x10000,ms,ls,ms,ls,0x3f,0,0x40004,1,0,0,0)
@@ -40,11 +40,11 @@ objects.push(res(16,1,block('VS_VERSION_INFO',fixed,false,[
  block('StringFileInfo',empty,true,[table]),
  block('VarFileInfo',empty,true,[block('Translation',u16(1055,1200),false)])
 ])))
-const tmp=mkdtempSync(join(tmpdir(),'elpilot-'))
-const filename=join(tmp,'elpilot.res')
+const tmp=mkdtempSync(join(tmpdir(),'handestro-'))
+const filename=join(tmp,'handestro.res')
 writeFileSync(filename,cat(...objects))
 try{
- const output='elpilot_windows_amd64.syso'
+ const output='handestro_windows_amd64.syso'
  if(process.platform==='win32'){
   const convert=join(process.env.WINDIR,'Microsoft.NET','Framework64','v4.0.30319','cvtres.exe')
   execFileSync(convert,['/nologo','/machine:x64','/out:'+output,filename],{stdio:'inherit',windowsHide:true})

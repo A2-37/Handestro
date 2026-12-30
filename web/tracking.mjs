@@ -5,7 +5,7 @@ import {LatestCapture} from './capture.mjs'
 export class Tracker {
  constructor(onResult,onError,info){Object.assign(this,{onResult,onError,info});this.closed=false;this.grant=0;}
  async start(video,prefs,pose) {
-  if (!navigator.mediaDevices?.getUserMedia) throw Error("Kamera için ElPilot.exe ile aç.");
+  if (!navigator.mediaDevices?.getUserMedia) throw Error("Kamera için Handestro.exe ile aç.");
   const {cam,zoom,pipeline,maxCap,minCap}=cameraPlan(prefs,pose)
   this.zoom=zoom;this.hybrid=pipeline==='hybrid';this.maxCap=maxCap;this.minCap=minCap
   this.stream=await navigator.mediaDevices.getUserMedia({video:cam,audio:false});

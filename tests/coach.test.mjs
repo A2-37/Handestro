@@ -37,7 +37,7 @@ test('Long false labels appear once in the visible report and stay intact in JSO
  assert.equal(mistakeRuns(mistakes.concat({...mistakes[0],frame:47,atMs:1840,predicted:'point'})).length,2)
  const out=publicResult({details:[{mistakes}],model:{}})
  assert.equal(out.details[0].mistakes.length,46)
- assert.equal(out.version,'15.0.3')
+ assert.equal(out.version,'15.0.4')
  assert.equal(out.model,undefined)
  assert.match(guidance({step:'pinch',abstained:30,count:30,diagnostics:{unknownReasons:{pinchGap:29}}}),/30 kare belirsiz.*aralığı/)
  assert.match(guidance({step:'talk',confusedWith:{pinch:46}}),/Kıstırma/)

@@ -1,6 +1,6 @@
 import {indexGuide} from './pointing.mjs';
 import {SwipeEngine,observe} from './swipe.mjs';
-// ElPilot — adapted from Lipit El hand/gestures, personal, quick, adaptive10
+// Handestro — adapted from Lipit El hand/gestures, personal, quick, adaptive10
 // and precision. No DOM, network access, timers or synthetic OS input here.
 // Inputs are unmirrored MediaPipe hands. Outputs use mirrored screen coordinates.
 import {IntentFilter,temporalPolicy} from './temporal.mjs';

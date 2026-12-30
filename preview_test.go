@@ -1,7 +1,7 @@
 package main
 
 // Explicit, opt-in browser test harness with an in-memory driver only.
-// No Windows input or global keys. Not linked into ElPilot.exe.
+// No Windows input or global keys. Not linked into Handestro.exe.
 import (
 	"fmt"
 	"net"

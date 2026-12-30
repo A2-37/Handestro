@@ -1,4 +1,4 @@
-// ElPilot 15.0.3. The local panel owns the camera. This process accepts only
+// Handestro 15.0.4. The local panel owns the camera. This process accepts only
 // short-lived, authenticated gesture commands from the local panel.
 package main
 
@@ -425,7 +425,7 @@ func run() error {
 
 	ln, err := net.Listen("tcp4", "127.0.0.1:5187")
 	if err != nil {
-		return errors.New("ElPilot may already be running. Close the previous instance and try again.")
+		return errors.New("Handestro may already be running. Close the previous instance and try again.")
 	}
 	defer ln.Close()
 	h := newHub(d, ln.Addr().String())

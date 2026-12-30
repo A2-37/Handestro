@@ -298,7 +298,7 @@ func (n *native) place(x, y float64, screen int, confirm bool) error {
 		unchanged = ok && cur == d
 	}
 	if !unchanged {
-		return errors.New("Ekran düzeni değişti. ElPilot’u kapatıp yeniden açın")
+		return errors.New("Ekran düzeni değişti. Handestro’yu kapatıp yeniden açın")
 	}
 	ok, _, _ := winSetCursor.Call(uintptr(dest.X), uintptr(dest.Y))
 	if ok == 0 {

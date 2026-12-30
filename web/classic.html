@@ -2,12 +2,12 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ElPilot · El hareketleriyle kontrol</title>
+<title>Handestro · El hareketleriyle kontrol</title>
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="practice.css"><link rel="stylesheet" href="history.css"><link rel="stylesheet" href="profile-transfer.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="theatre.css"><link rel="stylesheet" href="mind.css"><script type="module" src="app.mjs"></script>
 </head>
 <body>
 <header><div class="top container">
-<div class="brand"><img src="icon.svg" alt="">ElPilot</div>
+<div class="brand"><img src="icon.svg" alt="">Handestro</div>
 <div class="tabs" aria-label="Kontrol modu"><button id="libraryOpen" aria-pressed="true"><i data-i="cube"></i>3B Sunumlar</button><button id="desktop" aria-pressed="false"><i data-i="screen"></i>Masaüstü</button><button id="slides" aria-pressed="false"><i data-i="slides"></i>Sunum</button><button id="studioOpen" aria-pressed="false"><i data-i="target"></i>Stüdyo</button></div>
 <div class="buttons"><button id="trainOpen" class="outline"><i data-i="train"></i>Eğitim</button><button id="benchOpen" class="outline"><i data-i="target"></i>Hız testi</button><button id="settingsOpen" title="Ayarlar" aria-label="Ayarlar" class="outline"><i data-i="settings"></i></button></div>
 </div></header>
@@ -83,7 +83,7 @@
    </ul>
    <label class="epFlick"><input id="epFlick" type="checkbox" checked> Kısa parmak savurmalarını da tanı</label>
    <p class="epSmall">Bu seçenek açıkken avucunu sabit tutup yalnızca parmaklarını da savurabilirsin. Sola savurursan ileri, sağa savurursan geri gidersin.</p>
-   <p class="epSmall">F8 el kontrolünü durdurur. Devam etmek için Sürdür’e bas. F10 ElPilot’u kapatır.</p>
+   <p class="epSmall">F8 el kontrolünü durdurur. Devam etmek için Sürdür’e bas. F10 Handestro’yu kapatır.</p>
   </aside>
   <div id="epPreview" hidden><video id="epVideo" autoplay muted playsinline></video><div class="epZone">Beklet</div><span>Kapat</span><canvas id="epDots"></canvas></div>
   <div class="epGrip" hidden></div><div class="epGrip" hidden></div>
@@ -139,7 +139,7 @@
 <button id="camera" class="solid"><i data-i="cam"></i><span>Kamerayı aç</span></button>
 <button id="choose" class="outline"><i data-i="settings"></i>Kamera ve ekran seç</button>
 <button id="activate" class="accent" disabled hidden><i data-i="play"></i><span>Kontrolü başlat</span></button>
-<div id="background" hidden><button class="outline" id="toTray" title="Bildirim alanına küçült. Geri dönmek için saatin yanındaki ElPilot simgesine tıkla."><i data-i="tray"></i>Arka plana al</button></div>
+<div id="background" hidden><button class="outline" id="toTray" title="Bildirim alanına küçült. Geri dönmek için saatin yanındaki Handestro simgesine tıkla."><i data-i="tray"></i>Arka plana al</button></div>
 </div>
 <div class="keys"><span><kbd>F8</kbd> Duraklat</span><span><kbd>F10</kbd> Kapat</span><button class="link" id="keyboard" hidden>Ekran klavyesi</button><button class="link" id="calibrate" disabled>Hareket alanını ayarla</button></div>
 <details id="timingHelp"><summary>Ölçümler ne anlama geliyor?</summary>
@@ -154,7 +154,7 @@
 <label id="dwellSwitch" title="Açtığında aynı noktayı 1,2 saniye gösterirsen sol tık gönderilir. Tekrar için imleci uzaklaştır."><input type="checkbox" id="dwell"> Sabit tutarak tıkla · 1,2 sn</label>
 <div id="hint"></div>
 </section></div>
-</div><footer><span><i data-i="lock"></i> Yalnızca bu cihazda</span><span id="footerText">ElPilot &nbsp; / &nbsp; v15.0.3</span><button id="exit" class="link">Çıkış</button></footer>
+</div><footer><span><i data-i="lock"></i> Yalnızca bu cihazda</span><span id="footerText">Handestro &nbsp; / &nbsp; v15.0.4</span><button id="exit" class="link">Çıkış</button></footer>
 </main>
 <dialog id="settings">
 <div class="dialogtop"><h2>Ayarlar</h2><button aria-label="Kapat" data-close><i data-i="close"></i></button></div>

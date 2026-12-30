@@ -83,7 +83,7 @@ const bridge=new Bridge(s=>{
  if(s.mode==='off'&&(live||arming||s.reason.includes('F8')||s.reason.includes('Bildirim alanından'))){
    disarm(false);if(s.reason)message(s.reason)
  }
-},()=>finish('ElPilot bağlantısı kapandı. Yeniden başlatmak için ElPilot.exe dosyasını aç.'))
+},()=>finish('Handestro bağlantısı kapandı. Yeniden başlatmak için Handestro.exe dosyasını aç.'))
 const theatre=createTheatre({
  personal,
  beforeOpen:()=>{if(locked||!bridge.open)return false;closeCamera();message();return true},
@@ -105,7 +105,7 @@ function indicateMode(){
  $('consolePage').hidden=shelf
  for(const m of ['desktop','slides','studioOpen','libraryOpen'])$(m).setAttribute('aria-pressed',m===(inStudio?'studioOpen':shelf?'libraryOpen':mode))
  $('modeBadge').textContent=mode==='desktop'?'Masaüstü':'Sunum'
- document.title='ElPilot · '+(inStudio?'3B Stüdyo':shelf?'3B Sunumlar':$('modeBadge').textContent)
+ document.title='Handestro · '+(inStudio?'3B Stüdyo':shelf?'3B Sunumlar':$('modeBadge').textContent)
 }
 function layout(){
  const desktop=mode==='desktop'
@@ -260,7 +260,7 @@ for(const m of ['desktop','slides'])$(m).onclick=()=>{
  const restart=!!tracker
  closeCamera();shelf=false;mode=m;layout();message();if(restart)openCamera()
 }
-$('exit').onclick=()=>{bridge.quit();post('exit');finish('ElPilot kapandı. Bu pencereyi kapatabilirsin.');window.close()}
+$('exit').onclick=()=>{bridge.quit();post('exit');finish('Handestro kapandı. Bu pencereyi kapatabilirsin.');window.close()}
 let switching=false
 $('documents').onclick=async()=>{
  switching=true

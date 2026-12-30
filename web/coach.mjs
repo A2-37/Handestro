@@ -428,14 +428,14 @@ export function createCoach({camera,start,hand,info,zoom=()=>false,cameraMode=()
  }
  $('useProfile').onchange=()=>{if(saved){saved.use=$('useProfile').checked;persist();profile()}}
  $('clearProfile').onclick=()=>{
-  if(saved&&confirm('Bu panelde kayıtlı yeni ve eski ElPilot profillerini silmek istiyor musun?')){
+  if(saved&&confirm('Bu panelde kayıtlı yeni ve eski Handestro profillerini silmek istiyor musun?')){
     saved=null;if(!persist())info('Tarayıcıdaki profil silinemedi.');profile()
   }
  }
  $('statsFile').onclick=()=>{
   if(!report)return
   const url=URL.createObjectURL(new Blob([JSON.stringify(publicResult(report),null,2)],{type:'application/json'}))
-  const a=document.createElement('a');a.href=url;a.download='ElPilot_Sonuc'+(session.distanceCm?'_'+session.distanceCm+'cm':'')+'.json'
+  const a=document.createElement('a');a.href=url;a.download='Handestro_Sonuc'+(session.distanceCm?'_'+session.distanceCm+'cm':'')+'.json'
   a.click();setTimeout(()=>URL.revokeObjectURL(url),4000)
  }
  dialog.addEventListener('close',release)

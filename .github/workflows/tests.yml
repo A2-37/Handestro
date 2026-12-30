@@ -21,21 +21,7 @@ jobs:
       - run: go test -buildvcs=false -count=1 ./...
       - run: go vet -buildvcs=false ./...
       - run: GOOS=windows GOARCH=amd64 go vet -buildvcs=false ./...
-      - name: Build Windows x64 browser edition
-        run: |
-          mkdir -p dist/ElPilot
-          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o dist/ElPilot/ElPilot.exe .
-          cp -r Lisanslar LICENSE NOTICE.md README.md docs dist/ElPilot/
-          cp CHANGELOG.md CONTRIBUTING.md SECURITY.md dist/ElPilot/
-          cp tools/Kamera_Karsilastirma.html dist/ElPilot/
-          cp web/signs/LICENSE dist/ElPilot/Lisanslar/Sign-icons.txt
-          mkdir -p dist/ElPilot/Lisanslar/readers
-          (cd web/readers/deps && find . -type f -iname "license*" -exec cp --parents {} ../../../dist/ElPilot/Lisanslar/readers/ \;)
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ElPilot-Windows-x64
-          path: dist/ElPilot/
-          if-no-files-found: error
+
   reader:
     runs-on: ubuntu-latest
     steps:
@@ -54,3 +40,106 @@ jobs:
       - run: python web/readers/smoke.py
       - run: python tests/camera_smoke.py
       - run: python -m unittest discover -s tests
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node scripts/setup.mjs
+      - run: node Masaustu/kaynak.mjs
+      - run: go test -buildvcs=false -count=1 ./...
+      - name: Build Windows x64 browser edition
+        run: go build -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o Handestro.exe .
+      - run: python scripts/package_windows.py
+      - name: Check extracted executable and local startup without activating the camera
+        shell: pwsh
+        run: |
+          Expand-Archive -Path dist/Handestro-*-Windows-x64.zip -DestinationPath "$env:RUNNER_TEMP/check"
+          $exe = Get-Item "$env:RUNNER_TEMP/check/Handestro/Handestro.exe"
+          $info = $exe.VersionInfo
+          if ($info.ProductName -ne 'Handestro' -or $info.FileVersion -ne '15.0.4.0') {
+            throw "Unexpected resource data $($info.ProductName) $($info.FileVersion)"
+          }
+          $app = Start-Process -FilePath $exe.FullName -WorkingDirectory $exe.DirectoryName -PassThru
+          try {
+            $ready = $false
+            for ($i = 0; $i -lt 20; $i++) {
+              if ($app.HasExited) { throw 'Handestro exited during startup' }
+              Start-Sleep -Milliseconds 500
+              try {
+                $page = Invoke-WebRequest 'http://127.0.0.1:5187/' -TimeoutSec 2 -NoProxy
+                $ready = $page.Content.Contains('<title>Handestro</title>') -and $page.Content.Contains('v15.0.4')
+                if ($ready) { break }
+              } catch { continue }
+            }
+            if (-not $ready) { throw 'The Handestro viewer did not start' }
+            Write-Output 'Windows x64 startup and viewer version verified'
+          } finally {
+            if (-not $app.HasExited) { $app.Kill($true) }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Handestro-Windows-x64
+          path: |
+            dist/Handestro-*-Windows-x64.zip
+            dist/SHA256SUMS.txt
+          compression-level: 0
+          if-no-files-found: error
+
+  publish:
+    needs: [verify, reader, windows]
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'Ulises647/Handestro' && github.actor == github.repository_owner &&
+      github.event.head_commit.message == 'Release Handestro v15.0.4'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Handestro-Windows-x64
+      - name: Verify package and publish the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          zip=Handestro-v15.0.4-Windows-x64.zip
+          test -f "$zip"
+          sha256sum --strict -c SHA256SUMS.txt
+          unzip -tq "$zip"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v15.0.4" --jq 'length')" = 0
+          cat > notes.md <<'NOTES'
+          ## Windows x64
+          [Download Handestro v15.0.4 for Windows](https://github.com/Ulises647/Handestro/releases/download/v15.0.4/Handestro-v15.0.4-Windows-x64.zip)
+
+          Close the previous version with **F10**. Extract the entire ZIP into a new folder and open **Handestro.exe**. The unsigned browser edition uses Microsoft Edge or Google Chrome. The camera starts only when you choose to turn it on.
+
+          - Handestro branding throughout the viewer, Windows app and exported reports. Existing profile formats remain compatible.
+          - Includes gesture models, document readers, a bilingual quick start and license notices. PPTX slides are static.
+          - Verify the ZIP using the separate SHA256SUMS.txt. The file inside the ZIP covers the extracted files.
+
+          ## Türkçe
+          **Windows x64** paketini indirin. Önceki sürümü **F10** ile kapatın, ZIP’in tamamını yeni bir klasöre çıkarın ve **Handestro.exe** dosyasını çalıştırın. Bu imzasız sürüm Microsoft Edge veya Google Chrome kullanır. Kaynak kodu arşivlerinde çalıştırılabilir program bulunmaz.
+
+          [Türkçe rehber](https://github.com/Ulises647/Handestro/blob/v15.0.4/docs/TURKCE.md) · [File support](https://github.com/Ulises647/Handestro/blob/v15.0.4/web/readers/README.md)
+          NOTES
+          gh release create v15.0.4 "$zip" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title 'Handestro v15.0.4' --notes-file notes.md --latest

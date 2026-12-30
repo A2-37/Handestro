@@ -68,7 +68,7 @@ test('Legacy model can be retested, JSON does not contain a model or landmarks',
  const now=validateProfile(legacy.model,records.slice(-9))
  assert.equal(now.passed,true);assert.equal(now.total,9)
  const result=publicResult(fit(records))
- assert.equal(result.version,'15.0.3')
+ assert.equal(result.version,'15.0.4')
  assert.doesNotMatch(JSON.stringify(result),/"(model|prototypes|landmarks|video|deviceId|widths|frames)"\s*:/)
  assert.equal(result.validationFrames,270)
 })

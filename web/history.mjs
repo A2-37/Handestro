@@ -96,7 +96,7 @@ function download(r){
  const a=el('a')
  const cm=Number(r.session.distanceCm)
  const date=new Date(r.session.finishedAt).toISOString().replace(/[-:.]/g,'')
- a.download='ElPilot_Sonuc'+(cm>0?'_'+cm+'cm':'')+'_'+date+'.json'
+ a.download='Handestro_Sonuc'+(cm>0?'_'+cm+'cm':'')+'_'+date+'.json'
  const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}))
  a.href=url;a.click()
  setTimeout(()=>URL.revokeObjectURL(url),4000)

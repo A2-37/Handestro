@@ -60,7 +60,7 @@ function onFrame(result) {
   when no hands are seen. Use the frame timestamp in monotonic milliseconds
   and its width divided by height. The default aspect ratio is 16/9.
 - The input accepts MediaPipe landmark arrays with 21 points as objects or
-  tuples, or the ElPilot worker's `{lm, score, handed}` records. A side change
+  tuples, or the Handestro worker's `{lm, score, handed}` records. A side change
   can be detected only when the worker supplies the handedness label.
 - Route only `action` to the four allowed actions of the active reader.
   `target` and `pose` are visual hints. The output's `progress` spans 0 to 1.

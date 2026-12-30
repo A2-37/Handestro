@@ -100,7 +100,7 @@ function guide(){
 function translate(){
  t={...languages[language],...labels(language)}
  document.documentElement.lang=language==='zh'?'zh-Hans':language
- document.title='ElPilot · '+t.documents
+ document.title='Handestro · '+t.documents
  $('language').value=language
  for(const e of all('[data-label]')) e.textContent=t[e.dataset.label]
  for(const e of all('[data-hint]')){

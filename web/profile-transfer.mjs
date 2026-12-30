@@ -63,7 +63,7 @@ export function installProfileTransfer(current,store){
    try{
      const blob=new Blob([exportProfile(current())],{type:'application/json'})
      const a=document.createElement('a')
-     a.href=URL.createObjectURL(blob);a.download='ElPilot_Profil.json'
+     a.href=URL.createObjectURL(blob);a.download='Handestro_Profil.json'
      try{a.click()}finally{setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
    }catch{reset('Profil yedeği oluşturulamadı.',true)}
  }
@@ -81,7 +81,7 @@ export function installProfileTransfer(current,store){
      candidate=data;ask.hidden=false
    }catch(e){
      if(request===revision)reset(e.message==='size'?'Yedek dosyası boş veya 64 KB sınırını aşıyor.':
-       'Geçerli bir ElPilot profil yedeği seç.',true)
+       'Geçerli bir Handestro profil yedeği seç.',true)
    }
  }
  cancel.onclick=()=>reset('İçe aktarma iptal edildi.')

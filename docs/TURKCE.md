@@ -1,12 +1,29 @@
-# Handestro 15.0.3 · Hızlı başlangıç
+# Handestro 15.0.4 · Hızlı başlangıç
 
-Projenin önceki adı ElPilot’tu. 15.0.3 sürümünde uygulamada hâlâ ElPilot adını göreceksin. Windows’ta `ElPilot.exe` dosyasını kullan.
+**[Windows x64 için indir (ZIP)](https://github.com/Ulises647/Handestro/releases/download/v15.0.4/Handestro-v15.0.4-Windows-x64.zip)** · [SHA256SUMS.txt](https://github.com/Ulises647/Handestro/releases/download/v15.0.4/SHA256SUMS.txt)
 
-1. Eski sürüm açıksa F10 ile kapat. ZIP’in tamamını yeni bir klasöre çıkar. ElPilot.exe dosyasını normal kullanıcı olarak çalıştır. Windows paketi imzasızdır.
+Windows paketi imzasızdır. Bilgisayarında Microsoft Edge veya Google Chrome kurulu olmalı. Kamera modelleri ve belge okuyucuları pakete dahildir. GitHub’daki **Code → Download ZIP** ve **Source code** bağlantıları yalnızca kaynak kodunu içerir.
+
+1. Eski sürüm açıksa **F10** ile kapat. Yukarıdaki Windows ZIP’inin tamamını yeni bir klasöre çıkar. **Handestro.exe** dosyasını normal kullanıcı olarak çalıştır.
 2. İlk açılış İngilizcedir. Sağ üstten yedi dilden birini seç. Seçimin bu cihazda kalır. İlk üç slaytta kamerayı açmadan düğmeleri ve ok tuşlarını dene.
-3. **Open file** ile HTML, PDF, PPTX, DOCX veya DOC seç. Dosyayı sürükleyip bırakabilirsin. **Interactive HTML** yalnızca güvendiğin, kodu ve görselleri kendi içinde bulunan HTML sunumları içindir. Geçişler sunumun desteklediği tuş ve düğmelere bağlıdır.
+3. **Open file** ile HTML, HTM, PDF, PPTX, DOCX veya DOC seç. Dosyayı sürükleyip bırakabilirsin. **Interactive HTML** yalnızca güvendiğin, kodu ve görselleri kendi içinde bulunan HTML sunumları içindir. Geçişler sunumun desteklediği tuş ve düğmelere bağlıdır.
 4. **Gesture guide → Türkçe** ile her modun hareketlerini gör. **Start camera** kamerayı başlatır. F8 belge kamerasını kapatır, klasik modda kontrolü durdurur. F10 Windows’ta uygulamayı kapatır.
 5. Üstteki düğmelerden çalışma modunu seç. Klasik panelde **Belgelere dön** ile ana ekrana gelirsin. Panel değiştirince açık belge kapanır. Bu sürüm mikrofon kullanmaz.
+
+<details>
+<summary>İndirdiğim dosyayı nasıl doğrularım?</summary>
+
+Yukarıdaki **SHA256SUMS.txt** dosyasını ayrı olarak indir. ZIP’in bulunduğu klasörde PowerShell’i açıp şu komutu çalıştır.
+
+```powershell
+Get-FileHash .\Handestro-v15.0.4-Windows-x64.zip -Algorithm SHA256
+```
+
+Sonucu indirdiğin listedeki ZIP satırıyla karşılaştır. Değerler farklıysa programı çalıştırma ve paketi yeniden indir. ZIP’in içindeki ikinci `SHA256SUMS.txt` dosyası ise `Handestro.exe` dahil klasöre çıkardığın dosyaların doğrulama değerlerini içerir.
+
+</details>
+
+İsteğe bağlı WebView2 panelini kendin derlediysen ve doğrudan tarayıcıda açmak istersen uygulamanın klasöründe PowerShell’den `.\Handestro.exe --browser` komutunu çalıştır.
 
 ## USB kamera seçimi
 
@@ -55,4 +72,4 @@ Kendi sağına ve soluna göre hareket et. İki yönü de aynı elle veya el de�
 
 ## Görüntüleme sınırları
 
-Word belgesinde metin yeniden akar, eski DOC dosyalarında desteklenen ana metin okunur. PowerPoint animasyonları, medya ve karmaşık şekiller farklı görünebilir. Normal HTML görünümünde betikler çalışmaz. Özgün sayfa yerleşimi önemliyse PDF kullan. Dosyalar kaynağında düzenlenmez. Gerçek kamera performansı uzaklık, ışık ve donanıma bağlıdır.
+Word belgesinde metin yeniden akar, eski DOC dosyalarında desteklenen ana metin okunur. PPTX okuyucusunda animasyonlar ve gömülü ses ya da videolar oynatılmaz. Yazı tipleri ve karmaşık şekiller farklı görünebilir. Normal HTML görünümünde betikler çalışmaz. Özgün sayfa yerleşimi önemliyse PDF kullan. Dosyalar kaynağında düzenlenmez. Gerçek kamera performansı uzaklık, ışık ve donanıma bağlıdır.

@@ -15,7 +15,7 @@ const preview = false
 
 func alert(s string) {
 	p, _ := syscall.UTF16PtrFromString(s)
-	t, _ := syscall.UTF16PtrFromString("ElPilot")
+	t, _ := syscall.UTF16PtrFromString("Handestro")
 	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(p)), uintptr(unsafe.Pointer(t)), 0x10)
 }
 
@@ -29,7 +29,7 @@ func launch(url string, h *hub) error {
 	if err != nil {
 		return err
 	}
-	panel := filepath.Join(filepath.Dir(exe), "Panel", "ElPilot.Panel.exe")
+	panel := filepath.Join(filepath.Dir(exe), "Panel", "Handestro.Panel.exe")
 	if _, err := os.Stat(panel); os.IsNotExist(err) {
 		return launchClassic(url)
 	}
@@ -47,7 +47,7 @@ func launch(url string, h *hub) error {
 	if err = cmd.Start(); err != nil {
 		in.Close()
 		out.Close()
-		return errors.New("Panel açılamadı. ZIP’in tamamını bir klasöre çıkarıp ElPilot.exe ile başlat. Alternatif olarak Klasik.cmd kullanabilirsin.")
+		return errors.New("Panel açılamadı. ZIP’in tamamını bir klasöre çıkarıp Handestro.exe ile başlat. Tarayıcı sürümü için Handestro.exe --browser komutunu çalıştır.")
 	}
 	if _, err = io.WriteString(in, url+"\n"); err != nil {
 		in.Close()
@@ -66,6 +66,8 @@ func launch(url string, h *hub) error {
 	}()
 	return nil
 }
+
+// Keep the existing browser profile so upgrades retain user settings and training data.
 func launchClassic(url string) error {
 	home, err := os.UserCacheDir()
 	if err != nil {

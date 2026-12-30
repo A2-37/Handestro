@@ -6,7 +6,7 @@ Open a local file in the Documents workspace. The arrow controls step through sl
 
 | Format | Display | Limits |
 | --- | --- | --- |
-| HTML, HTM | Static headings, text, lists, tables and inline raster images. Recognizes common slide containers and sections. | External resources, scripts, stylesheets, links, forms, canvases and embedded web apps are omitted. Use a static export for interactive decks. |
+| HTML, HTM | Static headings, text, lists, tables and inline raster images. Recognizes common slide containers and sections. | External resources, scripts, stylesheets, links, forms, canvases and embedded web apps are omitted. For trusted, self-contained presentations that need scripts, select **Interactive HTML** instead of the default viewer. |
 | PPTX | Local slide rendering to canvas using pptx-wasm. Text is available in the canvas label. | Fonts, charts and complex layouts can differ. Embedded fonts, animation, media playback and macros are disabled. |
 | PDF | Page-by-page PDF.js canvas rendering. | No form editing, scripts, active links, passwords, selectable text layer or OCR. |
 | DOCX | Reflowed headings, paragraphs, basic emphasis, tables, explicit page breaks and common embedded raster images. | Reading positions depend on zoom and viewport. Complex fields, equations, headers and floating elements may be absent or differ. |
@@ -16,14 +16,14 @@ For accurate print layout, export to a PDF in the original application. Check im
 
 ## Setup for developers
 
-From the repository root with Node 22+ and tar, run the following once before building ElPilot.
+From the repository root with Node 22+ and tar, run the following once before building Handestro.
 
 ```sh
 node web/readers/install.mjs
 node --test web/readers/*.test.mjs
 ```
 
-The PDF viewer uses the matching PDF.js compatibility build and worker from the pinned archive. The installer downloads two pinned npm archives, verifies SHA-512 before extraction and stages just the browser components and license notices under `web/readers/deps/`. Rebuild the executable after changing assets. For an offline build, provide an archive directory as the final argument. It must contain `pdfjs-dist-6.5.438.tgz` and `pptx-wasm-1.0.0.tgz`. No npm lifecycle scripts are needed. HTML, DOC and DOCX rely on browser APIs and ElPilot code alone.
+The PDF viewer uses the matching PDF.js compatibility build and worker from the pinned archive. The installer downloads two pinned npm archives, verifies SHA-512 before extraction and stages just the browser components and license notices under `web/readers/deps/`. Rebuild the executable after changing assets. For an offline build, provide an archive directory as the final argument. It must contain `pdfjs-dist-6.5.438.tgz` and `pptx-wasm-1.0.0.tgz`. No npm lifecycle scripts are needed. HTML, DOC and DOCX rely on browser APIs and Handestro code alone.
 
 Use a sized container. Abort a pending load before replacing it, or call `destroy()` on the old viewer before opening another file.
 

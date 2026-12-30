@@ -1,3 +1,10 @@
+# 15.0.4
+
+- Rename the Windows executable to `Handestro.exe` and update the app, camera comparison tool and documentation to use the Handestro name.
+- Link the Windows x64 ZIP directly from the English and Turkish guides. Explain how to distinguish it from GitHub’s source archives.
+- Include a bilingual quick start, working documentation links and a SHA-256 file list in the package. Provide a separate checksum for the ZIP.
+- Replace references to the missing launcher script with the supported `Handestro.exe --browser` command.
+
 # 15.0.3
 
 - Pick a camera in Documents before capture, refresh the device list and recover if the default camera fails. Explicit selections carry over to the classic tools on the same origin.
