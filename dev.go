@@ -2,9 +2,9 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 )
@@ -21,17 +21,35 @@ func (d *devSite) Open(name string) (fs.File, error) {
 	return d.FS().Open(inside)
 }
 
+// The checkout is a Root too, so web itself cannot be a link that leads out of it.
 func openDevSite(checkout string) (*devSite, error) {
-	for _, name := range []string{"go.mod", "main.go", "web/index.html"} {
-		if info, err := os.Stat(filepath.Join(checkout, name)); err != nil || !info.Mode().IsRegular() {
-			return nil, errors.New("--dev needs the source code. Run it from the root of a Handestro checkout.")
-		}
-	}
-	root, err := os.OpenRoot(filepath.Join(checkout, "web"))
+	missing := errors.New("--dev needs the source code. Run it from the root of a Handestro checkout.")
+	base, err := os.OpenRoot(checkout)
 	if err != nil {
 		return nil, err
 	}
-	return &devSite{root}, nil
+	defer base.Close()
+	for _, name := range []string{"go.mod", "main.go"} {
+		if !hasFile(base, name) {
+			return nil, missing
+		}
+	}
+	web, err := base.OpenRoot("web")
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, missing
+	} else if err != nil {
+		return nil, fmt.Errorf("--dev cannot use the web folder: %w", err)
+	}
+	if !hasFile(web, "index.html") {
+		web.Close()
+		return nil, missing
+	}
+	return &devSite{web}, nil
+}
+
+func hasFile(root *os.Root, name string) bool {
+	info, err := root.Stat(name)
+	return err == nil && info.Mode().IsRegular()
 }
 
 // Takes --dev out of the arguments, so the launch options stay as they are.

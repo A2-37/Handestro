@@ -119,6 +119,62 @@ func TestDevStaysInsideWeb(t *testing.T) {
 	}
 }
 
+func TestDevRefusesAnOutsideWebFolder(t *testing.T) {
+	outside, _ := checkout(t)
+	move := func(dir, name string) {
+		t.Helper()
+		if err := os.Rename(filepath.Join(dir, name), filepath.Join(dir, "moved")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	link := func(target, dir, name string) {
+		t.Helper()
+		if err := os.Symlink(target, filepath.Join(dir, name)); err != nil {
+			t.Skip("cannot make symbolic links here:", err)
+		}
+	}
+	refused := func(what, dir string) {
+		t.Helper()
+		if site, err := openDevSite(dir); err == nil {
+			site.Close()
+			t.Error("accepted", what)
+		}
+	}
+	dir, _ := checkout(t)
+	move(dir, "web")
+	link(filepath.Join(outside, "web"), dir, "web")
+	refused("an absolute link to a folder outside", dir)
+
+	dir, _ = checkout(t)
+	move(dir, "web")
+	relative, err := filepath.Rel(dir, filepath.Join(outside, "web"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	link(relative, dir, "web")
+	refused("a relative link to a folder outside", dir)
+
+	dir, _ = checkout(t)
+	move(dir, filepath.Join("web", "index.html"))
+	link(filepath.Join("..", "moved"), dir, filepath.Join("web", "index.html"))
+	refused("an index.html from outside web", dir)
+
+	// A link that stays in the checkout is fine.
+	dir, _ = checkout(t)
+	move(dir, "web")
+	link("moved", dir, "web")
+	site, err := openDevSite(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { site.Close() }) // Windows cannot delete a folder that is still open
+	w := httptest.NewRecorder()
+	serveAsset(w, site, "a.css")
+	if w.Code != 200 || w.Body.String() != "one" {
+		t.Fatal(w.Code, w.Body.String())
+	}
+}
+
 func TestDevNeedsACheckout(t *testing.T) {
 	if _, err := openDevSite(t.TempDir()); err == nil || err.Error() != "--dev needs the source code. Run it from the root of a Handestro checkout." {
 		t.Fatal(err)
