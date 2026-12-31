@@ -5,6 +5,12 @@ import sys
 from playwright.sync_api import expect, sync_playwright
 
 
+def check(ok, message):
+    """Like assert, but it also runs under python -O and PYTHONOPTIMIZE."""
+    if not ok:
+        raise AssertionError(message)
+
+
 def exercise(browser, url):
     context = browser.new_context()
     page = context.new_page()
@@ -22,12 +28,13 @@ def exercise(browser, url):
         return session
 
     first = connect(lambda: page.goto(url))
-    assert connect(page.reload) == first + 1
-    assert not errors, errors
+    second = connect(page.reload)
+    check(second == first + 1, f"session {second} after session {first}")
+    check(not errors, errors)
     # Close the window the way a person does, so the page can send its last request.
     with page.expect_event("close"):
         page.close(run_before_unload=True)
-    assert not context.pages
+    check(not context.pages, "the page is still open")
     print("PASS closed the last page after a reload", flush=True)
 
 
